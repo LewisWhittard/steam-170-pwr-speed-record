@@ -1,0 +1,365 @@
+"""
+project170_blender.py  --  Project 170 / P170-PWR Blender scene and renders (rev E)
+
+Preliminary open-source concept study.  NOT a certified design.  No affiliation with,
+or endorsement by, any railway operator, manufacturer or heritage body.  The body is an
+original wedge-nose shape with a neutral paint; it carries no livery, logo or real name.
+
+Builds a presentation scene from P170_PWR_assembly.glb (written by project170_cad.py) and
+renders four views.  It does NOT re-model anything: the geometry is the CadQuery
+assembly, one Blender object per CAD solid, so every part keeps its CAD name
+(boiler_1_N, tank_P, wheel_R_in_P, ...).
+
+Run headless (Blender 4.1 or later, tested on 4.1.1; no add-ons needed):
+
+    blender -b --factory-startup --python project170_blender.py -- ^
+        --glb P170_PWR_assembly.glb --out renders --blend P170_PWR_scene.blend
+
+Options after the "--":
+    --glb PATH        input (default P170_PWR_assembly.glb next to this script)
+    --out DIR         where the PNG renders go (default ./renders)
+    --blend PATH      save the finished scene as a .blend (default: do not save)
+    --samples N       Cycles samples per pixel (default 48)
+    --scale F         resolution scale, 1.0 = 1600 px wide (default 1.0)
+    --exposure F      colour-management exposure in stops (default -4.0; the Nishita sun is very bright)
+    --views LIST      comma list of: hero,xray_side,plan,cab (default all)
+    --no-render       build and save the scene only
+
+In a background run the scene is reset first.  In a live Blender session (not
+background) nothing is deleted: the scene is built in a new collection "P170_PWR_scene"
+and the render settings of the current scene are changed, so run it in a new file.
+
+Units: the CAD is in millimetres and the glTF importer reads them as metres, so the
+imported root is scaled by 0.001.  After that 1 Blender unit = 1 m.  +x is toward the
+cab end, z is up, railhead is z = 0.
+"""
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+# --------------------------------------------------------------------------- args
+def parse_args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    o = dict(glb=os.path.join(HERE, "P170_PWR_assembly.glb"), out=os.path.join(os.getcwd(), "renders"),
+             blend=None, samples=48, scale=1.0, exposure=-4.0, views="hero,xray_side,plan,cab", render=True)
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--no-render":
+            o["render"] = False
+        elif a in ("--glb", "--out", "--blend", "--samples", "--scale", "--exposure", "--views"):
+            o[a[2:]] = argv[i + 1]
+            i += 1
+        else:
+            raise SystemExit(f"unknown option {a}")
+        i += 1
+    o["samples"], o["scale"], o["exposure"] = int(o["samples"]), float(o["scale"]), float(o["exposure"])
+    o["views"] = [v.strip() for v in o["views"].split(",") if v.strip()]
+    return o
+
+
+# --------------------------------------------------------------------------- materials
+def principled(name, rgb, metallic=0.0, rough=0.5, alpha=1.0, coat=0.0, transmission=0.0):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Alpha"].default_value = alpha
+    for key, val in (("Coat Weight", coat), ("Transmission Weight", transmission)):
+        if key in bsdf.inputs:
+            bsdf.inputs[key].default_value = val
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    m.diffuse_color = (*rgb, alpha)
+    if alpha < 1.0 and hasattr(m, "blend_method"):
+        m.blend_method = "BLEND"
+    return m, bsdf
+
+
+def srgb_to_linear(c):
+    return tuple((x / 12.92) if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+# CAD colours (sRGB, same table as project170_cad.py) -> linear for Blender
+PALETTE = {
+    "chassis": (0.35, 0.35, 0.40), "buffers": (0.75, 0.75, 0.78), "bogie": (0.15, 0.15, 0.17),
+    "driveline": (0.60, 0.45, 0.15), "skirt": (0.55, 0.60, 0.65), "ref": (0.45, 0.45, 0.45),
+    "boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "ballast": (0.30, 0.30, 0.34),
+    "turbine": (0.90, 0.70, 0.15), "gearbox": (0.55, 0.55, 0.20), "clutch": (0.55, 0.55, 0.20),
+    "lpg": (0.25, 0.65, 0.25), "cab": (0.60, 0.80, 0.90), "crew": (0.95, 0.80, 0.65),
+    "equip": (0.80, 0.35, 0.10),
+    "spring": (0.85, 0.30, 0.08), "damper": (0.85, 0.70, 0.10), "calliper": (0.75, 0.12, 0.12),
+}
+# metallic factor per class (everything else is non-metallic)
+METALLIC = {"buffers": 0.9, "bogie": 0.9, "chassis": 0.9, "driveline": 0.9, "gearbox": 0.9, "clutch": 0.9,
+            "spring": 0.5, "damper": 0.7, "calliper": 0.3}
+
+
+def classify(name: str) -> str:
+    n = name.lower()
+    if n.startswith("shell"):
+        return "shell"
+    if n.startswith("glazing"):
+        return "glass"
+    if n.startswith("rail"):
+        return "rail"
+    if n.startswith("buf"):
+        return "buffers"
+    if n.startswith(("pspring", "sec_")):
+        return "spring"
+    if n.startswith(("pdamp", "damper")):
+        return "damper"
+    if n.startswith("calliper"):
+        return "calliper"
+    if n.startswith("coupler"):
+        return "bogie"                                  # dark steel draw hook
+    for key in ("boiler", "tank", "ballast", "turbine", "gearbox", "clutch", "lpg", "cab", "crew"):
+        if n.startswith(key):
+            return key
+    if n.startswith(("headstock", "step", "deck", "girder", "rung")):
+        return "chassis"
+    if n.startswith(("shaft", "fd", "cardan")):
+        return "driveline"
+    if n.startswith("skirt"):
+        return "skirt"
+    if n.startswith("wheel") or "disc" in n:
+        return "wheel"
+    return "bogie" if any(k in n for k in ("bogie", "axle", "sec", "pri", "frame", "bolster", "link")) else "equip"
+
+
+def build_materials(mode_alpha: float):
+    mats = {}
+    mats["shell"], _ = principled("P170_shell_paint", srgb_to_linear((0.80, 0.82, 0.85)), metallic=0.0,
+                                  rough=0.28, coat=1.0)
+    # Dark and faint on purpose: a bright ghost shell veils the interior (4 surface layers in the line of sight).
+    mats["shell_x"], _ = principled("P170_shell_xray", srgb_to_linear((0.10, 0.12, 0.16)), rough=0.2,
+                                    alpha=mode_alpha)
+    mats["glass"], _ = principled("P170_glass", srgb_to_linear((0.04, 0.06, 0.10)), rough=0.05, alpha=0.85)
+    mats["rail"], _ = principled("P170_rail_steel", srgb_to_linear((0.55, 0.55, 0.57)), metallic=1.0, rough=0.35)
+    mats["wheel"], _ = principled("P170_wheel_steel", srgb_to_linear((0.30, 0.30, 0.32)), metallic=1.0, rough=0.4)
+    for key, rgb in PALETTE.items():
+        metal = METALLIC.get(key, 0.0)
+        rough = 0.35 if metal else 0.55
+        mats[key], _ = principled(f"P170_{key}", srgb_to_linear(rgb), metallic=metal, rough=rough)
+    return mats
+
+
+# --------------------------------------------------------------------------- scene
+def reset_if_background():
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def new_collection(name):
+    col = bpy.data.collections.new(name)
+    bpy.context.scene.collection.children.link(col)
+    return col
+
+
+def import_assembly(glb, col):
+    before = {o.name for o in bpy.data.objects}
+    bpy.ops.import_scene.gltf(filepath=glb)
+    imported = [o for o in bpy.data.objects if o.name not in before]
+    roots = [o for o in imported if o.parent is None]
+    for o in imported:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        col.objects.link(o)
+    for r in roots:
+        r.scale = (0.001, 0.001, 0.001)
+    bpy.context.view_layer.update()
+    return [o for o in imported if o.type == "MESH"]
+
+
+def smooth_by_angle(obj, angle_deg):
+    """Smooth shading with sharp edges wherever the two faces differ by more than angle_deg."""
+    import bmesh
+    lim = math.radians(angle_deg)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for e in bm.edges:
+        e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0.0) >= lim)
+    for f in bm.faces:
+        f.smooth = True
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def world_bounds(objs):
+    lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
+    for o in objs:
+        for c in o.bound_box:
+            w = o.matrix_world @ Vector(c)
+            lo = Vector(map(min, lo, w))
+            hi = Vector(map(max, hi, w))
+    return lo, hi
+
+
+def add_ground(col):
+    """Sleepers and ballast bed under the reference rails (railhead z = 0, rail foot z = -0.15)."""
+    ground_mat, _ = principled("P170_ballast_bed", srgb_to_linear((0.30, 0.29, 0.28)), rough=0.95)
+    sleeper_mat, _ = principled("P170_sleeper", srgb_to_linear((0.42, 0.40, 0.38)), rough=0.8)
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -0.30))
+    g = bpy.context.active_object
+    g.name = "ground_bed"
+    g.scale = (60.0, 14.0, 1.0)
+    g.data.materials.append(ground_mat)
+    sleepers = []
+    for i in range(-22, 23):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(i * 0.6, 0, -0.225))
+        s = bpy.context.active_object
+        s.name = f"sleeper_{i:+03d}"
+        s.scale = (0.26, 2.6, 0.15)
+        s.data.materials.append(sleeper_mat)
+        sleepers.append(s)
+    for o in [g] + sleepers:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        col.objects.link(o)
+
+
+def setup_world_and_light():
+    scn = bpy.context.scene
+    w = bpy.data.worlds.new("P170_sky")
+    w.use_nodes = True
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    sky = nt.nodes.new("ShaderNodeTexSky")
+    sky.sky_type = "NISHITA"
+    sky.sun_elevation = math.radians(38)
+    sky.sun_rotation = math.radians(215)
+    sky.sun_size = math.radians(1.0)
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 1.0
+    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    scn.world = w
+    # The Nishita sky carries its own calibrated sun disc; a separate sun lamp would double the light.
+
+
+def setup_render(o):
+    scn = bpy.context.scene
+    scn.render.engine = "CYCLES"
+    scn.cycles.device = "CPU"
+    scn.cycles.samples = o["samples"]
+    scn.cycles.use_denoising = True
+    scn.cycles.max_bounces = 6
+    scn.render.resolution_x = int(1600 * o["scale"])
+    scn.render.resolution_y = int(900 * o["scale"])
+    scn.render.resolution_percentage = 100
+    scn.render.film_transparent = False
+    scn.render.image_settings.file_format = "PNG"
+    for t in ("AgX", "Filmic", "Standard"):          # newest tone mapper the build offers
+        try:
+            scn.view_settings.view_transform = t
+            break
+        except TypeError:
+            continue
+    scn.view_settings.look = "None"
+    scn.view_settings.exposure = o["exposure"]
+    print("P170 view transform:", scn.view_settings.view_transform)
+
+
+def make_camera(name, loc, target, lens=40.0, ortho=None):
+    cam = bpy.data.cameras.new(name)
+    cam.lens = lens
+    cam.clip_start, cam.clip_end = 0.05, 200.0
+    if ortho:
+        cam.type = "ORTHO"
+        cam.ortho_scale = ortho
+    co = bpy.data.objects.new(name, cam)
+    bpy.context.scene.collection.objects.link(co)
+    co.location = loc
+    d = Vector(target) - Vector(loc)
+    co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return co
+
+
+# --------------------------------------------------------------------------- main
+def main():
+    o = parse_args()
+    if not os.path.isfile(o["glb"]):
+        raise SystemExit(f"missing {o['glb']} (run project170_cad.py in a CadQuery environment first)")
+    reset_if_background()
+    col = new_collection("P170_PWR_scene")
+    parts = import_assembly(o["glb"], col)
+    lo, hi = world_bounds(parts)
+    dims = hi - lo
+    print(f"P170 imported {len(parts)} parts; bounds x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} "
+          f"z {lo.z:.3f}..{hi.z:.3f} m (incl. reference rails); extents {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m")
+    if not (10.5 < dims.x < 11.5 and 2.1 < dims.y < 2.5 and 1.9 < dims.z < 2.2):
+        raise SystemExit("unexpected extents: check the units/axes of the glTF import")
+
+    mats = build_materials(mode_alpha=0.12)
+    counts = {}
+    for p in parts:
+        kind = classify(p.name)
+        counts[kind] = counts.get(kind, 0) + 1
+        mat = mats.get(kind, mats["equip"])
+        p.data.materials.clear()
+        p.data.materials.append(mat)
+        p["p170_kind"] = kind
+    print("P170 material groups:", dict(sorted(counts.items())))
+    shell = bpy.data.objects.get("shell_carbon")
+    glass = [p for p in parts if p["p170_kind"] == "glass"]
+    for p in parts:                                   # smooth shading, creases kept above 40 degrees
+        if p["p170_kind"] not in ("shell", "glass", "rail"):
+            smooth_by_angle(p, 40.0)
+
+    add_ground(col)
+    setup_world_and_light()
+    setup_render(o)
+
+    cams = {
+        "hero":       make_camera("cam_hero", (10.5, -11.5, 3.4), (0.3, 0.0, 0.9), lens=36),
+        "xray_side":  make_camera("cam_xray_side", (0.0, -20.0, 0.95), (0.0, 0.0, 0.95), ortho=11.4),
+        "plan":       make_camera("cam_plan", (0.0, 0.0, 20.0), (0.0, 0.0, 0.0), ortho=11.4),
+        "cab":        make_camera("cam_cab", (7.4, -4.6, 2.2), (3.4, 0.0, 1.2), lens=50),
+    }
+
+    if o["blend"]:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(o["blend"]), compress=True)
+        print("P170 saved", os.path.abspath(o["blend"]))
+    if not o["render"]:
+        return
+
+    o["out"] = os.path.abspath(o["out"])             # Blender resolves bare relative render paths against the drive root
+    os.makedirs(o["out"], exist_ok=True)
+    scn = bpy.context.scene
+    for view in o["views"]:
+        if view not in cams:
+            raise SystemExit(f"unknown view {view}")
+        scn.camera = cams[view]
+        xray = view in ("xray_side",)
+        hide_shell = view == "plan"
+        if shell:
+            shell.data.materials.clear()
+            shell.data.materials.append(mats["shell_x"] if xray else mats["shell"])
+            shell.hide_render = hide_shell
+        for g in glass:
+            g.hide_render = hide_shell
+        scn.render.resolution_x = int((1920 if view in ("xray_side", "plan") else 1600) * o["scale"])
+        scn.render.resolution_y = int((720 if view in ("xray_side", "plan") else 900) * o["scale"])
+        if view == "plan":
+            scn.render.resolution_y = int(520 * o["scale"])
+        path = os.path.join(o["out"], f"P170_PWR_{view}.png")
+        scn.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+        print("P170 rendered", path)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,775 @@
+// ============================================================================
+// project170.scad -- Project 170 / P170-PWR parametric assembly (OpenSCAD), rev E
+// Preliminary open-source concept study. NOT a certified design. No affiliation with,
+// or endorsement by, any railway operator, manufacturer or heritage body.
+//
+// Same assembly as project170_cad.py.  The parameter block and the two tables below are
+// generated from that script (python project170_cad.py --emit-scad project170.scad);
+// verify with --check-scad.  Units: metres in the parameter block; the model is scaled
+// to millimetres at the end so STL export matches the CadQuery file.
+//
+// --check-scad proves that the parameters and both tables match the Python script; it cannot prove
+// that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
+// in a WebAssembly build of OpenSCAD; the full assembly has not been rendered.
+//
+// Render / export:  openscad -o P170_PWR_assembly_scad.stl project170.scad
+// The checks below use assert(): any overlap, zero-clearance contact or detail shape outside its
+// envelope stops the render with an error naming the offenders.
+// ============================================================================
+
+// ---- PARAMETER BLOCK (metres) ---------------------------------------------
+// ============================================================================
+// Reference track
+GAUGE = 1.435;  // standard gauge, m
+RAIL_HEAD_W = 0.070;  // m
+RAIL_H = 0.150;  // m (shown below railhead)
+RAIL_LEN = 11.0;  // m, reference length
+// Vehicle envelope
+BODY_L = 8.55;  // shell length, m
+BODY_W = 2.28;  // overall width, m
+BODY_H = 1.88;  // height above rail, m
+LOA = 9.75;  // length over buffers, m
+HALF_L = BODY_L / 2;  // body end, x = +/-4.275
+// Bogies and wheels
+BOGIE_X = 2.8;  // bogie centres at x = +/-BOGIE_X
+WB = 2.2;  // bogie wheelbase
+WHEEL_R = 0.457;  // 914 mm wheel
+FLANGE_H = 0.028;  // flange height beyond the tread
+WHEEL_BB = 1.360;  // back-to-back
+TREAD_W = 0.135;  // tread width
+FLANGE_T = 0.030;  // flange thickness
+AXLE_R = 0.090;
+AXLE_HALF = 0.950;  // axle half length
+AXLE_IN = BOGIE_X - WB / 2;  // inner axle x = 1.7
+AXLE_OUT = BOGIE_X + WB / 2;  // outer axle x = 3.9
+WHEEL_Y0 = WHEEL_BB / 2;  // inner wheel face, 0.680
+WHEEL_Y1 = WHEEL_Y0 + TREAD_W;  // outer wheel face, 0.815
+FLANGE_R = WHEEL_R + FLANGE_H;
+// Packaging rules (section 5.1)
+KEEP_Z = 0.98;  // body-mounted solids may not go below this inside a bogie keep-out
+KEEP_HALF = WB / 2 + WHEEL_R;  // keep-out half length about each bogie centre = 1.557
+CLR = 0.020;  // minimum clearance between placed solids, m
+// Wheel and axle detail (revolved profiles; every point lies inside the tread/flange and axle envelopes)
+AXLE_BODY_R = 0.080;  // axle body radius between the seats
+AXLE_JOURNAL_R = 0.066;  // journal radius inside the axlebox
+WHEEL_RIM_IN = 0.395;  // rim underside radius
+WHEEL_HUB_R = 0.170;  // hub boss outer radius
+WHEEL_HUB_Y0 = 0.705;  // hub boss inner face
+WHEEL_HUB_Y1 = 0.800;  // hub boss outer face
+WHEEL_WEB_T = 0.032;  // web thickness at the rim
+WHEEL_WEB_TH = 0.050;  // web thickness at the hub
+TREAD_TAPER = 0.05;  // 1:20 tread cone: radius falls 1 mm per 20 mm toward the outer face (simplified, not a verified profile)
+// Bogie details (illustrative: springs and dampers are drawn for packaging, not sized)
+AXLEBOX_L = 0.250;
+AXLEBOX_Y0 = 0.830;
+AXLEBOX_Y1 = 0.980;
+AXLEBOX_Z0 = 0.332;
+AXLEBOX_Z1 = 0.582;
+AXLEBOX_CAP_R = 0.075;  // journal end-cap radius
+AXLEBOX_CAP_L = 0.030;  // end-cap length, outboard of the box body
+PSPR_L = 0.220;  // primary spring envelope length: two coils side by side
+PSPR_Y0 = 0.860;
+PSPR_Y1 = 0.960;
+PSPR_Z1 = 0.700;
+PSPR_RW = 0.008;  // primary coil wire radius
+PSPR_TURNS = 5;  // primary coil turns drawn
+PDAMP_X = 0.147;  // primary damper offset from the axle line, toward the bogie centre
+PDAMP_R = 0.022;  // damper body radius
+PDAMP_ROD_R = 0.010;  // damper rod radius
+PDAMP_Y = 0.910;  // damper y (under the side frame)
+PDAMP_Z0 = 0.470;  // damper foot height
+SFRAME_HL = 1.400;  // bogie side-frame half length
+SFRAME_Y0 = 0.860;
+SFRAME_Y1 = 0.960;
+SFRAME_Z0 = 0.700;
+SFRAME_Z1 = 0.880;  // raised centre section carries the bolster
+BOLSTER_HL = 0.200;
+BOLSTER_Y = 0.860;
+BOLSTER_Z0 = 0.780;
+BOLSTER_Z1 = 0.880;
+BOLSTER_CH = 0.020;  // bolster section chamfer
+SSPR_DX = 0.120;  // secondary coil offset from bogie centre (on the bolster)
+SSPR_HL = 0.050;
+SSPR_Y0 = 0.550;
+SSPR_Y1 = 0.650;
+SSPR_Z0 = 0.880;
+SSPR_Z1 = KEEP_Z;  // coils bear on the deck underside
+SSPR_RW = 0.007;  // secondary coil wire radius
+SSPR_TURNS = 3;  // secondary coil turns drawn
+FD_HL = 0.200;  // final drive housing half length
+FD_HW = 0.250;
+FD_Z0 = 0.257;
+FD_Z1 = 0.657;
+FD_BORE_R = 0.085;  // housing bore (clears the 0.080 axle body)
+FD_END_R = 0.125;  // housing end-bell radius
+FD_STUB_R = 0.085;  // pinion housing stub radius
+FD_STUB_L = 0.100;  // pinion housing stub length
+SHAFT_R = 0.053;  // cardan shaft radius, axis at axle height (top 0.510 m keeps 20 mm under the clutch)
+DISC_R = 0.300;
+DISC_Y0 = 0.300;
+DISC_Y1 = 0.340;
+DISC_HUB_R = 0.150;  // disc hub radius
+DISC_RING_R = 0.205;  // friction ring inner radius
+DISC_WEB = 0.010;  // web is this much thinner on each side
+CAL_HL = 0.070;  // brake calliper half length (along x)
+CAL_Y0 = 0.270;
+CAL_Y1 = 0.370;
+CAL_Z0 = 0.620;
+CAL_Z1 = 0.790;
+CAL_SLOT = 0.005;  // calliper slot clearance each side of the disc
+// Chassis (steel ladder, stepped deck)
+HS_T = 0.080;  // headstock thickness
+HS_HW = 0.950;
+HS_Z1 = 1.300;
+DECK_HW = 1.100;
+DECK_Z1 = 1.000;  // deck top over the bogies
+DECK_X0 = 1.260;  // deck starts beyond the well
+GIRD_X = 1.220;  // girder half length (inside the well, < 1.243)
+GIRD_Y0 = 1.040;
+GIRD_Y1 = 1.100;
+GIRD_Z0 = 0.200;
+RUNG_Z0 = 0.200;
+RUNG_Z1 = 0.280;
+RUNG1_X0 = -1.100;
+RUNG1_X1 = -0.900;
+RUNG2_X0 = 0.300;
+RUNG2_X1 = 0.400;
+// Buffers and couplers (UK oval buffers, centres about 1.753 m apart: confirm)
+BUF_Y = 0.876;
+BUF_Z = 1.050;  // nominal buffer centre height above rail
+BUF_CASING_L = 0.400;  // round casing, fixed to the headstock (r = 0.070 keeps its underside at the 0.98 m keep-out line)
+BUF_CASING_HW = 0.070;
+BUF_CASING_HZ = 0.070;
+BUF_RAM_L = 0.125;  // plunger, shown extended
+BUF_RAM_HW = 0.050;
+BUF_RAM_HZ = 0.050;
+BUF_HEAD_L = 0.075;  // oval head: 0.370 wide x 0.280 high
+BUF_HEAD_HW = 0.185;
+BUF_HEAD_HZ = 0.140;
+BUF_HEAD_PLATE = 0.035;  // flat plate thickness; the rest of the head length is the domed face
+BUF_FACE_K = 0.92;  // face ellipse scale against the plate
+COUPLER_L = 0.425;
+COUPLER_HW = 0.060;
+COUPLER_Z0 = 1.000;
+COUPLER_Z1 = 1.120;
+COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2;
+// Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.90, 1.34)
+BOIL_CX = -0.90;
+BOIL_CZ = 1.34;
+BOIL_L = 1.6;
+BOIL_W = 1.8;
+BOIL_H = 0.64;
+// Turbine 0.8 x 0.5 x 0.5 at (+1.45, 1.30)
+TURB_CX = 1.45;
+TURB_CZ = 1.30;
+TURB_L = 0.8;
+TURB_W = 0.5;
+TURB_H = 0.5;
+// Clutch and F/R box (spec 0.5 long, 0.48 used so a 20 mm coupling gap exists to the gearbox)
+CLUT_CX = 0.97;
+CLUT_CZ = 0.78;
+CLUT_L = 0.48;
+CLUT_W = 0.6;
+CLUT_H = 0.5;
+// Reduction gearbox (spec 0.7 long, 0.68 used for the same reason)
+GBOX_CX = 0.37;
+GBOX_CZ = 0.70;
+GBOX_L = 0.68;
+GBOX_W = 0.8;
+GBOX_H = 0.6;
+// Split feedwater tank: two units flanking a drive-line tunnel
+TANK_X0 = -1.22;
+TANK_X1 = -0.02;
+TANK_Z0 = 0.30;
+TANK_Z1 = 1.00;
+TUNNEL_W = 0.40;
+TANK_UNIT_W = 0.80;  // spec 0.75; widened so the split tank holds 1,200 kg (40 mm to the girder)
+// Wheel-flange relief pocket in the wheel-side (x = TANK_X0) face of each tank unit: depth into the tank and top of the
+// pocket.  The flange tip reaches 5 mm past the spec face, so the pocket must be >= 25 mm deep; its width is the flange
+// thickness plus 2 x CLR, centred on the flange.
+TANK_RELIEF_D = 0.030;
+TANK_RELIEF_Z1 = 0.62;
+// LPG tanks 0.9 x 1.6 x 0.34 at (-3.55, 1.20); spec x = -3.70, moved forward to balance the longer cab
+LPG_CX = -3.55;
+LPG_CZ = 1.20;
+LPG_L = 0.9;
+LPG_W = 1.6;
+LPG_H = 0.34;
+// Air brake equipment 0.4 x 1.8 x 0.4 at (+2.10, 1.25)
+ABRK_CX = 2.10;
+ABRK_CZ = 1.25;
+ABRK_L = 0.4;
+ABRK_W = 1.8;
+ABRK_H = 0.4;
+// Front ballast pocket (lead): x 0.60..1.20, z 0.225..0.375
+BAL_X0 = 0.60;
+BAL_X1 = 1.20;
+BAL_W = 2.0;  // spec 1.8; widened so the lead fits at 92 % fill (40 mm to the girders)
+BAL_Z0 = 0.225;
+BAL_Z1 = 0.375;
+// Instrumentation: two racks in the cab, outboard of the crew
+INS_X0 = 2.42;
+INS_X1 = 3.32;
+INS_Y0 = 0.67;
+INS_Y1 = 0.97;
+INS_Z0 = 1.02;
+INS_Z1 = 1.32;
+// Cab: raised floor (floor top 1.00 m), crew semi-reclined with their feet forward in the nose
+CAB_X0 = 2.33;  // rear bulkhead, 30 mm ahead of the air brake equipment
+CAB_X1 = 3.85;
+CAB_HW = 1.00;
+CAB_Z0 = 1.02;
+CAB_Z1 = 1.50;
+// Crew boxes, one set each side, back to front: trunk and head, thigh, shank, foot
+CREW_Y0 = 0.08;
+CREW_Y1 = 0.64;
+CREW_Z0 = 1.04;  // seat surface
+CREW_B_X0 = 2.37;
+CREW_B_X1 = 3.20;
+CREW_B_Z1 = 1.76;
+CREW_T_X1 = 3.60;
+CREW_T_Z1 = 1.40;
+CREW_S_X1 = 4.00;
+CREW_S_Z1 = 1.36;
+CREW_F_X1 = 4.17;
+CREW_F_Z1 = 1.31;
+// Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
+SHLD_X0 = -1.92;
+SHLD_X1 = -1.72;
+SHLD_HW = 0.92;
+SHLD_Z0 = 1.02;
+SHLD_Z1 = 1.66;
+LANE_Y0 = 0.95;
+LANE_Y1 = 1.09;
+LANE_Z0 = 1.02;
+LANE_Z1 = 1.20;
+BATT_X0 = -2.20;
+BATT_X1 = -1.60;
+PUMP_X0 = -1.58;
+PUMP_X1 = -1.22;
+// Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
+SHELL_T = 0.030;  // wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
+ROOF_FULL_Z = 1.88;
+ROOF_TAIL_Z = 1.50;  // roof height at the tail end
+ROOF_NOSE_Z = 1.30;  // roof height at the nose tip
+X_TAIL_TAPER = -3.00;  // tail roof/plan taper starts here
+X_NOSE_TAPER = 3.30;  // nose roof/plan taper starts here
+HW_FULL = 1.14;  // half width, BODY_W/2
+X_TAIL_CH = -3.60;  // tail plan chamfer starts here (after the gentle taper)
+HW_TAIL_CH = 1.10;  // half width where the tail chamfer starts
+HW_TAIL = 0.90;  // half width at the tail end face
+X_NOSE_CH = 3.95;  // nose plan chamfer starts here (clear of the cab front, x 3.85)
+HW_NOSE_CH = 1.04;  // half width where the nose chamfer starts
+HW_NOSE = 0.70;  // half width at the nose end face (about 46 degree corner chamfer)
+DECK_EDGE = 0.010;  // deck outline inset from the shell skin
+SKIRT_Y0 = 1.10;
+SKIRT_Y1 = 1.14;
+SKIRT_Z0 = 0.20;
+DUCT_X0 = 1.35;
+DUCT_X1 = 1.55;
+DUCT_HW = 0.10;
+DUCT_Z0 = 1.57;
+GLASS_T = 0.008;
+WS_X0 = 3.45;  // windscreen strip along the nose slope
+WS_X1 = 3.95;
+WS_HW = 0.65;
+SW_X0 = 2.45;  // side windows, beside the crew's heads
+SW_X1 = 3.05;
+SW_Z0 = 1.50;
+SW_Z1 = 1.74;
+// Mass-model constants
+G0 = 9.81;
+OPERATING_MASS = 20000.0;  // kg, ceiling
+CONTINGENCY = 0.10;
+ADHESION_MU = 0.15;
+// ---- END PARAMETER BLOCK ---------------------------------------------------
+
+// ---- hull envelope: shell skin roof height and half width, piecewise linear in x ----
+ROOF_PTS = [[-HALF_L, ROOF_TAIL_Z], [X_TAIL_TAPER, ROOF_FULL_Z], [X_NOSE_TAPER, ROOF_FULL_Z], [HALF_L, ROOF_NOSE_Z]];
+HW_PTS   = [[-HALF_L, HW_TAIL], [X_TAIL_CH, HW_TAIL_CH], [X_TAIL_TAPER, HW_FULL], [X_NOSE_TAPER, HW_FULL], [X_NOSE_CH, HW_NOSE_CH], [HALF_L, HW_NOSE]];
+
+function interp(p, x, i = 0) =
+    x <= p[0][0] ? p[0][1] :
+    i >= len(p) - 1 ? p[len(p) - 1][1] :
+    x <= p[i+1][0] ? p[i][1] + (p[i+1][1] - p[i][1]) * (x - p[i][0]) / (p[i+1][0] - p[i][0]) :
+    interp(p, x, i + 1);
+function roof_z(x) = interp(ROOF_PTS, x);
+function half_w(x) = interp(HW_PTS, x);
+
+// ---- CHECKED ENVELOPE TABLE: [name, group, tag, kind, v1..v6, inside]
+//   box: v = x0 x1 y0 y1 z0 z1        cyl (axis along y): v = xc zc R y0 y1 0
+SOLIDS = [
+  ["rail_P", "ref", "rail", "box", -RAIL_LEN/2, RAIL_LEN/2, GAUGE/2, GAUGE/2+RAIL_HEAD_W, -RAIL_H, 0, false],
+  ["rail_N", "ref", "rail", "box", -RAIL_LEN/2, RAIL_LEN/2, -(GAUGE/2+RAIL_HEAD_W), -(GAUGE/2), -RAIL_H, 0, false],
+  ["headstock_F", "chassis", "headstock", "box", HALF_L-HS_T, HALF_L, -HS_HW, HS_HW, KEEP_Z, HS_Z1, false],
+  ["headstock_R", "chassis", "headstock", "box", -(HALF_L), -(HALF_L-HS_T), -HS_HW, HS_HW, KEEP_Z, HS_Z1, false],
+  ["step_F_P", "chassis", "step", "box", GIRD_X, DECK_X0, GIRD_Y0, GIRD_Y1, KEEP_Z, DECK_Z1, false],
+  ["step_F_N", "chassis", "step", "box", GIRD_X, DECK_X0, -(GIRD_Y1), -(GIRD_Y0), KEEP_Z, DECK_Z1, false],
+  ["step_R_P", "chassis", "step", "box", -(DECK_X0), -(GIRD_X), GIRD_Y0, GIRD_Y1, KEEP_Z, DECK_Z1, false],
+  ["step_R_N", "chassis", "step", "box", -(DECK_X0), -(GIRD_X), -(GIRD_Y1), -(GIRD_Y0), KEEP_Z, DECK_Z1, false],
+  ["deck_F", "chassis", "deck", "box", DECK_X0, HALF_L-HS_T, -DECK_HW, DECK_HW, KEEP_Z, DECK_Z1, false],
+  ["deck_R", "chassis", "deck", "box", -(HALF_L-HS_T), -(DECK_X0), -DECK_HW, DECK_HW, KEEP_Z, DECK_Z1, false],
+  ["girder_P", "chassis", "girder", "box", -GIRD_X, GIRD_X, GIRD_Y0, GIRD_Y1, GIRD_Z0, DECK_Z1, false],
+  ["girder_N", "chassis", "girder", "box", -GIRD_X, GIRD_X, -(GIRD_Y1), -(GIRD_Y0), GIRD_Z0, DECK_Z1, false],
+  ["rung_1", "chassis", "rung", "box", RUNG1_X0, RUNG1_X1, -GIRD_Y0, GIRD_Y0, RUNG_Z0, RUNG_Z1, false],
+  ["rung_2", "chassis", "rung", "box", RUNG2_X0, RUNG2_X1, -GIRD_Y0, GIRD_Y0, RUNG_Z0, RUNG_Z1, false],
+  ["buf_F_P_casing", "buffers", "buf", "box", HALF_L, HALF_L+BUF_CASING_L, BUF_Y-(BUF_CASING_HW), BUF_Y+(BUF_CASING_HW), BUF_Z-BUF_CASING_HZ, BUF_Z+BUF_CASING_HZ, false],
+  ["buf_F_P_ram", "buffers", "buf", "box", HALF_L+BUF_CASING_L, HALF_L+BUF_CASING_L+BUF_RAM_L, BUF_Y-(BUF_RAM_HW), BUF_Y+(BUF_RAM_HW), BUF_Z-BUF_RAM_HZ, BUF_Z+BUF_RAM_HZ, false],
+  ["buf_F_P_head", "buffers", "buf", "box", HALF_L+BUF_CASING_L+BUF_RAM_L, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L, BUF_Y-(BUF_HEAD_HW), BUF_Y+(BUF_HEAD_HW), BUF_Z-BUF_HEAD_HZ, BUF_Z+BUF_HEAD_HZ, false],
+  ["buf_F_N_casing", "buffers", "buf", "box", HALF_L, HALF_L+BUF_CASING_L, -BUF_Y-(BUF_CASING_HW), -BUF_Y+(BUF_CASING_HW), BUF_Z-BUF_CASING_HZ, BUF_Z+BUF_CASING_HZ, false],
+  ["buf_F_N_ram", "buffers", "buf", "box", HALF_L+BUF_CASING_L, HALF_L+BUF_CASING_L+BUF_RAM_L, -BUF_Y-(BUF_RAM_HW), -BUF_Y+(BUF_RAM_HW), BUF_Z-BUF_RAM_HZ, BUF_Z+BUF_RAM_HZ, false],
+  ["buf_F_N_head", "buffers", "buf", "box", HALF_L+BUF_CASING_L+BUF_RAM_L, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L, -BUF_Y-(BUF_HEAD_HW), -BUF_Y+(BUF_HEAD_HW), BUF_Z-BUF_HEAD_HZ, BUF_Z+BUF_HEAD_HZ, false],
+  ["coupler_F", "buffers", "coupler", "box", HALF_L, HALF_L+COUPLER_L, -COUPLER_HW, COUPLER_HW, COUPLER_Z0, COUPLER_Z1, false],
+  ["buf_R_P_casing", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L), -(HALF_L), BUF_Y-(BUF_CASING_HW), BUF_Y+(BUF_CASING_HW), BUF_Z-BUF_CASING_HZ, BUF_Z+BUF_CASING_HZ, false],
+  ["buf_R_P_ram", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L+BUF_RAM_L), -(HALF_L+BUF_CASING_L), BUF_Y-(BUF_RAM_HW), BUF_Y+(BUF_RAM_HW), BUF_Z-BUF_RAM_HZ, BUF_Z+BUF_RAM_HZ, false],
+  ["buf_R_P_head", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L), -(HALF_L+BUF_CASING_L+BUF_RAM_L), BUF_Y-(BUF_HEAD_HW), BUF_Y+(BUF_HEAD_HW), BUF_Z-BUF_HEAD_HZ, BUF_Z+BUF_HEAD_HZ, false],
+  ["buf_R_N_casing", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L), -(HALF_L), -BUF_Y-(BUF_CASING_HW), -BUF_Y+(BUF_CASING_HW), BUF_Z-BUF_CASING_HZ, BUF_Z+BUF_CASING_HZ, false],
+  ["buf_R_N_ram", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L+BUF_RAM_L), -(HALF_L+BUF_CASING_L), -BUF_Y-(BUF_RAM_HW), -BUF_Y+(BUF_RAM_HW), BUF_Z-BUF_RAM_HZ, BUF_Z+BUF_RAM_HZ, false],
+  ["buf_R_N_head", "buffers", "buf", "box", -(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L), -(HALF_L+BUF_CASING_L+BUF_RAM_L), -BUF_Y-(BUF_HEAD_HW), -BUF_Y+(BUF_HEAD_HW), BUF_Z-BUF_HEAD_HZ, BUF_Z+BUF_HEAD_HZ, false],
+  ["coupler_R", "buffers", "coupler", "box", -(HALF_L+COUPLER_L), -(HALF_L), -COUPLER_HW, COUPLER_HW, COUPLER_Z0, COUPLER_Z1, false],
+  ["wheel_F_in_P_tread", "bogie", "wheel", "cyl", AXLE_IN, WHEEL_R, WHEEL_R, WHEEL_Y0, WHEEL_Y1, 0, false],
+  ["wheel_F_in_N_tread", "bogie", "wheel", "cyl", AXLE_IN, WHEEL_R, WHEEL_R, -WHEEL_Y1, -WHEEL_Y0, 0, false],
+  ["wheel_F_in_P_flange", "bogie", "flange", "cyl", AXLE_IN, WHEEL_R, FLANGE_R, WHEEL_Y0, WHEEL_Y0+FLANGE_T, 0, false],
+  ["wheel_F_in_N_flange", "bogie", "flange", "cyl", AXLE_IN, WHEEL_R, FLANGE_R, -(WHEEL_Y0+FLANGE_T), -WHEEL_Y0, 0, false],
+  ["axle_F_in", "bogie", "axle", "cyl", AXLE_IN, WHEEL_R, AXLE_R, -AXLE_HALF, AXLE_HALF, 0, false],
+  ["axlebox_F_in_P", "bogie", "axlebox", "box", AXLE_IN-AXLEBOX_L/2, AXLE_IN+AXLEBOX_L/2, AXLEBOX_Y0, AXLEBOX_Y1, AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["axlebox_F_in_N", "bogie", "axlebox", "box", AXLE_IN-AXLEBOX_L/2, AXLE_IN+AXLEBOX_L/2, -(AXLEBOX_Y1), -(AXLEBOX_Y0), AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["pspring_F_in_P", "bogie", "pspring", "box", AXLE_IN-PSPR_L/2, AXLE_IN+PSPR_L/2, PSPR_Y0, PSPR_Y1, AXLEBOX_Z1, PSPR_Z1, false],
+  ["pspring_F_in_N", "bogie", "pspring", "box", AXLE_IN-PSPR_L/2, AXLE_IN+PSPR_L/2, -(PSPR_Y1), -(PSPR_Y0), AXLEBOX_Z1, PSPR_Z1, false],
+  ["pdamp_F_in_P", "bogie", "pdamp", "box", AXLE_IN+PDAMP_X-PDAMP_R, AXLE_IN+PDAMP_X+PDAMP_R, PDAMP_Y-PDAMP_R, PDAMP_Y+PDAMP_R, PDAMP_Z0, PSPR_Z1, false],
+  ["pdamp_F_in_N", "bogie", "pdamp", "box", AXLE_IN+PDAMP_X-PDAMP_R, AXLE_IN+PDAMP_X+PDAMP_R, -(PDAMP_Y+PDAMP_R), -(PDAMP_Y-PDAMP_R), PDAMP_Z0, PSPR_Z1, false],
+  ["fd_F_in", "bogie", "fd", "box", AXLE_IN-FD_HL, AXLE_IN+FD_HL, -FD_HW, FD_HW, FD_Z0, FD_Z1, false],
+  ["disc_F_in_P", "bogie", "disc", "cyl", AXLE_IN, WHEEL_R, DISC_R, DISC_Y0, DISC_Y1, 0, false],
+  ["disc_F_in_N", "bogie", "disc", "cyl", AXLE_IN, WHEEL_R, DISC_R, -DISC_Y1, -DISC_Y0, 0, false],
+  ["calliper_F_in_P", "bogie", "calliper", "box", AXLE_IN-CAL_HL, AXLE_IN+CAL_HL, CAL_Y0, CAL_Y1, CAL_Z0, CAL_Z1, false],
+  ["calliper_F_in_N", "bogie", "calliper", "box", AXLE_IN-CAL_HL, AXLE_IN+CAL_HL, -(CAL_Y1), -(CAL_Y0), CAL_Z0, CAL_Z1, false],
+  ["wheel_F_out_P_tread", "bogie", "wheel", "cyl", AXLE_OUT, WHEEL_R, WHEEL_R, WHEEL_Y0, WHEEL_Y1, 0, false],
+  ["wheel_F_out_N_tread", "bogie", "wheel", "cyl", AXLE_OUT, WHEEL_R, WHEEL_R, -WHEEL_Y1, -WHEEL_Y0, 0, false],
+  ["wheel_F_out_P_flange", "bogie", "flange", "cyl", AXLE_OUT, WHEEL_R, FLANGE_R, WHEEL_Y0, WHEEL_Y0+FLANGE_T, 0, false],
+  ["wheel_F_out_N_flange", "bogie", "flange", "cyl", AXLE_OUT, WHEEL_R, FLANGE_R, -(WHEEL_Y0+FLANGE_T), -WHEEL_Y0, 0, false],
+  ["axle_F_out", "bogie", "axle", "cyl", AXLE_OUT, WHEEL_R, AXLE_R, -AXLE_HALF, AXLE_HALF, 0, false],
+  ["axlebox_F_out_P", "bogie", "axlebox", "box", AXLE_OUT-AXLEBOX_L/2, AXLE_OUT+AXLEBOX_L/2, AXLEBOX_Y0, AXLEBOX_Y1, AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["axlebox_F_out_N", "bogie", "axlebox", "box", AXLE_OUT-AXLEBOX_L/2, AXLE_OUT+AXLEBOX_L/2, -(AXLEBOX_Y1), -(AXLEBOX_Y0), AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["pspring_F_out_P", "bogie", "pspring", "box", AXLE_OUT-PSPR_L/2, AXLE_OUT+PSPR_L/2, PSPR_Y0, PSPR_Y1, AXLEBOX_Z1, PSPR_Z1, false],
+  ["pspring_F_out_N", "bogie", "pspring", "box", AXLE_OUT-PSPR_L/2, AXLE_OUT+PSPR_L/2, -(PSPR_Y1), -(PSPR_Y0), AXLEBOX_Z1, PSPR_Z1, false],
+  ["pdamp_F_out_P", "bogie", "pdamp", "box", AXLE_OUT-PDAMP_X-PDAMP_R, AXLE_OUT-PDAMP_X+PDAMP_R, PDAMP_Y-PDAMP_R, PDAMP_Y+PDAMP_R, PDAMP_Z0, PSPR_Z1, false],
+  ["pdamp_F_out_N", "bogie", "pdamp", "box", AXLE_OUT-PDAMP_X-PDAMP_R, AXLE_OUT-PDAMP_X+PDAMP_R, -(PDAMP_Y+PDAMP_R), -(PDAMP_Y-PDAMP_R), PDAMP_Z0, PSPR_Z1, false],
+  ["fd_F_out", "bogie", "fd", "box", AXLE_OUT-FD_HL, AXLE_OUT+FD_HL, -FD_HW, FD_HW, FD_Z0, FD_Z1, false],
+  ["disc_F_out_P", "bogie", "disc", "cyl", AXLE_OUT, WHEEL_R, DISC_R, DISC_Y0, DISC_Y1, 0, false],
+  ["disc_F_out_N", "bogie", "disc", "cyl", AXLE_OUT, WHEEL_R, DISC_R, -DISC_Y1, -DISC_Y0, 0, false],
+  ["calliper_F_out_P", "bogie", "calliper", "box", AXLE_OUT-CAL_HL, AXLE_OUT+CAL_HL, CAL_Y0, CAL_Y1, CAL_Z0, CAL_Z1, false],
+  ["calliper_F_out_N", "bogie", "calliper", "box", AXLE_OUT-CAL_HL, AXLE_OUT+CAL_HL, -(CAL_Y1), -(CAL_Y0), CAL_Z0, CAL_Z1, false],
+  ["sframe_F_P", "bogie", "sframe", "box", BOGIE_X-SFRAME_HL, BOGIE_X+SFRAME_HL, SFRAME_Y0, SFRAME_Y1, SFRAME_Z0, SFRAME_Z1, false],
+  ["sframe_F_N", "bogie", "sframe", "box", BOGIE_X-SFRAME_HL, BOGIE_X+SFRAME_HL, -(SFRAME_Y1), -(SFRAME_Y0), SFRAME_Z0, SFRAME_Z1, false],
+  ["bolster_F", "bogie", "bolster", "box", BOGIE_X-BOLSTER_HL, BOGIE_X+BOLSTER_HL, -BOLSTER_Y, BOLSTER_Y, BOLSTER_Z0, BOLSTER_Z1, false],
+  ["sec_F_1_P", "bogie", "sec", "box", BOGIE_X+SSPR_DX-SSPR_HL, BOGIE_X+SSPR_DX+SSPR_HL, SSPR_Y0, SSPR_Y1, SSPR_Z0, SSPR_Z1, false],
+  ["sec_F_1_N", "bogie", "sec", "box", BOGIE_X+SSPR_DX-SSPR_HL, BOGIE_X+SSPR_DX+SSPR_HL, -(SSPR_Y1), -(SSPR_Y0), SSPR_Z0, SSPR_Z1, false],
+  ["sec_F_2_P", "bogie", "sec", "box", BOGIE_X-SSPR_DX-SSPR_HL, BOGIE_X-SSPR_DX+SSPR_HL, SSPR_Y0, SSPR_Y1, SSPR_Z0, SSPR_Z1, false],
+  ["sec_F_2_N", "bogie", "sec", "box", BOGIE_X-SSPR_DX-SSPR_HL, BOGIE_X-SSPR_DX+SSPR_HL, -(SSPR_Y1), -(SSPR_Y0), SSPR_Z0, SSPR_Z1, false],
+  ["wheel_R_in_P_tread", "bogie", "wheel", "cyl", -(AXLE_IN), WHEEL_R, WHEEL_R, WHEEL_Y0, WHEEL_Y1, 0, false],
+  ["wheel_R_in_N_tread", "bogie", "wheel", "cyl", -(AXLE_IN), WHEEL_R, WHEEL_R, -WHEEL_Y1, -WHEEL_Y0, 0, false],
+  ["wheel_R_in_P_flange", "bogie", "flange", "cyl", -(AXLE_IN), WHEEL_R, FLANGE_R, WHEEL_Y0, WHEEL_Y0+FLANGE_T, 0, false],
+  ["wheel_R_in_N_flange", "bogie", "flange", "cyl", -(AXLE_IN), WHEEL_R, FLANGE_R, -(WHEEL_Y0+FLANGE_T), -WHEEL_Y0, 0, false],
+  ["axle_R_in", "bogie", "axle", "cyl", -(AXLE_IN), WHEEL_R, AXLE_R, -AXLE_HALF, AXLE_HALF, 0, false],
+  ["axlebox_R_in_P", "bogie", "axlebox", "box", -(AXLE_IN+AXLEBOX_L/2), -(AXLE_IN-AXLEBOX_L/2), AXLEBOX_Y0, AXLEBOX_Y1, AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["axlebox_R_in_N", "bogie", "axlebox", "box", -(AXLE_IN+AXLEBOX_L/2), -(AXLE_IN-AXLEBOX_L/2), -(AXLEBOX_Y1), -(AXLEBOX_Y0), AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["pspring_R_in_P", "bogie", "pspring", "box", -(AXLE_IN+PSPR_L/2), -(AXLE_IN-PSPR_L/2), PSPR_Y0, PSPR_Y1, AXLEBOX_Z1, PSPR_Z1, false],
+  ["pspring_R_in_N", "bogie", "pspring", "box", -(AXLE_IN+PSPR_L/2), -(AXLE_IN-PSPR_L/2), -(PSPR_Y1), -(PSPR_Y0), AXLEBOX_Z1, PSPR_Z1, false],
+  ["pdamp_R_in_P", "bogie", "pdamp", "box", -(AXLE_IN+PDAMP_X+PDAMP_R), -(AXLE_IN+PDAMP_X-PDAMP_R), PDAMP_Y-PDAMP_R, PDAMP_Y+PDAMP_R, PDAMP_Z0, PSPR_Z1, false],
+  ["pdamp_R_in_N", "bogie", "pdamp", "box", -(AXLE_IN+PDAMP_X+PDAMP_R), -(AXLE_IN+PDAMP_X-PDAMP_R), -(PDAMP_Y+PDAMP_R), -(PDAMP_Y-PDAMP_R), PDAMP_Z0, PSPR_Z1, false],
+  ["fd_R_in", "bogie", "fd", "box", -(AXLE_IN+FD_HL), -(AXLE_IN-FD_HL), -FD_HW, FD_HW, FD_Z0, FD_Z1, false],
+  ["disc_R_in_P", "bogie", "disc", "cyl", -(AXLE_IN), WHEEL_R, DISC_R, DISC_Y0, DISC_Y1, 0, false],
+  ["disc_R_in_N", "bogie", "disc", "cyl", -(AXLE_IN), WHEEL_R, DISC_R, -DISC_Y1, -DISC_Y0, 0, false],
+  ["calliper_R_in_P", "bogie", "calliper", "box", -(AXLE_IN+CAL_HL), -(AXLE_IN-CAL_HL), CAL_Y0, CAL_Y1, CAL_Z0, CAL_Z1, false],
+  ["calliper_R_in_N", "bogie", "calliper", "box", -(AXLE_IN+CAL_HL), -(AXLE_IN-CAL_HL), -(CAL_Y1), -(CAL_Y0), CAL_Z0, CAL_Z1, false],
+  ["wheel_R_out_P_tread", "bogie", "wheel", "cyl", -(AXLE_OUT), WHEEL_R, WHEEL_R, WHEEL_Y0, WHEEL_Y1, 0, false],
+  ["wheel_R_out_N_tread", "bogie", "wheel", "cyl", -(AXLE_OUT), WHEEL_R, WHEEL_R, -WHEEL_Y1, -WHEEL_Y0, 0, false],
+  ["wheel_R_out_P_flange", "bogie", "flange", "cyl", -(AXLE_OUT), WHEEL_R, FLANGE_R, WHEEL_Y0, WHEEL_Y0+FLANGE_T, 0, false],
+  ["wheel_R_out_N_flange", "bogie", "flange", "cyl", -(AXLE_OUT), WHEEL_R, FLANGE_R, -(WHEEL_Y0+FLANGE_T), -WHEEL_Y0, 0, false],
+  ["axle_R_out", "bogie", "axle", "cyl", -(AXLE_OUT), WHEEL_R, AXLE_R, -AXLE_HALF, AXLE_HALF, 0, false],
+  ["axlebox_R_out_P", "bogie", "axlebox", "box", -(AXLE_OUT+AXLEBOX_L/2), -(AXLE_OUT-AXLEBOX_L/2), AXLEBOX_Y0, AXLEBOX_Y1, AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["axlebox_R_out_N", "bogie", "axlebox", "box", -(AXLE_OUT+AXLEBOX_L/2), -(AXLE_OUT-AXLEBOX_L/2), -(AXLEBOX_Y1), -(AXLEBOX_Y0), AXLEBOX_Z0, AXLEBOX_Z1, false],
+  ["pspring_R_out_P", "bogie", "pspring", "box", -(AXLE_OUT+PSPR_L/2), -(AXLE_OUT-PSPR_L/2), PSPR_Y0, PSPR_Y1, AXLEBOX_Z1, PSPR_Z1, false],
+  ["pspring_R_out_N", "bogie", "pspring", "box", -(AXLE_OUT+PSPR_L/2), -(AXLE_OUT-PSPR_L/2), -(PSPR_Y1), -(PSPR_Y0), AXLEBOX_Z1, PSPR_Z1, false],
+  ["pdamp_R_out_P", "bogie", "pdamp", "box", -(AXLE_OUT-PDAMP_X+PDAMP_R), -(AXLE_OUT-PDAMP_X-PDAMP_R), PDAMP_Y-PDAMP_R, PDAMP_Y+PDAMP_R, PDAMP_Z0, PSPR_Z1, false],
+  ["pdamp_R_out_N", "bogie", "pdamp", "box", -(AXLE_OUT-PDAMP_X+PDAMP_R), -(AXLE_OUT-PDAMP_X-PDAMP_R), -(PDAMP_Y+PDAMP_R), -(PDAMP_Y-PDAMP_R), PDAMP_Z0, PSPR_Z1, false],
+  ["fd_R_out", "bogie", "fd", "box", -(AXLE_OUT+FD_HL), -(AXLE_OUT-FD_HL), -FD_HW, FD_HW, FD_Z0, FD_Z1, false],
+  ["disc_R_out_P", "bogie", "disc", "cyl", -(AXLE_OUT), WHEEL_R, DISC_R, DISC_Y0, DISC_Y1, 0, false],
+  ["disc_R_out_N", "bogie", "disc", "cyl", -(AXLE_OUT), WHEEL_R, DISC_R, -DISC_Y1, -DISC_Y0, 0, false],
+  ["calliper_R_out_P", "bogie", "calliper", "box", -(AXLE_OUT+CAL_HL), -(AXLE_OUT-CAL_HL), CAL_Y0, CAL_Y1, CAL_Z0, CAL_Z1, false],
+  ["calliper_R_out_N", "bogie", "calliper", "box", -(AXLE_OUT+CAL_HL), -(AXLE_OUT-CAL_HL), -(CAL_Y1), -(CAL_Y0), CAL_Z0, CAL_Z1, false],
+  ["sframe_R_P", "bogie", "sframe", "box", -(BOGIE_X+SFRAME_HL), -(BOGIE_X-SFRAME_HL), SFRAME_Y0, SFRAME_Y1, SFRAME_Z0, SFRAME_Z1, false],
+  ["sframe_R_N", "bogie", "sframe", "box", -(BOGIE_X+SFRAME_HL), -(BOGIE_X-SFRAME_HL), -(SFRAME_Y1), -(SFRAME_Y0), SFRAME_Z0, SFRAME_Z1, false],
+  ["bolster_R", "bogie", "bolster", "box", -(BOGIE_X+BOLSTER_HL), -(BOGIE_X-BOLSTER_HL), -BOLSTER_Y, BOLSTER_Y, BOLSTER_Z0, BOLSTER_Z1, false],
+  ["sec_R_1_P", "bogie", "sec", "box", -(BOGIE_X+SSPR_DX+SSPR_HL), -(BOGIE_X+SSPR_DX-SSPR_HL), SSPR_Y0, SSPR_Y1, SSPR_Z0, SSPR_Z1, false],
+  ["sec_R_1_N", "bogie", "sec", "box", -(BOGIE_X+SSPR_DX+SSPR_HL), -(BOGIE_X+SSPR_DX-SSPR_HL), -(SSPR_Y1), -(SSPR_Y0), SSPR_Z0, SSPR_Z1, false],
+  ["sec_R_2_P", "bogie", "sec", "box", -(BOGIE_X-SSPR_DX+SSPR_HL), -(BOGIE_X-SSPR_DX-SSPR_HL), SSPR_Y0, SSPR_Y1, SSPR_Z0, SSPR_Z1, false],
+  ["sec_R_2_N", "bogie", "sec", "box", -(BOGIE_X-SSPR_DX+SSPR_HL), -(BOGIE_X-SSPR_DX-SSPR_HL), -(SSPR_Y1), -(SSPR_Y0), SSPR_Z0, SSPR_Z1, false],
+  ["shaft_F1", "driveline", "shaft", "box", GBOX_CX+GBOX_L/2, AXLE_IN-FD_HL, -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
+  ["shaft_R1", "driveline", "shaft", "box", -(AXLE_IN-FD_HL), GBOX_CX-GBOX_L/2, -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
+  ["shaft_F2", "driveline", "shaft", "box", AXLE_IN+FD_HL, AXLE_OUT-FD_HL, -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
+  ["shaft_R2", "driveline", "shaft", "box", -(AXLE_OUT-FD_HL), -(AXLE_IN+FD_HL), -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
+  ["boiler_1_P", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX-CLR/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["boiler_1_N", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX-CLR/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["boiler_2_P", "equip", "boiler", "box", BOIL_CX+CLR/2, BOIL_CX+BOIL_L/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["boiler_2_N", "equip", "boiler", "box", BOIL_CX+CLR/2, BOIL_CX+BOIL_L/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["turbine", "equip", "turbine", "box", TURB_CX-TURB_L/2, TURB_CX+TURB_L/2, -TURB_W/2, TURB_W/2, TURB_CZ-TURB_H/2, TURB_CZ+TURB_H/2, true],
+  ["clutch", "equip", "clutch", "box", CLUT_CX-CLUT_L/2, CLUT_CX+CLUT_L/2, -CLUT_W/2, CLUT_W/2, CLUT_CZ-CLUT_H/2, CLUT_CZ+CLUT_H/2, true],
+  ["gearbox", "equip", "gearbox", "box", GBOX_CX-GBOX_L/2, GBOX_CX+GBOX_L/2, -GBOX_W/2, GBOX_W/2, GBOX_CZ-GBOX_H/2, GBOX_CZ+GBOX_H/2, true],
+  ["tank_P", "equip", "tank", "box", TANK_X0, TANK_X1, TUNNEL_W/2, TUNNEL_W/2+TANK_UNIT_W, TANK_Z0, TANK_Z1, true],
+  ["tank_N", "equip", "tank", "box", TANK_X0, TANK_X1, -(TUNNEL_W/2+TANK_UNIT_W), -(TUNNEL_W/2), TANK_Z0, TANK_Z1, true],
+  ["lpg", "equip", "lpg", "box", LPG_CX-LPG_L/2, LPG_CX+LPG_L/2, -LPG_W/2, LPG_W/2, LPG_CZ-LPG_H/2, LPG_CZ+LPG_H/2, true],
+  ["airbrake", "equip", "airbrake", "box", ABRK_CX-ABRK_L/2, ABRK_CX+ABRK_L/2, -ABRK_W/2, ABRK_W/2, ABRK_CZ-ABRK_H/2, ABRK_CZ+ABRK_H/2, true],
+  ["ballast", "equip", "ballast", "box", BAL_X0, BAL_X1, -BAL_W/2, BAL_W/2, BAL_Z0, BAL_Z1, true],
+  ["instr_P", "equip", "instr", "box", INS_X0, INS_X1, INS_Y0, INS_Y1, INS_Z0, INS_Z1, true],
+  ["instr_N", "equip", "instr", "box", INS_X0, INS_X1, -(INS_Y1), -(INS_Y0), INS_Z0, INS_Z1, true],
+  ["cab", "equip", "cab", "box", CAB_X0, CAB_X1, -CAB_HW, CAB_HW, CAB_Z0, CAB_Z1, true],
+  ["crew_body_P", "equip", "crew", "box", CREW_B_X0, CREW_B_X1, CREW_Y0, CREW_Y1, CREW_Z0, CREW_B_Z1, true],
+  ["crew_body_N", "equip", "crew", "box", CREW_B_X0, CREW_B_X1, -(CREW_Y1), -(CREW_Y0), CREW_Z0, CREW_B_Z1, true],
+  ["crew_thigh_P", "equip", "crew", "box", CREW_B_X1, CREW_T_X1, CREW_Y0, CREW_Y1, CREW_Z0, CREW_T_Z1, true],
+  ["crew_thigh_N", "equip", "crew", "box", CREW_B_X1, CREW_T_X1, -(CREW_Y1), -(CREW_Y0), CREW_Z0, CREW_T_Z1, true],
+  ["crew_shank_P", "equip", "crew", "box", CREW_T_X1, CREW_S_X1, CREW_Y0, CREW_Y1, CREW_Z0, CREW_S_Z1, true],
+  ["crew_shank_N", "equip", "crew", "box", CREW_T_X1, CREW_S_X1, -(CREW_Y1), -(CREW_Y0), CREW_Z0, CREW_S_Z1, true],
+  ["crew_foot_P", "equip", "crew", "box", CREW_S_X1, CREW_F_X1, CREW_Y0, CREW_Y1, CREW_Z0, CREW_F_Z1, true],
+  ["crew_foot_N", "equip", "crew", "box", CREW_S_X1, CREW_F_X1, -(CREW_Y1), -(CREW_Y0), CREW_Z0, CREW_F_Z1, true],
+  ["shield", "equip", "shield", "box", SHLD_X0, SHLD_X1, -SHLD_HW, SHLD_HW, SHLD_Z0, SHLD_Z1, true],
+  ["batt_P", "equip", "batt", "box", BATT_X0, BATT_X1, LANE_Y0, LANE_Y1, LANE_Z0, LANE_Z1, true],
+  ["batt_N", "equip", "batt", "box", BATT_X0, BATT_X1, -(LANE_Y1), -(LANE_Y0), LANE_Z0, LANE_Z1, true],
+  ["pump_P", "equip", "pump", "box", PUMP_X0, PUMP_X1, LANE_Y0, LANE_Y1, LANE_Z0, LANE_Z1, true],
+  ["pump_N", "equip", "pump", "box", PUMP_X0, PUMP_X1, -(LANE_Y1), -(LANE_Y0), LANE_Z0, LANE_Z1, true],
+  ["duct", "equip", "duct", "box", DUCT_X0, DUCT_X1, -DUCT_HW, DUCT_HW, DUCT_Z0, ROOF_FULL_Z, false],
+  ["skirt_P", "skirt", "skirt", "box", -GIRD_X, GIRD_X, SKIRT_Y0, SKIRT_Y1, SKIRT_Z0, KEEP_Z, false],
+  ["skirt_N", "skirt", "skirt", "box", -GIRD_X, GIRD_X, -(SKIRT_Y1), -(SKIRT_Y0), SKIRT_Z0, KEEP_Z, false],
+  ["shellenv", "shell", "shellenv", "box", -HALF_L, HALF_L, -HW_FULL, HW_FULL, KEEP_Z, ROOF_FULL_Z, false],
+];
+
+// ---- DETAIL TABLE (the shapes that are drawn): [name, group, tag, kind, args, parents]
+//   box   [x0, x1, y0, y1, z0, z1]        ecx   [x0, x1, yc, zc, ay, az]   elliptical cylinder along x
+//   ecz   [xc, yc, r, z0, z1]             cyl   [xc, zc, r, y0, y1]        circular cylinder along y
+//   rev   [xc, zc, [[y, r], ...]]         profile revolved about the y-parallel axis through (xc, zc)
+//   polyy [y0, y1, [[x, z], ...]]         polyx [x0, x1, [[y, z], ...]]    polyz [z0, z1, [[x, y], ...]]
+//   coil  [xc, yc, rm, rw, z0, z1, turns] helical coil along z (mean radius, wire radius)
+// Each shape lies inside the envelope(s) named in `parents` (asserted below); the envelopes listed in
+// REPLACED are drawn as these shapes instead of as boxes.
+DETAILS = [
+  ["wheel_F_in_P", "bogie", "wheel", "rev", [AXLE_IN, WHEEL_R, [[WHEEL_Y0, WHEEL_RIM_IN], [WHEEL_Y0, FLANGE_R-0.007], [WHEEL_Y0+0.006, FLANGE_R], [WHEEL_Y0+0.014, FLANGE_R], [WHEEL_Y0+0.0242, WHEEL_R+0.004], [WHEEL_Y0+0.0275, WHEEL_R+0.0012], [(WHEEL_Y0+FLANGE_T), WHEEL_R], [WHEEL_Y1-0.005, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [WHEEL_Y1, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [WHEEL_Y1, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2, WHEEL_HUB_R], [WHEEL_HUB_Y1, WHEEL_HUB_R], [WHEEL_HUB_Y1, AXLE_R], [WHEEL_HUB_Y0, AXLE_R], [WHEEL_HUB_Y0, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2, WHEEL_RIM_IN]]], ["wheel_F_in_P_tread", "wheel_F_in_P_flange"]],
+  ["wheel_F_in_N", "bogie", "wheel", "rev", [AXLE_IN, WHEEL_R, [[-(WHEEL_Y0), WHEEL_RIM_IN], [-(WHEEL_Y0), FLANGE_R-0.007], [-(WHEEL_Y0+0.006), FLANGE_R], [-(WHEEL_Y0+0.014), FLANGE_R], [-(WHEEL_Y0+0.0242), WHEEL_R+0.004], [-(WHEEL_Y0+0.0275), WHEEL_R+0.0012], [-((WHEEL_Y0+FLANGE_T)), WHEEL_R], [-(WHEEL_Y1-0.005), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [-(WHEEL_Y1), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [-(WHEEL_Y1), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), AXLE_R], [-(WHEEL_HUB_Y0), AXLE_R], [-(WHEEL_HUB_Y0), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2), WHEEL_RIM_IN]]], ["wheel_F_in_N_tread", "wheel_F_in_N_flange"]],
+  ["axle_F_in", "bogie", "axle", "rev", [AXLE_IN, WHEEL_R, [[-(AXLE_HALF), 0], [-(AXLE_HALF), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_BODY_R], [0, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_R], [DISC_Y1+0.020, AXLE_R], [DISC_Y1+0.020, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_R], [WHEEL_Y1, AXLE_R], [WHEEL_Y1, AXLE_JOURNAL_R], [AXLE_HALF, AXLE_JOURNAL_R], [AXLE_HALF, 0]]], ["axle_F_in"]],
+  ["axlebox_F_in_P", "bogie", "axlebox", "polyy", [AXLEBOX_Y0, AXLEBOX_Y1-AXLEBOX_CAP_L, [[AXLE_IN-AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_IN+AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_IN+AXLEBOX_L/2, WHEEL_R+0.013], [AXLE_IN+AXLEBOX_L/2-0.040, AXLEBOX_Z0], [AXLE_IN-AXLEBOX_L/2+0.040, AXLEBOX_Z0], [AXLE_IN-AXLEBOX_L/2, WHEEL_R+0.013]]], ["axlebox_F_in_P"]],
+  ["axlebox_F_in_N", "bogie", "axlebox", "polyy", [-(AXLEBOX_Y1-AXLEBOX_CAP_L), -(AXLEBOX_Y0), [[AXLE_IN-AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_IN+AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_IN+AXLEBOX_L/2, WHEEL_R+0.013], [AXLE_IN+AXLEBOX_L/2-0.040, AXLEBOX_Z0], [AXLE_IN-AXLEBOX_L/2+0.040, AXLEBOX_Z0], [AXLE_IN-AXLEBOX_L/2, WHEEL_R+0.013]]], ["axlebox_F_in_N"]],
+  ["axlecap_F_in_P", "bogie", "axlebox", "cyl", [AXLE_IN, WHEEL_R, AXLEBOX_CAP_R, AXLEBOX_Y1-AXLEBOX_CAP_L, AXLEBOX_Y1], ["axlebox_F_in_P"]],
+  ["axlecap_F_in_N", "bogie", "axlebox", "cyl", [AXLE_IN, WHEEL_R, AXLEBOX_CAP_R, -(AXLEBOX_Y1), -(AXLEBOX_Y1-AXLEBOX_CAP_L)], ["axlebox_F_in_N"]],
+  ["pspring_F_in_P_1", "bogie", "spring", "coil", [AXLE_IN-PSPR_L/4, (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_in_P"]],
+  ["pspring_F_in_N_1", "bogie", "spring", "coil", [AXLE_IN-PSPR_L/4, -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_in_N"]],
+  ["pspring_F_in_P_2", "bogie", "spring", "coil", [AXLE_IN+PSPR_L/4, (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_in_P"]],
+  ["pspring_F_in_N_2", "bogie", "spring", "coil", [AXLE_IN+PSPR_L/4, -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_in_N"]],
+  ["pdamp_F_in_P", "bogie", "damper", "ecz", [AXLE_IN+PDAMP_X, PDAMP_Y, PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_F_in_P"]],
+  ["pdamp_F_in_N", "bogie", "damper", "ecz", [AXLE_IN+PDAMP_X, -(PDAMP_Y), PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_F_in_N"]],
+  ["pdamprod_F_in_P", "bogie", "damper", "ecz", [AXLE_IN+PDAMP_X, PDAMP_Y, PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_F_in_P"]],
+  ["pdamprod_F_in_N", "bogie", "damper", "ecz", [AXLE_IN+PDAMP_X, -(PDAMP_Y), PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_F_in_N"]],
+  ["fd_F_in", "bogie", "fd", "rev", [AXLE_IN, WHEEL_R, [[-FD_HW, FD_BORE_R], [-FD_HW, FD_END_R], [-FD_HW+0.080, FD_END_R], [-FD_HW+0.110, FD_HL], [FD_HW-0.110, FD_HL], [FD_HW-0.080, FD_END_R], [FD_HW, FD_END_R], [FD_HW, FD_BORE_R]]], ["fd_F_in"]],
+  ["fdstub_F_in_a", "bogie", "fd", "ecx", [AXLE_IN-FD_HL, AXLE_IN-FD_HL+FD_STUB_L, 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_F_in"]],
+  ["fdstub_F_in_b", "bogie", "fd", "ecx", [AXLE_IN+FD_HL-FD_STUB_L, AXLE_IN+FD_HL, 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_F_in"]],
+  ["disc_F_in_P", "bogie", "disc", "rev", [AXLE_IN, WHEEL_R, [[DISC_Y0, AXLE_R], [DISC_Y1, AXLE_R], [DISC_Y1, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_RING_R], [DISC_Y1, DISC_RING_R], [DISC_Y1, DISC_R], [DISC_Y0, DISC_R], [DISC_Y0, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_HUB_R], [DISC_Y0, DISC_HUB_R]]], ["disc_F_in_P"]],
+  ["disc_F_in_N", "bogie", "disc", "rev", [AXLE_IN, WHEEL_R, [[-(DISC_Y0), AXLE_R], [-(DISC_Y1), AXLE_R], [-(DISC_Y1), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_RING_R], [-(DISC_Y1), DISC_RING_R], [-(DISC_Y1), DISC_R], [-(DISC_Y0), DISC_R], [-(DISC_Y0), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_HUB_R], [-(DISC_Y0), DISC_HUB_R]]], ["disc_F_in_N"]],
+  ["calliper_F_in_P", "bogie", "calliper", "polyx", [AXLE_IN-CAL_HL, AXLE_IN+CAL_HL, [[CAL_Y0, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z0], [CAL_Y1, CAL_Z0], [CAL_Y1, CAL_Z1], [CAL_Y0, CAL_Z1]]], ["calliper_F_in_P"]],
+  ["calliper_F_in_N", "bogie", "calliper", "polyx", [AXLE_IN-CAL_HL, AXLE_IN+CAL_HL, [[-(CAL_Y0), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z0], [-(CAL_Y1), CAL_Z0], [-(CAL_Y1), CAL_Z1], [-(CAL_Y0), CAL_Z1]]], ["calliper_F_in_N"]],
+  ["wheel_F_out_P", "bogie", "wheel", "rev", [AXLE_OUT, WHEEL_R, [[WHEEL_Y0, WHEEL_RIM_IN], [WHEEL_Y0, FLANGE_R-0.007], [WHEEL_Y0+0.006, FLANGE_R], [WHEEL_Y0+0.014, FLANGE_R], [WHEEL_Y0+0.0242, WHEEL_R+0.004], [WHEEL_Y0+0.0275, WHEEL_R+0.0012], [(WHEEL_Y0+FLANGE_T), WHEEL_R], [WHEEL_Y1-0.005, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [WHEEL_Y1, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [WHEEL_Y1, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2, WHEEL_HUB_R], [WHEEL_HUB_Y1, WHEEL_HUB_R], [WHEEL_HUB_Y1, AXLE_R], [WHEEL_HUB_Y0, AXLE_R], [WHEEL_HUB_Y0, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2, WHEEL_RIM_IN]]], ["wheel_F_out_P_tread", "wheel_F_out_P_flange"]],
+  ["wheel_F_out_N", "bogie", "wheel", "rev", [AXLE_OUT, WHEEL_R, [[-(WHEEL_Y0), WHEEL_RIM_IN], [-(WHEEL_Y0), FLANGE_R-0.007], [-(WHEEL_Y0+0.006), FLANGE_R], [-(WHEEL_Y0+0.014), FLANGE_R], [-(WHEEL_Y0+0.0242), WHEEL_R+0.004], [-(WHEEL_Y0+0.0275), WHEEL_R+0.0012], [-((WHEEL_Y0+FLANGE_T)), WHEEL_R], [-(WHEEL_Y1-0.005), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [-(WHEEL_Y1), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [-(WHEEL_Y1), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), AXLE_R], [-(WHEEL_HUB_Y0), AXLE_R], [-(WHEEL_HUB_Y0), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2), WHEEL_RIM_IN]]], ["wheel_F_out_N_tread", "wheel_F_out_N_flange"]],
+  ["axle_F_out", "bogie", "axle", "rev", [AXLE_OUT, WHEEL_R, [[-(AXLE_HALF), 0], [-(AXLE_HALF), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_BODY_R], [0, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_R], [DISC_Y1+0.020, AXLE_R], [DISC_Y1+0.020, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_R], [WHEEL_Y1, AXLE_R], [WHEEL_Y1, AXLE_JOURNAL_R], [AXLE_HALF, AXLE_JOURNAL_R], [AXLE_HALF, 0]]], ["axle_F_out"]],
+  ["axlebox_F_out_P", "bogie", "axlebox", "polyy", [AXLEBOX_Y0, AXLEBOX_Y1-AXLEBOX_CAP_L, [[AXLE_OUT-AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_OUT+AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_OUT+AXLEBOX_L/2, WHEEL_R+0.013], [AXLE_OUT+AXLEBOX_L/2-0.040, AXLEBOX_Z0], [AXLE_OUT-AXLEBOX_L/2+0.040, AXLEBOX_Z0], [AXLE_OUT-AXLEBOX_L/2, WHEEL_R+0.013]]], ["axlebox_F_out_P"]],
+  ["axlebox_F_out_N", "bogie", "axlebox", "polyy", [-(AXLEBOX_Y1-AXLEBOX_CAP_L), -(AXLEBOX_Y0), [[AXLE_OUT-AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_OUT+AXLEBOX_L/2, AXLEBOX_Z1], [AXLE_OUT+AXLEBOX_L/2, WHEEL_R+0.013], [AXLE_OUT+AXLEBOX_L/2-0.040, AXLEBOX_Z0], [AXLE_OUT-AXLEBOX_L/2+0.040, AXLEBOX_Z0], [AXLE_OUT-AXLEBOX_L/2, WHEEL_R+0.013]]], ["axlebox_F_out_N"]],
+  ["axlecap_F_out_P", "bogie", "axlebox", "cyl", [AXLE_OUT, WHEEL_R, AXLEBOX_CAP_R, AXLEBOX_Y1-AXLEBOX_CAP_L, AXLEBOX_Y1], ["axlebox_F_out_P"]],
+  ["axlecap_F_out_N", "bogie", "axlebox", "cyl", [AXLE_OUT, WHEEL_R, AXLEBOX_CAP_R, -(AXLEBOX_Y1), -(AXLEBOX_Y1-AXLEBOX_CAP_L)], ["axlebox_F_out_N"]],
+  ["pspring_F_out_P_1", "bogie", "spring", "coil", [AXLE_OUT-PSPR_L/4, (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_out_P"]],
+  ["pspring_F_out_N_1", "bogie", "spring", "coil", [AXLE_OUT-PSPR_L/4, -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_out_N"]],
+  ["pspring_F_out_P_2", "bogie", "spring", "coil", [AXLE_OUT+PSPR_L/4, (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_out_P"]],
+  ["pspring_F_out_N_2", "bogie", "spring", "coil", [AXLE_OUT+PSPR_L/4, -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_F_out_N"]],
+  ["pdamp_F_out_P", "bogie", "damper", "ecz", [AXLE_OUT-PDAMP_X, PDAMP_Y, PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_F_out_P"]],
+  ["pdamp_F_out_N", "bogie", "damper", "ecz", [AXLE_OUT-PDAMP_X, -(PDAMP_Y), PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_F_out_N"]],
+  ["pdamprod_F_out_P", "bogie", "damper", "ecz", [AXLE_OUT-PDAMP_X, PDAMP_Y, PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_F_out_P"]],
+  ["pdamprod_F_out_N", "bogie", "damper", "ecz", [AXLE_OUT-PDAMP_X, -(PDAMP_Y), PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_F_out_N"]],
+  ["fd_F_out", "bogie", "fd", "rev", [AXLE_OUT, WHEEL_R, [[-FD_HW, FD_BORE_R], [-FD_HW, FD_END_R], [-FD_HW+0.080, FD_END_R], [-FD_HW+0.110, FD_HL], [FD_HW-0.110, FD_HL], [FD_HW-0.080, FD_END_R], [FD_HW, FD_END_R], [FD_HW, FD_BORE_R]]], ["fd_F_out"]],
+  ["fdstub_F_out_a", "bogie", "fd", "ecx", [AXLE_OUT-FD_HL, AXLE_OUT-FD_HL+FD_STUB_L, 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_F_out"]],
+  ["disc_F_out_P", "bogie", "disc", "rev", [AXLE_OUT, WHEEL_R, [[DISC_Y0, AXLE_R], [DISC_Y1, AXLE_R], [DISC_Y1, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_RING_R], [DISC_Y1, DISC_RING_R], [DISC_Y1, DISC_R], [DISC_Y0, DISC_R], [DISC_Y0, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_HUB_R], [DISC_Y0, DISC_HUB_R]]], ["disc_F_out_P"]],
+  ["disc_F_out_N", "bogie", "disc", "rev", [AXLE_OUT, WHEEL_R, [[-(DISC_Y0), AXLE_R], [-(DISC_Y1), AXLE_R], [-(DISC_Y1), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_RING_R], [-(DISC_Y1), DISC_RING_R], [-(DISC_Y1), DISC_R], [-(DISC_Y0), DISC_R], [-(DISC_Y0), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_HUB_R], [-(DISC_Y0), DISC_HUB_R]]], ["disc_F_out_N"]],
+  ["calliper_F_out_P", "bogie", "calliper", "polyx", [AXLE_OUT-CAL_HL, AXLE_OUT+CAL_HL, [[CAL_Y0, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z0], [CAL_Y1, CAL_Z0], [CAL_Y1, CAL_Z1], [CAL_Y0, CAL_Z1]]], ["calliper_F_out_P"]],
+  ["calliper_F_out_N", "bogie", "calliper", "polyx", [AXLE_OUT-CAL_HL, AXLE_OUT+CAL_HL, [[-(CAL_Y0), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z0], [-(CAL_Y1), CAL_Z0], [-(CAL_Y1), CAL_Z1], [-(CAL_Y0), CAL_Z1]]], ["calliper_F_out_N"]],
+  ["sframe_F_P", "bogie", "frame", "polyy", [SFRAME_Y0, SFRAME_Y1, [[BOGIE_X-SFRAME_HL, SFRAME_Z0], [BOGIE_X+SFRAME_HL, SFRAME_Z0], [BOGIE_X+SFRAME_HL, SFRAME_Z0+0.060], [BOGIE_X+1.250, SFRAME_Z0+0.100], [BOGIE_X+0.750, SFRAME_Z0+0.100], [BOGIE_X+0.450, SFRAME_Z1], [BOGIE_X-0.450, SFRAME_Z1], [BOGIE_X-0.750, SFRAME_Z0+0.100], [BOGIE_X-1.250, SFRAME_Z0+0.100], [BOGIE_X-SFRAME_HL, SFRAME_Z0+0.060]]], ["sframe_F_P"]],
+  ["sframe_F_N", "bogie", "frame", "polyy", [-(SFRAME_Y1), -(SFRAME_Y0), [[BOGIE_X-SFRAME_HL, SFRAME_Z0], [BOGIE_X+SFRAME_HL, SFRAME_Z0], [BOGIE_X+SFRAME_HL, SFRAME_Z0+0.060], [BOGIE_X+1.250, SFRAME_Z0+0.100], [BOGIE_X+0.750, SFRAME_Z0+0.100], [BOGIE_X+0.450, SFRAME_Z1], [BOGIE_X-0.450, SFRAME_Z1], [BOGIE_X-0.750, SFRAME_Z0+0.100], [BOGIE_X-1.250, SFRAME_Z0+0.100], [BOGIE_X-SFRAME_HL, SFRAME_Z0+0.060]]], ["sframe_F_N"]],
+  ["bolster_F", "bogie", "frame", "polyy", [-BOLSTER_Y, BOLSTER_Y, [[BOGIE_X-BOLSTER_HL+BOLSTER_CH, BOLSTER_Z0], [BOGIE_X+BOLSTER_HL-BOLSTER_CH, BOLSTER_Z0], [BOGIE_X+BOLSTER_HL, BOLSTER_Z0+BOLSTER_CH], [BOGIE_X+BOLSTER_HL, BOLSTER_Z1-BOLSTER_CH], [BOGIE_X+BOLSTER_HL-BOLSTER_CH, BOLSTER_Z1], [BOGIE_X-BOLSTER_HL+BOLSTER_CH, BOLSTER_Z1], [BOGIE_X-BOLSTER_HL, BOLSTER_Z1-BOLSTER_CH], [BOGIE_X-BOLSTER_HL, BOLSTER_Z0+BOLSTER_CH]]], ["bolster_F"]],
+  ["sec_F_1_P", "bogie", "spring", "coil", [BOGIE_X+SSPR_DX, (SSPR_Y0+SSPR_Y1)/2, (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_F_1_P"]],
+  ["sec_F_1_N", "bogie", "spring", "coil", [BOGIE_X+SSPR_DX, -((SSPR_Y0+SSPR_Y1)/2), (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_F_1_N"]],
+  ["sec_F_2_P", "bogie", "spring", "coil", [BOGIE_X-SSPR_DX, (SSPR_Y0+SSPR_Y1)/2, (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_F_2_P"]],
+  ["sec_F_2_N", "bogie", "spring", "coil", [BOGIE_X-SSPR_DX, -((SSPR_Y0+SSPR_Y1)/2), (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_F_2_N"]],
+  ["wheel_R_in_P", "bogie", "wheel", "rev", [-(AXLE_IN), WHEEL_R, [[WHEEL_Y0, WHEEL_RIM_IN], [WHEEL_Y0, FLANGE_R-0.007], [WHEEL_Y0+0.006, FLANGE_R], [WHEEL_Y0+0.014, FLANGE_R], [WHEEL_Y0+0.0242, WHEEL_R+0.004], [WHEEL_Y0+0.0275, WHEEL_R+0.0012], [(WHEEL_Y0+FLANGE_T), WHEEL_R], [WHEEL_Y1-0.005, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [WHEEL_Y1, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [WHEEL_Y1, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2, WHEEL_HUB_R], [WHEEL_HUB_Y1, WHEEL_HUB_R], [WHEEL_HUB_Y1, AXLE_R], [WHEEL_HUB_Y0, AXLE_R], [WHEEL_HUB_Y0, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2, WHEEL_RIM_IN]]], ["wheel_R_in_P_tread", "wheel_R_in_P_flange"]],
+  ["wheel_R_in_N", "bogie", "wheel", "rev", [-(AXLE_IN), WHEEL_R, [[-(WHEEL_Y0), WHEEL_RIM_IN], [-(WHEEL_Y0), FLANGE_R-0.007], [-(WHEEL_Y0+0.006), FLANGE_R], [-(WHEEL_Y0+0.014), FLANGE_R], [-(WHEEL_Y0+0.0242), WHEEL_R+0.004], [-(WHEEL_Y0+0.0275), WHEEL_R+0.0012], [-((WHEEL_Y0+FLANGE_T)), WHEEL_R], [-(WHEEL_Y1-0.005), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [-(WHEEL_Y1), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [-(WHEEL_Y1), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), AXLE_R], [-(WHEEL_HUB_Y0), AXLE_R], [-(WHEEL_HUB_Y0), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2), WHEEL_RIM_IN]]], ["wheel_R_in_N_tread", "wheel_R_in_N_flange"]],
+  ["axle_R_in", "bogie", "axle", "rev", [-(AXLE_IN), WHEEL_R, [[-(AXLE_HALF), 0], [-(AXLE_HALF), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_BODY_R], [0, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_R], [DISC_Y1+0.020, AXLE_R], [DISC_Y1+0.020, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_R], [WHEEL_Y1, AXLE_R], [WHEEL_Y1, AXLE_JOURNAL_R], [AXLE_HALF, AXLE_JOURNAL_R], [AXLE_HALF, 0]]], ["axle_R_in"]],
+  ["axlebox_R_in_P", "bogie", "axlebox", "polyy", [AXLEBOX_Y0, AXLEBOX_Y1-AXLEBOX_CAP_L, [[-(AXLE_IN-AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_IN+AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_IN+AXLEBOX_L/2), WHEEL_R+0.013], [-(AXLE_IN+AXLEBOX_L/2-0.040), AXLEBOX_Z0], [-(AXLE_IN-AXLEBOX_L/2+0.040), AXLEBOX_Z0], [-(AXLE_IN-AXLEBOX_L/2), WHEEL_R+0.013]]], ["axlebox_R_in_P"]],
+  ["axlebox_R_in_N", "bogie", "axlebox", "polyy", [-(AXLEBOX_Y1-AXLEBOX_CAP_L), -(AXLEBOX_Y0), [[-(AXLE_IN-AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_IN+AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_IN+AXLEBOX_L/2), WHEEL_R+0.013], [-(AXLE_IN+AXLEBOX_L/2-0.040), AXLEBOX_Z0], [-(AXLE_IN-AXLEBOX_L/2+0.040), AXLEBOX_Z0], [-(AXLE_IN-AXLEBOX_L/2), WHEEL_R+0.013]]], ["axlebox_R_in_N"]],
+  ["axlecap_R_in_P", "bogie", "axlebox", "cyl", [-(AXLE_IN), WHEEL_R, AXLEBOX_CAP_R, AXLEBOX_Y1-AXLEBOX_CAP_L, AXLEBOX_Y1], ["axlebox_R_in_P"]],
+  ["axlecap_R_in_N", "bogie", "axlebox", "cyl", [-(AXLE_IN), WHEEL_R, AXLEBOX_CAP_R, -(AXLEBOX_Y1), -(AXLEBOX_Y1-AXLEBOX_CAP_L)], ["axlebox_R_in_N"]],
+  ["pspring_R_in_P_1", "bogie", "spring", "coil", [-(AXLE_IN-PSPR_L/4), (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_in_P"]],
+  ["pspring_R_in_N_1", "bogie", "spring", "coil", [-(AXLE_IN-PSPR_L/4), -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_in_N"]],
+  ["pspring_R_in_P_2", "bogie", "spring", "coil", [-(AXLE_IN+PSPR_L/4), (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_in_P"]],
+  ["pspring_R_in_N_2", "bogie", "spring", "coil", [-(AXLE_IN+PSPR_L/4), -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_in_N"]],
+  ["pdamp_R_in_P", "bogie", "damper", "ecz", [-(AXLE_IN+PDAMP_X), PDAMP_Y, PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_R_in_P"]],
+  ["pdamp_R_in_N", "bogie", "damper", "ecz", [-(AXLE_IN+PDAMP_X), -(PDAMP_Y), PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_R_in_N"]],
+  ["pdamprod_R_in_P", "bogie", "damper", "ecz", [-(AXLE_IN+PDAMP_X), PDAMP_Y, PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_R_in_P"]],
+  ["pdamprod_R_in_N", "bogie", "damper", "ecz", [-(AXLE_IN+PDAMP_X), -(PDAMP_Y), PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_R_in_N"]],
+  ["fd_R_in", "bogie", "fd", "rev", [-(AXLE_IN), WHEEL_R, [[-FD_HW, FD_BORE_R], [-FD_HW, FD_END_R], [-FD_HW+0.080, FD_END_R], [-FD_HW+0.110, FD_HL], [FD_HW-0.110, FD_HL], [FD_HW-0.080, FD_END_R], [FD_HW, FD_END_R], [FD_HW, FD_BORE_R]]], ["fd_R_in"]],
+  ["fdstub_R_in_a", "bogie", "fd", "ecx", [-(AXLE_IN-FD_HL+FD_STUB_L), -(AXLE_IN-FD_HL), 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_R_in"]],
+  ["fdstub_R_in_b", "bogie", "fd", "ecx", [-(AXLE_IN+FD_HL), -(AXLE_IN+FD_HL-FD_STUB_L), 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_R_in"]],
+  ["disc_R_in_P", "bogie", "disc", "rev", [-(AXLE_IN), WHEEL_R, [[DISC_Y0, AXLE_R], [DISC_Y1, AXLE_R], [DISC_Y1, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_RING_R], [DISC_Y1, DISC_RING_R], [DISC_Y1, DISC_R], [DISC_Y0, DISC_R], [DISC_Y0, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_HUB_R], [DISC_Y0, DISC_HUB_R]]], ["disc_R_in_P"]],
+  ["disc_R_in_N", "bogie", "disc", "rev", [-(AXLE_IN), WHEEL_R, [[-(DISC_Y0), AXLE_R], [-(DISC_Y1), AXLE_R], [-(DISC_Y1), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_RING_R], [-(DISC_Y1), DISC_RING_R], [-(DISC_Y1), DISC_R], [-(DISC_Y0), DISC_R], [-(DISC_Y0), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_HUB_R], [-(DISC_Y0), DISC_HUB_R]]], ["disc_R_in_N"]],
+  ["calliper_R_in_P", "bogie", "calliper", "polyx", [-(AXLE_IN+CAL_HL), -(AXLE_IN-CAL_HL), [[CAL_Y0, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z0], [CAL_Y1, CAL_Z0], [CAL_Y1, CAL_Z1], [CAL_Y0, CAL_Z1]]], ["calliper_R_in_P"]],
+  ["calliper_R_in_N", "bogie", "calliper", "polyx", [-(AXLE_IN+CAL_HL), -(AXLE_IN-CAL_HL), [[-(CAL_Y0), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z0], [-(CAL_Y1), CAL_Z0], [-(CAL_Y1), CAL_Z1], [-(CAL_Y0), CAL_Z1]]], ["calliper_R_in_N"]],
+  ["wheel_R_out_P", "bogie", "wheel", "rev", [-(AXLE_OUT), WHEEL_R, [[WHEEL_Y0, WHEEL_RIM_IN], [WHEEL_Y0, FLANGE_R-0.007], [WHEEL_Y0+0.006, FLANGE_R], [WHEEL_Y0+0.014, FLANGE_R], [WHEEL_Y0+0.0242, WHEEL_R+0.004], [WHEEL_Y0+0.0275, WHEEL_R+0.0012], [(WHEEL_Y0+FLANGE_T), WHEEL_R], [WHEEL_Y1-0.005, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [WHEEL_Y1, WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [WHEEL_Y1, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2, WHEEL_RIM_IN], [(WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2, WHEEL_HUB_R], [WHEEL_HUB_Y1, WHEEL_HUB_R], [WHEEL_HUB_Y1, AXLE_R], [WHEEL_HUB_Y0, AXLE_R], [WHEEL_HUB_Y0, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2, WHEEL_HUB_R], [(WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2, WHEEL_RIM_IN]]], ["wheel_R_out_P_tread", "wheel_R_out_P_flange"]],
+  ["wheel_R_out_N", "bogie", "wheel", "rev", [-(AXLE_OUT), WHEEL_R, [[-(WHEEL_Y0), WHEEL_RIM_IN], [-(WHEEL_Y0), FLANGE_R-0.007], [-(WHEEL_Y0+0.006), FLANGE_R], [-(WHEEL_Y0+0.014), FLANGE_R], [-(WHEEL_Y0+0.0242), WHEEL_R+0.004], [-(WHEEL_Y0+0.0275), WHEEL_R+0.0012], [-((WHEEL_Y0+FLANGE_T)), WHEEL_R], [-(WHEEL_Y1-0.005), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-(WHEEL_Y0+FLANGE_T))], [-(WHEEL_Y1), WHEEL_R-TREAD_TAPER*(WHEEL_Y1-(WHEEL_Y0+FLANGE_T))-0.005], [-(WHEEL_Y1), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_T/2), WHEEL_RIM_IN], [-((WHEEL_Y0+WHEEL_Y1)/2+WHEEL_WEB_TH/2), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), WHEEL_HUB_R], [-(WHEEL_HUB_Y1), AXLE_R], [-(WHEEL_HUB_Y0), AXLE_R], [-(WHEEL_HUB_Y0), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_TH/2), WHEEL_HUB_R], [-((WHEEL_Y0+WHEEL_Y1)/2-WHEEL_WEB_T/2), WHEEL_RIM_IN]]], ["wheel_R_out_N_tread", "wheel_R_out_N_flange"]],
+  ["axle_R_out", "bogie", "axle", "rev", [-(AXLE_OUT), WHEEL_R, [[-(AXLE_HALF), 0], [-(AXLE_HALF), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_JOURNAL_R], [-(WHEEL_Y1), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_R], [-(WHEEL_Y0-0.040), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_BODY_R], [-(DISC_Y1+0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_R], [-(DISC_Y0-0.020), AXLE_BODY_R], [0, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_BODY_R], [DISC_Y0-0.020, AXLE_R], [DISC_Y1+0.020, AXLE_R], [DISC_Y1+0.020, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_BODY_R], [WHEEL_Y0-0.040, AXLE_R], [WHEEL_Y1, AXLE_R], [WHEEL_Y1, AXLE_JOURNAL_R], [AXLE_HALF, AXLE_JOURNAL_R], [AXLE_HALF, 0]]], ["axle_R_out"]],
+  ["axlebox_R_out_P", "bogie", "axlebox", "polyy", [AXLEBOX_Y0, AXLEBOX_Y1-AXLEBOX_CAP_L, [[-(AXLE_OUT-AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_OUT+AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_OUT+AXLEBOX_L/2), WHEEL_R+0.013], [-(AXLE_OUT+AXLEBOX_L/2-0.040), AXLEBOX_Z0], [-(AXLE_OUT-AXLEBOX_L/2+0.040), AXLEBOX_Z0], [-(AXLE_OUT-AXLEBOX_L/2), WHEEL_R+0.013]]], ["axlebox_R_out_P"]],
+  ["axlebox_R_out_N", "bogie", "axlebox", "polyy", [-(AXLEBOX_Y1-AXLEBOX_CAP_L), -(AXLEBOX_Y0), [[-(AXLE_OUT-AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_OUT+AXLEBOX_L/2), AXLEBOX_Z1], [-(AXLE_OUT+AXLEBOX_L/2), WHEEL_R+0.013], [-(AXLE_OUT+AXLEBOX_L/2-0.040), AXLEBOX_Z0], [-(AXLE_OUT-AXLEBOX_L/2+0.040), AXLEBOX_Z0], [-(AXLE_OUT-AXLEBOX_L/2), WHEEL_R+0.013]]], ["axlebox_R_out_N"]],
+  ["axlecap_R_out_P", "bogie", "axlebox", "cyl", [-(AXLE_OUT), WHEEL_R, AXLEBOX_CAP_R, AXLEBOX_Y1-AXLEBOX_CAP_L, AXLEBOX_Y1], ["axlebox_R_out_P"]],
+  ["axlecap_R_out_N", "bogie", "axlebox", "cyl", [-(AXLE_OUT), WHEEL_R, AXLEBOX_CAP_R, -(AXLEBOX_Y1), -(AXLEBOX_Y1-AXLEBOX_CAP_L)], ["axlebox_R_out_N"]],
+  ["pspring_R_out_P_1", "bogie", "spring", "coil", [-(AXLE_OUT-PSPR_L/4), (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_out_P"]],
+  ["pspring_R_out_N_1", "bogie", "spring", "coil", [-(AXLE_OUT-PSPR_L/4), -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_out_N"]],
+  ["pspring_R_out_P_2", "bogie", "spring", "coil", [-(AXLE_OUT+PSPR_L/4), (PSPR_Y0+PSPR_Y1)/2, (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_out_P"]],
+  ["pspring_R_out_N_2", "bogie", "spring", "coil", [-(AXLE_OUT+PSPR_L/4), -((PSPR_Y0+PSPR_Y1)/2), (PSPR_Y1-PSPR_Y0)/2-PSPR_RW, PSPR_RW, AXLEBOX_Z1, PSPR_Z1, PSPR_TURNS], ["pspring_R_out_N"]],
+  ["pdamp_R_out_P", "bogie", "damper", "ecz", [-(AXLE_OUT-PDAMP_X), PDAMP_Y, PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_R_out_P"]],
+  ["pdamp_R_out_N", "bogie", "damper", "ecz", [-(AXLE_OUT-PDAMP_X), -(PDAMP_Y), PDAMP_R, PDAMP_Z0, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)], ["pdamp_R_out_N"]],
+  ["pdamprod_R_out_P", "bogie", "damper", "ecz", [-(AXLE_OUT-PDAMP_X), PDAMP_Y, PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_R_out_P"]],
+  ["pdamprod_R_out_N", "bogie", "damper", "ecz", [-(AXLE_OUT-PDAMP_X), -(PDAMP_Y), PDAMP_ROD_R, PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0), PSPR_Z1], ["pdamp_R_out_N"]],
+  ["fd_R_out", "bogie", "fd", "rev", [-(AXLE_OUT), WHEEL_R, [[-FD_HW, FD_BORE_R], [-FD_HW, FD_END_R], [-FD_HW+0.080, FD_END_R], [-FD_HW+0.110, FD_HL], [FD_HW-0.110, FD_HL], [FD_HW-0.080, FD_END_R], [FD_HW, FD_END_R], [FD_HW, FD_BORE_R]]], ["fd_R_out"]],
+  ["fdstub_R_out_a", "bogie", "fd", "ecx", [-(AXLE_OUT-FD_HL+FD_STUB_L), -(AXLE_OUT-FD_HL), 0, WHEEL_R, FD_STUB_R, FD_STUB_R], ["fd_R_out"]],
+  ["disc_R_out_P", "bogie", "disc", "rev", [-(AXLE_OUT), WHEEL_R, [[DISC_Y0, AXLE_R], [DISC_Y1, AXLE_R], [DISC_Y1, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_HUB_R], [DISC_Y1-DISC_WEB, DISC_RING_R], [DISC_Y1, DISC_RING_R], [DISC_Y1, DISC_R], [DISC_Y0, DISC_R], [DISC_Y0, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_RING_R], [DISC_Y0+DISC_WEB, DISC_HUB_R], [DISC_Y0, DISC_HUB_R]]], ["disc_R_out_P"]],
+  ["disc_R_out_N", "bogie", "disc", "rev", [-(AXLE_OUT), WHEEL_R, [[-(DISC_Y0), AXLE_R], [-(DISC_Y1), AXLE_R], [-(DISC_Y1), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_HUB_R], [-(DISC_Y1-DISC_WEB), DISC_RING_R], [-(DISC_Y1), DISC_RING_R], [-(DISC_Y1), DISC_R], [-(DISC_Y0), DISC_R], [-(DISC_Y0), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_RING_R], [-(DISC_Y0+DISC_WEB), DISC_HUB_R], [-(DISC_Y0), DISC_HUB_R]]], ["disc_R_out_N"]],
+  ["calliper_R_out_P", "bogie", "calliper", "polyx", [-(AXLE_OUT+CAL_HL), -(AXLE_OUT-CAL_HL), [[CAL_Y0, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z0], [DISC_Y0-CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z1-0.020], [DISC_Y1+CAL_SLOT, CAL_Z0], [CAL_Y1, CAL_Z0], [CAL_Y1, CAL_Z1], [CAL_Y0, CAL_Z1]]], ["calliper_R_out_P"]],
+  ["calliper_R_out_N", "bogie", "calliper", "polyx", [-(AXLE_OUT+CAL_HL), -(AXLE_OUT-CAL_HL), [[-(CAL_Y0), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z0], [-(DISC_Y0-CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z1-0.020], [-(DISC_Y1+CAL_SLOT), CAL_Z0], [-(CAL_Y1), CAL_Z0], [-(CAL_Y1), CAL_Z1], [-(CAL_Y0), CAL_Z1]]], ["calliper_R_out_N"]],
+  ["sframe_R_P", "bogie", "frame", "polyy", [SFRAME_Y0, SFRAME_Y1, [[-(BOGIE_X-SFRAME_HL), SFRAME_Z0], [-(BOGIE_X+SFRAME_HL), SFRAME_Z0], [-(BOGIE_X+SFRAME_HL), SFRAME_Z0+0.060], [-(BOGIE_X+1.250), SFRAME_Z0+0.100], [-(BOGIE_X+0.750), SFRAME_Z0+0.100], [-(BOGIE_X+0.450), SFRAME_Z1], [-(BOGIE_X-0.450), SFRAME_Z1], [-(BOGIE_X-0.750), SFRAME_Z0+0.100], [-(BOGIE_X-1.250), SFRAME_Z0+0.100], [-(BOGIE_X-SFRAME_HL), SFRAME_Z0+0.060]]], ["sframe_R_P"]],
+  ["sframe_R_N", "bogie", "frame", "polyy", [-(SFRAME_Y1), -(SFRAME_Y0), [[-(BOGIE_X-SFRAME_HL), SFRAME_Z0], [-(BOGIE_X+SFRAME_HL), SFRAME_Z0], [-(BOGIE_X+SFRAME_HL), SFRAME_Z0+0.060], [-(BOGIE_X+1.250), SFRAME_Z0+0.100], [-(BOGIE_X+0.750), SFRAME_Z0+0.100], [-(BOGIE_X+0.450), SFRAME_Z1], [-(BOGIE_X-0.450), SFRAME_Z1], [-(BOGIE_X-0.750), SFRAME_Z0+0.100], [-(BOGIE_X-1.250), SFRAME_Z0+0.100], [-(BOGIE_X-SFRAME_HL), SFRAME_Z0+0.060]]], ["sframe_R_N"]],
+  ["bolster_R", "bogie", "frame", "polyy", [-BOLSTER_Y, BOLSTER_Y, [[-(BOGIE_X-BOLSTER_HL+BOLSTER_CH), BOLSTER_Z0], [-(BOGIE_X+BOLSTER_HL-BOLSTER_CH), BOLSTER_Z0], [-(BOGIE_X+BOLSTER_HL), BOLSTER_Z0+BOLSTER_CH], [-(BOGIE_X+BOLSTER_HL), BOLSTER_Z1-BOLSTER_CH], [-(BOGIE_X+BOLSTER_HL-BOLSTER_CH), BOLSTER_Z1], [-(BOGIE_X-BOLSTER_HL+BOLSTER_CH), BOLSTER_Z1], [-(BOGIE_X-BOLSTER_HL), BOLSTER_Z1-BOLSTER_CH], [-(BOGIE_X-BOLSTER_HL), BOLSTER_Z0+BOLSTER_CH]]], ["bolster_R"]],
+  ["sec_R_1_P", "bogie", "spring", "coil", [-(BOGIE_X+SSPR_DX), (SSPR_Y0+SSPR_Y1)/2, (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_R_1_P"]],
+  ["sec_R_1_N", "bogie", "spring", "coil", [-(BOGIE_X+SSPR_DX), -((SSPR_Y0+SSPR_Y1)/2), (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_R_1_N"]],
+  ["sec_R_2_P", "bogie", "spring", "coil", [-(BOGIE_X-SSPR_DX), (SSPR_Y0+SSPR_Y1)/2, (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_R_2_P"]],
+  ["sec_R_2_N", "bogie", "spring", "coil", [-(BOGIE_X-SSPR_DX), -((SSPR_Y0+SSPR_Y1)/2), (SSPR_Y1-SSPR_Y0)/2-SSPR_RW, SSPR_RW, SSPR_Z0, SSPR_Z1, SSPR_TURNS], ["sec_R_2_N"]],
+  ["shaft_F1", "driveline", "shaft", "ecx", [GBOX_CX+GBOX_L/2, AXLE_IN-FD_HL, 0, WHEEL_R, SHAFT_R, SHAFT_R], ["shaft_F1"]],
+  ["shaft_R1", "driveline", "shaft", "ecx", [-(AXLE_IN-FD_HL), GBOX_CX-GBOX_L/2, 0, WHEEL_R, SHAFT_R, SHAFT_R], ["shaft_R1"]],
+  ["shaft_F2", "driveline", "shaft", "ecx", [AXLE_IN+FD_HL, AXLE_OUT-FD_HL, 0, WHEEL_R, SHAFT_R, SHAFT_R], ["shaft_F2"]],
+  ["shaft_R2", "driveline", "shaft", "ecx", [-(AXLE_OUT-FD_HL), -(AXLE_IN+FD_HL), 0, WHEEL_R, SHAFT_R, SHAFT_R], ["shaft_R2"]],
+  ["buf_F_P_casing", "buffers", "buf", "ecx", [HALF_L, HALF_L+BUF_CASING_L, BUF_Y, BUF_Z, BUF_CASING_HW, BUF_CASING_HZ], ["buf_F_P_casing"]],
+  ["buf_F_P_ram", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L, HALF_L+BUF_CASING_L+BUF_RAM_L, BUF_Y, BUF_Z, BUF_RAM_HW, BUF_RAM_HZ], ["buf_F_P_ram"]],
+  ["buf_F_P_head", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L+BUF_RAM_L, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE, BUF_Y, BUF_Z, BUF_HEAD_HW, BUF_HEAD_HZ], ["buf_F_P_head"]],
+  ["buf_F_P_face", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L, BUF_Y, BUF_Z, BUF_HEAD_HW*BUF_FACE_K, BUF_HEAD_HZ*BUF_FACE_K], ["buf_F_P_head"]],
+  ["buf_F_N_casing", "buffers", "buf", "ecx", [HALF_L, HALF_L+BUF_CASING_L, -BUF_Y, BUF_Z, BUF_CASING_HW, BUF_CASING_HZ], ["buf_F_N_casing"]],
+  ["buf_F_N_ram", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L, HALF_L+BUF_CASING_L+BUF_RAM_L, -BUF_Y, BUF_Z, BUF_RAM_HW, BUF_RAM_HZ], ["buf_F_N_ram"]],
+  ["buf_F_N_head", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L+BUF_RAM_L, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE, -BUF_Y, BUF_Z, BUF_HEAD_HW, BUF_HEAD_HZ], ["buf_F_N_head"]],
+  ["buf_F_N_face", "buffers", "buf", "ecx", [HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE, HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L, -BUF_Y, BUF_Z, BUF_HEAD_HW*BUF_FACE_K, BUF_HEAD_HZ*BUF_FACE_K], ["buf_F_N_head"]],
+  ["coupler_F", "buffers", "coupler", "polyy", [-(COUPLER_HW-0.020), COUPLER_HW-0.020, [[HALF_L+0, COUPLER_ZC+(-0.030)], [HALF_L+0.280, COUPLER_ZC+(-0.030)], [HALF_L+0.300, COUPLER_ZC+(-0.060)], [HALF_L+COUPLER_L, COUPLER_ZC+(-0.060)], [HALF_L+COUPLER_L, COUPLER_ZC+(0.060)], [HALF_L+COUPLER_L-0.040, COUPLER_ZC+(0.060)], [HALF_L+COUPLER_L-0.040, COUPLER_ZC+(0.000)], [HALF_L+COUPLER_L-0.090, COUPLER_ZC+(0.000)], [HALF_L+COUPLER_L-0.090, COUPLER_ZC+(0.030)], [HALF_L+0, COUPLER_ZC+(0.030)]]], ["coupler_F"]],
+  ["buf_R_P_casing", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L), -(HALF_L), BUF_Y, BUF_Z, BUF_CASING_HW, BUF_CASING_HZ], ["buf_R_P_casing"]],
+  ["buf_R_P_ram", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L), -(HALF_L+BUF_CASING_L), BUF_Y, BUF_Z, BUF_RAM_HW, BUF_RAM_HZ], ["buf_R_P_ram"]],
+  ["buf_R_P_head", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE), -(HALF_L+BUF_CASING_L+BUF_RAM_L), BUF_Y, BUF_Z, BUF_HEAD_HW, BUF_HEAD_HZ], ["buf_R_P_head"]],
+  ["buf_R_P_face", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L), -(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE), BUF_Y, BUF_Z, BUF_HEAD_HW*BUF_FACE_K, BUF_HEAD_HZ*BUF_FACE_K], ["buf_R_P_head"]],
+  ["buf_R_N_casing", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L), -(HALF_L), -BUF_Y, BUF_Z, BUF_CASING_HW, BUF_CASING_HZ], ["buf_R_N_casing"]],
+  ["buf_R_N_ram", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L), -(HALF_L+BUF_CASING_L), -BUF_Y, BUF_Z, BUF_RAM_HW, BUF_RAM_HZ], ["buf_R_N_ram"]],
+  ["buf_R_N_head", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE), -(HALF_L+BUF_CASING_L+BUF_RAM_L), -BUF_Y, BUF_Z, BUF_HEAD_HW, BUF_HEAD_HZ], ["buf_R_N_head"]],
+  ["buf_R_N_face", "buffers", "buf", "ecx", [-(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L), -(HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_PLATE), -BUF_Y, BUF_Z, BUF_HEAD_HW*BUF_FACE_K, BUF_HEAD_HZ*BUF_FACE_K], ["buf_R_N_head"]],
+  ["coupler_R", "buffers", "coupler", "polyy", [-(COUPLER_HW-0.020), COUPLER_HW-0.020, [[-(HALF_L+0), COUPLER_ZC+(-0.030)], [-(HALF_L+0.280), COUPLER_ZC+(-0.030)], [-(HALF_L+0.300), COUPLER_ZC+(-0.060)], [-(HALF_L+COUPLER_L), COUPLER_ZC+(-0.060)], [-(HALF_L+COUPLER_L), COUPLER_ZC+(0.060)], [-(HALF_L+COUPLER_L-0.040), COUPLER_ZC+(0.060)], [-(HALF_L+COUPLER_L-0.040), COUPLER_ZC+(0.000)], [-(HALF_L+COUPLER_L-0.090), COUPLER_ZC+(0.000)], [-(HALF_L+COUPLER_L-0.090), COUPLER_ZC+(0.030)], [-(HALF_L+0), COUPLER_ZC+(0.030)]]], ["coupler_R"]],
+  ["deck_F", "chassis", "deck", "polyz", [KEEP_Z, DECK_Z1, [[DECK_X0, min(DECK_HW,half_w(DECK_X0)-DECK_EDGE)], [X_NOSE_TAPER, min(DECK_HW,half_w(X_NOSE_TAPER)-DECK_EDGE)], [X_NOSE_CH, min(DECK_HW,half_w(X_NOSE_CH)-DECK_EDGE)], [HALF_L-HS_T, min(DECK_HW,half_w(HALF_L-HS_T)-DECK_EDGE)], [HALF_L-HS_T, -(min(DECK_HW,half_w(HALF_L-HS_T)-DECK_EDGE))], [X_NOSE_CH, -(min(DECK_HW,half_w(X_NOSE_CH)-DECK_EDGE))], [X_NOSE_TAPER, -(min(DECK_HW,half_w(X_NOSE_TAPER)-DECK_EDGE))], [DECK_X0, -(min(DECK_HW,half_w(DECK_X0)-DECK_EDGE))]]], ["deck_F"]],
+  ["deck_R", "chassis", "deck", "polyz", [KEEP_Z, DECK_Z1, [[-(HALF_L-HS_T), min(DECK_HW,half_w(-(HALF_L-HS_T))-DECK_EDGE)], [X_TAIL_CH, min(DECK_HW,half_w(X_TAIL_CH)-DECK_EDGE)], [X_TAIL_TAPER, min(DECK_HW,half_w(X_TAIL_TAPER)-DECK_EDGE)], [-(DECK_X0), min(DECK_HW,half_w(-(DECK_X0))-DECK_EDGE)], [-(DECK_X0), -(min(DECK_HW,half_w(-(DECK_X0))-DECK_EDGE))], [X_TAIL_TAPER, -(min(DECK_HW,half_w(X_TAIL_TAPER)-DECK_EDGE))], [X_TAIL_CH, -(min(DECK_HW,half_w(X_TAIL_CH)-DECK_EDGE))], [-(HALF_L-HS_T), -(min(DECK_HW,half_w(-(HALF_L-HS_T))-DECK_EDGE))]]], ["deck_R"]],
+  ["tank_main_P", "equip", "tank", "box", [TANK_X0+TANK_RELIEF_D, TANK_X1, TUNNEL_W/2, TUNNEL_W/2+TANK_UNIT_W, TANK_Z0, TANK_Z1], ["tank_P"]],
+  ["tank_main_N", "equip", "tank", "box", [TANK_X0+TANK_RELIEF_D, TANK_X1, -(TUNNEL_W/2+TANK_UNIT_W), -(TUNNEL_W/2), TANK_Z0, TANK_Z1], ["tank_N"]],
+  ["tank_face_in_P", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, TUNNEL_W/2, (WHEEL_Y0-CLR), TANK_Z0, TANK_Z1], ["tank_P"]],
+  ["tank_face_in_N", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, -((WHEEL_Y0-CLR)), -(TUNNEL_W/2), TANK_Z0, TANK_Z1], ["tank_N"]],
+  ["tank_face_out_P", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, (WHEEL_Y0+FLANGE_T+CLR), TUNNEL_W/2+TANK_UNIT_W, TANK_Z0, TANK_Z1], ["tank_P"]],
+  ["tank_face_out_N", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, -(TUNNEL_W/2+TANK_UNIT_W), -((WHEEL_Y0+FLANGE_T+CLR)), TANK_Z0, TANK_Z1], ["tank_N"]],
+  ["tank_face_top_P", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, (WHEEL_Y0-CLR), (WHEEL_Y0+FLANGE_T+CLR), TANK_RELIEF_Z1, TANK_Z1], ["tank_P"]],
+  ["tank_face_top_N", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, -((WHEEL_Y0+FLANGE_T+CLR)), -((WHEEL_Y0-CLR)), TANK_RELIEF_Z1, TANK_Z1], ["tank_N"]],
+];
+REPLACED = ["wheel_F_in_P_tread", "wheel_F_in_P_flange", "wheel_F_in_N_tread", "wheel_F_in_N_flange", "axle_F_in", "axlebox_F_in_P", "axlebox_F_in_N", "pspring_F_in_P", "pspring_F_in_N", "pdamp_F_in_P", "pdamp_F_in_N", "fd_F_in", "disc_F_in_P", "disc_F_in_N", "calliper_F_in_P", "calliper_F_in_N", "wheel_F_out_P_tread", "wheel_F_out_P_flange", "wheel_F_out_N_tread", "wheel_F_out_N_flange", "axle_F_out", "axlebox_F_out_P", "axlebox_F_out_N", "pspring_F_out_P", "pspring_F_out_N", "pdamp_F_out_P", "pdamp_F_out_N", "fd_F_out", "disc_F_out_P", "disc_F_out_N", "calliper_F_out_P", "calliper_F_out_N", "sframe_F_P", "sframe_F_N", "bolster_F", "sec_F_1_P", "sec_F_1_N", "sec_F_2_P", "sec_F_2_N", "wheel_R_in_P_tread", "wheel_R_in_P_flange", "wheel_R_in_N_tread", "wheel_R_in_N_flange", "axle_R_in", "axlebox_R_in_P", "axlebox_R_in_N", "pspring_R_in_P", "pspring_R_in_N", "pdamp_R_in_P", "pdamp_R_in_N", "fd_R_in", "disc_R_in_P", "disc_R_in_N", "calliper_R_in_P", "calliper_R_in_N", "wheel_R_out_P_tread", "wheel_R_out_P_flange", "wheel_R_out_N_tread", "wheel_R_out_N_flange", "axle_R_out", "axlebox_R_out_P", "axlebox_R_out_N", "pspring_R_out_P", "pspring_R_out_N", "pdamp_R_out_P", "pdamp_R_out_N", "fd_R_out", "disc_R_out_P", "disc_R_out_N", "calliper_R_out_P", "calliper_R_out_N", "sframe_R_P", "sframe_R_N", "bolster_R", "sec_R_1_P", "sec_R_1_N", "sec_R_2_P", "sec_R_2_N", "shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2", "buf_F_P_casing", "buf_F_P_ram", "buf_F_P_head", "buf_F_N_casing", "buf_F_N_ram", "buf_F_N_head", "coupler_F", "buf_R_P_casing", "buf_R_P_ram", "buf_R_P_head", "buf_R_N_casing", "buf_R_N_ram", "buf_R_N_head", "coupler_R", "deck_F", "deck_R", "tank_P", "tank_N"];
+
+GROUP_COLORS  = [["chassis", [0.35, 0.35, 0.4]], ["buffers", [0.75, 0.75, 0.78]], ["bogie", [0.15, 0.15, 0.17]], ["driveline", [0.6, 0.45, 0.15]], ["equip", [0.8, 0.35, 0.1]], ["skirt", [0.55, 0.6, 0.65]], ["shell", [0.85, 0.87, 0.9]], ["ref", [0.45, 0.45, 0.45]]];
+EQUIP_COLORS  = [["boiler", [0.85, 0.25, 0.1]], ["tank", [0.2, 0.45, 0.85]], ["ballast", [0.3, 0.3, 0.34]], ["turbine", [0.9, 0.7, 0.15]], ["gearbox", [0.55, 0.55, 0.2]], ["clutch", [0.55, 0.55, 0.2]], ["lpg", [0.25, 0.65, 0.25]], ["cab", [0.6, 0.8, 0.9]], ["crew", [0.95, 0.8, 0.65]]];
+DETAIL_COLORS = [["tank", [0.2, 0.45, 0.85]], ["wheel", [0.3, 0.3, 0.32]], ["axle", [0.55, 0.55, 0.58]], ["axlebox", [0.22, 0.22, 0.25]], ["spring", [0.85, 0.3, 0.08]], ["damper", [0.85, 0.7, 0.1]], ["fd", [0.45, 0.45, 0.2]], ["disc", [0.6, 0.6, 0.62]], ["calliper", [0.75, 0.12, 0.12]], ["frame", [0.15, 0.15, 0.17]], ["buf", [0.75, 0.75, 0.78]], ["coupler", [0.3, 0.3, 0.33]], ["shaft", [0.6, 0.45, 0.15]], ["deck", [0.35, 0.35, 0.4]]];
+
+SELF_EXEMPT  = ["chassis", "buffers", "bogie", "driveline", "shell", "ref"];
+RELIEF_TAGS  = [["tank", "flange"]];
+GROUP_EXEMPT = [["chassis", "buffers"], ["chassis", "skirt"], ["shell", "*"], ["ref", "*"]];
+BONDED_TAGS  = [["sec", "deck"], ["shaft", "fd"], ["shaft", "gearbox"], ["headstock", "buf"], ["headstock", "coupler"], ["crew", "cab"], ["crew", "crew"], ["instr", "cab"]];
+NOT_BODY_MOUNTED = ["bogie", "driveline", "ref"];
+
+// ---- helpers ---------------------------------------------------------------
+function has(list, v) = len([for (e = list) if (e == v) 1]) > 0;
+function lookup(tbl, key, dflt) = let (m = [for (e = tbl) if (e[0] == key) e[1]]) len(m) > 0 ? m[0] : dflt;
+
+function aabb(s) = s[3] == "box" ? [s[4], s[5], s[6], s[7], s[8], s[9]]
+                                 : [s[4]-s[6], s[4]+s[6], s[7], s[8], s[5]-s[6], s[5]+s[6]];
+function axgap(a0, a1, b0, b1) = max(a0 - b1, b0 - a1);
+function bbgap(a, b) = max(axgap(a[0],a[1],b[0],b[1]), axgap(a[2],a[3],b[2],b[3]), axgap(a[4],a[5],b[4],b[5]));
+function clampv(v, lo, hi) = min(max(v, lo), hi);
+function cylbox_gap(c, bx, rr) =
+    let (ab = aabb(bx),
+         gy = axgap(c[7], c[8], ab[2], ab[3]),
+         d  = norm([clampv(c[4], ab[0], ab[1]) - c[4], clampv(c[5], ab[4], ab[5]) - c[5]]) - (c[6] - rr))
+    max(gy, d);
+function relief(a, b) = len([for (p = RELIEF_TAGS)
+    if ((a[2] == p[0] && b[2] == p[1]) || (a[2] == p[1] && b[2] == p[0])) 1]) > 0;
+function gap(a, b) = (a[3] == "cyl" && b[3] == "box") ? cylbox_gap(a, b, relief(a, b) ? FLANGE_H : 0)
+                   : (a[3] == "box" && b[3] == "cyl") ? cylbox_gap(b, a, relief(a, b) ? FLANGE_H : 0)
+                   : bbgap(aabb(a), aabb(b));
+function tag_bonded(a, b) = len([for (p = BONDED_TAGS)
+    if ((a[2] == p[0] && b[2] == p[1]) || (a[2] == p[1] && b[2] == p[0])) 1]) > 0;
+function grp_exempt(a, b) = len([for (p = GROUP_EXEMPT)
+    if ((a[1] == p[0] && (p[1] == "*" || b[1] == p[1])) || (b[1] == p[0] && (p[1] == "*" || a[1] == p[1]))) 1]) > 0;
+function exempt(a, b) = (a[1] == b[1] && has(SELF_EXEMPT, a[1])) || grp_exempt(a, b) || tag_bonded(a, b);
+
+N = len(SOLIDS);
+EPS = 1e-6;
+
+// ---- checks (assert stops the render) ----------------------------------------
+bad_pairs = [for (i = [0:N-2]) for (j = [i+1:N-1]) if (!exempt(SOLIDS[i], SOLIDS[j]))
+             let (g = gap(SOLIDS[i], SOLIDS[j])) if (g < CLR - EPS) [SOLIDS[i][0], SOLIDS[j][0], g]];
+assert(len(bad_pairs) == 0, str("INTERFERENCE / CLEARANCE < ", CLR*1000, " mm: ", bad_pairs));
+
+bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]))
+            let (b = aabb(s))
+            for (xb = [BOGIE_X, -BOGIE_X])
+            if (b[0] < xb + KEEP_HALF - EPS && b[1] > xb - KEEP_HALF + EPS && b[4] < KEEP_Z - EPS) s[0]];
+assert(len(bad_keep) == 0, str("BOGIE KEEP-OUT violated by: ", bad_keep));
+
+function xs_of(b) = [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]]))
+                     if (x >= b[0] && x <= b[1]) x];
+bad_hull = [for (s = SOLIDS) if (s[10])
+            let (b = aabb(s))
+            for (x = xs_of(b))
+            if (b[5] > roof_z(x) - SHELL_T + EPS || max(abs(b[2]), abs(b[3])) > half_w(x) - SHELL_T + EPS) s[0]];
+assert(len(bad_hull) == 0, str("OUTSIDE SHELL ENVELOPE: ", bad_hull));
+
+// detail shapes: bounding box of each shape inside the union box of its parent envelopes
+function find_solid(name) = [for (s = SOLIDS) if (s[0] == name) s][0];
+function pmin(pts, i) = min([for (p = pts) p[i]]);
+function pmax(pts, i) = max([for (p = pts) p[i]]);
+function daabb(d) =
+    let (a = d[4], k = d[3])
+    k == "box"   ? [a[0], a[1], a[2], a[3], a[4], a[5]] :
+    k == "ecx"   ? [a[0], a[1], a[2]-a[4], a[2]+a[4], a[3]-a[5], a[3]+a[5]] :
+    k == "ecz"   ? [a[0]-a[2], a[0]+a[2], a[1]-a[2], a[1]+a[2], a[3], a[4]] :
+    k == "cyl"   ? [a[0]-a[2], a[0]+a[2], a[3], a[4], a[1]-a[2], a[1]+a[2]] :
+    k == "coil"  ? [a[0]-a[2]-a[3], a[0]+a[2]+a[3], a[1]-a[2]-a[3], a[1]+a[2]+a[3], a[4], a[5]] :
+    k == "rev"   ? [a[0]-pmax(a[2], 1), a[0]+pmax(a[2], 1), pmin(a[2], 0), pmax(a[2], 0),
+                    a[1]-pmax(a[2], 1), a[1]+pmax(a[2], 1)] :
+    k == "polyy" ? [pmin(a[2], 0), pmax(a[2], 0), a[0], a[1], pmin(a[2], 1), pmax(a[2], 1)] :
+    k == "polyx" ? [a[0], a[1], pmin(a[2], 0), pmax(a[2], 0), pmin(a[2], 1), pmax(a[2], 1)] :
+                   [pmin(a[2], 0), pmax(a[2], 0), pmin(a[2], 1), pmax(a[2], 1), a[0], a[1]];
+function union_box(names) =
+    let (bb = [for (n = names) aabb(find_solid(n))])
+    [min([for (b = bb) b[0]]), max([for (b = bb) b[1]]), min([for (b = bb) b[2]]),
+     max([for (b = bb) b[3]]), min([for (b = bb) b[4]]), max([for (b = bb) b[5]])];
+function within(b, e) = b[0] >= e[0]-EPS && b[1] <= e[1]+EPS && b[2] >= e[2]-EPS && b[3] <= e[3]+EPS
+                        && b[4] >= e[4]-EPS && b[5] <= e[5]+EPS;
+bad_details = [for (d = DETAILS) if (!within(daabb(d), union_box(d[5]))) d[0]];
+assert(len(bad_details) == 0, str("DETAIL SHAPE OUTSIDE ITS ENVELOPE: ", bad_details));
+
+// ---- geometry ----------------------------------------------------------------
+module solid(s) {
+    if (s[3] == "box")
+        translate([s[4], s[6], s[8]]) cube([s[5]-s[4], s[7]-s[6], s[9]-s[8]]);
+    else
+        translate([s[4], s[7], s[5]]) rotate([-90, 0, 0]) cylinder(r = s[6], h = s[8]-s[7], $fn = 64);
+}
+
+module ecx(x0, x1, yc, zc, ay, az)      // rotate maps local z to +x, local x to -z, local y to y
+    translate([x0, yc, zc]) rotate([0, 90, 0]) scale([az, ay, 1]) cylinder(r = 1, h = x1 - x0, $fn = 48);
+module ecz(xc, yc, r, z0, z1)
+    translate([xc, yc, z0]) cylinder(r = r, h = z1 - z0, $fn = 32);
+module cyly(xc, zc, r, y0, y1)
+    translate([xc, y0, zc]) rotate([-90, 0, 0]) cylinder(r = r, h = y1 - y0, $fn = 64);
+module rev(xc, zc, pts)                 // polygon x = radius, y = axial; rotate maps the axial z to +y
+    translate([xc, 0, zc]) rotate([-90, 0, 0]) rotate_extrude($fn = 96) polygon([for (p = pts) [p[1], p[0]]]);
+module polyy(y0, y1, pts)               // rotate([90,0,0]) maps polygon y to z and extrusion to -y
+    translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(height = y1 - y0) polygon(pts);
+module polyx(x0, x1, pts)               // rotate([90,0,90]) maps polygon x to y, polygon y to z, extrusion to +x
+    translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = x1 - x0) polygon(pts);
+module polyz(z0, z1, pts)
+    translate([0, 0, z0]) linear_extrude(height = z1 - z0) polygon(pts);
+module coil(xc, yc, rm, rw, z0, z1, turns) {
+    // wire = circle of radius rw in the plane spanned by the radial direction and z, swept along the helix of
+    // mean radius rm (the same surface as the CadQuery sweep); one polyhedron, no CSG
+    K = 24;  M = 12;                    // steps per turn, points round the wire
+    S = ceil(turns * K);
+    h = z1 - z0 - 2*rw;
+    pts = [for (i = [0 : S]) for (j = [0 : M - 1])
+           let (ph = 360*turns*i/S, th = 360*j/M, rr = rm + rw*cos(th))
+           [xc + rr*cos(ph), yc + rr*sin(ph), z0 + rw + h*i/S + rw*sin(th)]];
+    side = [for (i = [0 : S - 1]) for (j = [0 : M - 1])
+            [i*M + j, i*M + (j+1)%M, (i+1)*M + (j+1)%M, (i+1)*M + j]];
+    polyhedron(points = pts, faces = concat(side, [[for (j = [M - 1 : -1 : 0]) j], [for (j = [0 : M - 1]) S*M + j]]),
+               convexity = 10);
+}
+module detail(d) {
+    a = d[4];
+    if (d[3] == "box") translate([a[0], a[2], a[4]]) cube([a[1]-a[0], a[3]-a[2], a[5]-a[4]]);
+    else if (d[3] == "ecx") ecx(a[0], a[1], a[2], a[3], a[4], a[5]);
+    else if (d[3] == "ecz") ecz(a[0], a[1], a[2], a[3], a[4]);
+    else if (d[3] == "cyl") cyly(a[0], a[1], a[2], a[3], a[4]);
+    else if (d[3] == "rev") rev(a[0], a[1], a[2]);
+    else if (d[3] == "polyy") polyy(a[0], a[1], a[2]);
+    else if (d[3] == "polyx") polyx(a[0], a[1], a[2]);
+    else if (d[3] == "polyz") polyz(a[0], a[1], a[2]);
+    else if (d[3] == "coil") coil(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+}
+
+function side_pts_outer() = [[-HALF_L, KEEP_Z], [HALF_L, KEEP_Z], [HALF_L, ROOF_NOSE_Z],
+                             [X_NOSE_TAPER, ROOF_FULL_Z], [X_TAIL_TAPER, ROOF_FULL_Z], [-HALF_L, ROOF_TAIL_Z]];
+function side_pts_inner() = [[-HALF_L+SHELL_T, KEEP_Z-0.1], [HALF_L-SHELL_T, KEEP_Z-0.1],
+                             [HALF_L-SHELL_T, roof_z(HALF_L-SHELL_T)-SHELL_T],
+                             [X_NOSE_TAPER, ROOF_FULL_Z-SHELL_T], [X_TAIL_TAPER, ROOF_FULL_Z-SHELL_T],
+                             [-HALF_L+SHELL_T, roof_z(-HALF_L+SHELL_T)-SHELL_T]];
+// plan outline: the +y half follows HW_PTS (end points moved in by t, half width reduced by t), then mirrored
+function plan_xs(t) = concat([-(HALF_L - t)], [for (i = [1 : len(HW_PTS) - 2]) HW_PTS[i][0]], [HALF_L - t]);
+function plan_half(t) = [for (x = plan_xs(t)) [x, half_w(x) - t]];
+function plan_pts(t) = let (h = plan_half(t))
+                       concat(h, [for (i = [len(h) - 1 : -1 : 0]) [h[i][0], -h[i][1]]]);
+
+module prism(inner) {
+    t = inner ? SHELL_T : 0;
+    intersection() {
+        rotate([90, 0, 0]) linear_extrude(height = 2*(HW_FULL+0.2), center = true)
+            polygon(inner ? side_pts_inner() : side_pts_outer());
+        linear_extrude(height = ROOF_FULL_Z + 0.5) polygon(plan_pts(t));
+    }
+}
+
+module windscreen_prism() {
+    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0);
+    nl = sqrt(m*m + 1);
+    ix = m / nl * GLASS_T;  iz = -1 / nl * GLASS_T;
+    p0 = [WS_X0, roof_z(WS_X0)];  p1 = [WS_X1, roof_z(WS_X1)];
+    rotate([90, 0, 0]) linear_extrude(height = 2*WS_HW, center = true)
+        polygon([p0, p1, [p1[0]+ix, p1[1]+iz], [p0[0]+ix, p0[1]+iz]]);
+}
+
+module side_window(sy) {
+    ya = sy > 0 ? HW_FULL - GLASS_T : -HW_FULL;
+    translate([SW_X0, ya, SW_Z0]) cube([SW_X1-SW_X0, GLASS_T, SW_Z1-SW_Z0]);
+}
+
+module shell() {
+    color([0.85, 0.87, 0.90, 0.55])
+    difference() {
+        difference() { prism(false); prism(true); }
+        windscreen_prism(); side_window(1); side_window(-1);
+    }
+    color([0.1, 0.15, 0.25, 0.8]) { windscreen_prism(); side_window(1); side_window(-1); }
+}
+
+function solid_color(s) = s[1] == "equip" ? lookup(EQUIP_COLORS, s[2], lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]))
+                                          : lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]);
+function detail_color(d) = lookup(DETAIL_COLORS, d[2], lookup(GROUP_COLORS, d[1], [0.5, 0.5, 0.5]));
+
+module assembly() {
+    for (s = SOLIDS) if (s[0] != "shellenv" && !has(REPLACED, s[0])) color(solid_color(s)) solid(s);
+    for (d = DETAILS) color(detail_color(d)) detail(d);
+    shell();
+}
+
+scale(1000) assembly();   // millimetres

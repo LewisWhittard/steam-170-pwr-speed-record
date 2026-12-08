@@ -1,0 +1,1948 @@
+#!/usr/bin/env python3
+"""
+project170_cad.py  --  Project 170 / P170-PWR parametric CAD (CadQuery), rev E
+
+Preliminary open-source concept study.  NOT a certified design.  No affiliation
+with, or endorsement by, any railway operator, manufacturer or heritage body.
+The body shape is original (wedge nose, tapered tail).
+
+Run:
+    python project170_cad.py                 # checks, mass/CoG report, build, export
+    python project170_cad.py --skip-build    # checks and mass report only (no CadQuery needed)
+    python project170_cad.py --emit-scad project170.scad   # regenerate the OpenSCAD file
+    python project170_cad.py --check-scad project170.scad  # verify the .scad param block
+
+Outputs (current directory): P170_PWR_assembly.step, P170_PWR_assembly.stl, and an optional
+P170_PWR_assembly.glb (named, coloured parts for project170_blender.py; a failure of the
+optional GLB export does not change the exit code).
+
+Units: SI in the parameter block (metres, kilograms).  CadQuery geometry and the
+exported files are in millimetres.  +x is toward the cab end, z is above railhead.
+
+Single source of truth: the PARAMETER BLOCK below and the solid definitions that
+follow it.  Every solid is declared with arithmetic expressions of the named
+parameters, so the same text is evaluated here and emitted into project170.scad.
+
+Checks that fail loudly (exit code 2, nothing is built):
+  * every body-mounted solid vs the bogie keep-out (section 5.1);
+  * pairwise clearance >= CLR (20 mm) between all placed solids that are not bonded
+    (zero-clearance contact counts as a failure);
+  * wheel/disc cylinders vs body solids (true circle distance, not just AABB);
+  * placed equipment inside the shell envelope;
+  * both crew boxes clear of the floor, roof, side walls and cab rear bulkhead, with a 1.88 m
+    semi-reclined figure inside them;
+  * the water tank (less its flange pockets) holds the water, and the ballast pocket holds the
+    lead at 92 % fill;
+  * every mass item's centre of gravity inside its host solids;
+  * longitudinal CoG within 1.5 mm of zero, bogie loads within 25 kg of 10,000 kg.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import math
+import sys
+from dataclasses import dataclass
+
+# ============================================================================
+# --- PARAM BLOCK BEGIN ---   (simple "NAME = expression  # comment" lines only)
+# ============================================================================
+# Reference track
+GAUGE = 1.435            # standard gauge, m
+RAIL_HEAD_W = 0.070      # m
+RAIL_H = 0.150           # m (shown below railhead)
+RAIL_LEN = 11.0          # m, reference length
+# Vehicle envelope
+BODY_L = 8.55            # shell length, m
+BODY_W = 2.28            # overall width, m
+BODY_H = 1.88            # height above rail, m
+LOA = 9.75               # length over buffers, m
+HALF_L = BODY_L / 2      # body end, x = +/-4.275
+# Bogies and wheels
+BOGIE_X = 2.8            # bogie centres at x = +/-BOGIE_X
+WB = 2.2                 # bogie wheelbase
+WHEEL_R = 0.457          # 914 mm wheel
+FLANGE_H = 0.028         # flange height beyond the tread
+WHEEL_BB = 1.360         # back-to-back
+TREAD_W = 0.135          # tread width
+FLANGE_T = 0.030         # flange thickness
+AXLE_R = 0.090
+AXLE_HALF = 0.950        # axle half length
+AXLE_IN = BOGIE_X - WB / 2    # inner axle x = 1.7
+AXLE_OUT = BOGIE_X + WB / 2   # outer axle x = 3.9
+WHEEL_Y0 = WHEEL_BB / 2       # inner wheel face, 0.680
+WHEEL_Y1 = WHEEL_Y0 + TREAD_W # outer wheel face, 0.815
+FLANGE_R = WHEEL_R + FLANGE_H
+# Packaging rules (section 5.1)
+KEEP_Z = 0.98            # body-mounted solids may not go below this inside a bogie keep-out
+KEEP_HALF = WB / 2 + WHEEL_R  # keep-out half length about each bogie centre = 1.557
+CLR = 0.020              # minimum clearance between placed solids, m
+# Wheel and axle detail (revolved profiles; every point lies inside the tread/flange and axle envelopes)
+AXLE_BODY_R = 0.080      # axle body radius between the seats
+AXLE_JOURNAL_R = 0.066   # journal radius inside the axlebox
+WHEEL_RIM_IN = 0.395     # rim underside radius
+WHEEL_HUB_R = 0.170      # hub boss outer radius
+WHEEL_HUB_Y0 = 0.705     # hub boss inner face
+WHEEL_HUB_Y1 = 0.800     # hub boss outer face
+WHEEL_WEB_T = 0.032      # web thickness at the rim
+WHEEL_WEB_TH = 0.050     # web thickness at the hub
+TREAD_TAPER = 0.05       # 1:20 tread cone: radius falls 1 mm per 20 mm toward the outer face (simplified, not a verified profile)
+# Bogie details (illustrative: springs and dampers are drawn for packaging, not sized)
+AXLEBOX_L = 0.250
+AXLEBOX_Y0 = 0.830
+AXLEBOX_Y1 = 0.980
+AXLEBOX_Z0 = 0.332
+AXLEBOX_Z1 = 0.582
+AXLEBOX_CAP_R = 0.075    # journal end-cap radius
+AXLEBOX_CAP_L = 0.030    # end-cap length, outboard of the box body
+PSPR_L = 0.220           # primary spring envelope length: two coils side by side
+PSPR_Y0 = 0.860
+PSPR_Y1 = 0.960
+PSPR_Z1 = 0.700
+PSPR_RW = 0.008          # primary coil wire radius
+PSPR_TURNS = 5           # primary coil turns drawn
+PDAMP_X = 0.147          # primary damper offset from the axle line, toward the bogie centre
+PDAMP_R = 0.022          # damper body radius
+PDAMP_ROD_R = 0.010      # damper rod radius
+PDAMP_Y = 0.910          # damper y (under the side frame)
+PDAMP_Z0 = 0.470         # damper foot height
+SFRAME_HL = 1.400        # bogie side-frame half length
+SFRAME_Y0 = 0.860
+SFRAME_Y1 = 0.960
+SFRAME_Z0 = 0.700
+SFRAME_Z1 = 0.880        # raised centre section carries the bolster
+BOLSTER_HL = 0.200
+BOLSTER_Y = 0.860
+BOLSTER_Z0 = 0.780
+BOLSTER_Z1 = 0.880
+BOLSTER_CH = 0.020       # bolster section chamfer
+SSPR_DX = 0.120          # secondary coil offset from bogie centre (on the bolster)
+SSPR_HL = 0.050
+SSPR_Y0 = 0.550
+SSPR_Y1 = 0.650
+SSPR_Z0 = 0.880
+SSPR_Z1 = KEEP_Z         # coils bear on the deck underside
+SSPR_RW = 0.007          # secondary coil wire radius
+SSPR_TURNS = 3           # secondary coil turns drawn
+FD_HL = 0.200            # final drive housing half length
+FD_HW = 0.250
+FD_Z0 = 0.257
+FD_Z1 = 0.657
+FD_BORE_R = 0.085        # housing bore (clears the 0.080 axle body)
+FD_END_R = 0.125         # housing end-bell radius
+FD_STUB_R = 0.085        # pinion housing stub radius
+FD_STUB_L = 0.100        # pinion housing stub length
+SHAFT_R = 0.053          # cardan shaft radius, axis at axle height (top 0.510 m keeps 20 mm under the clutch)
+DISC_R = 0.300
+DISC_Y0 = 0.300
+DISC_Y1 = 0.340
+DISC_HUB_R = 0.150       # disc hub radius
+DISC_RING_R = 0.205      # friction ring inner radius
+DISC_WEB = 0.010         # web is this much thinner on each side
+CAL_HL = 0.070           # brake calliper half length (along x)
+CAL_Y0 = 0.270
+CAL_Y1 = 0.370
+CAL_Z0 = 0.620
+CAL_Z1 = 0.790
+CAL_SLOT = 0.005         # calliper slot clearance each side of the disc
+# Chassis (steel ladder, stepped deck)
+HS_T = 0.080             # headstock thickness
+HS_HW = 0.950
+HS_Z1 = 1.300
+DECK_HW = 1.100
+DECK_Z1 = 1.000          # deck top over the bogies
+DECK_X0 = 1.260          # deck starts beyond the well
+GIRD_X = 1.220           # girder half length (inside the well, < 1.243)
+GIRD_Y0 = 1.040
+GIRD_Y1 = 1.100
+GIRD_Z0 = 0.200
+RUNG_Z0 = 0.200
+RUNG_Z1 = 0.280
+RUNG1_X0 = -1.100
+RUNG1_X1 = -0.900
+RUNG2_X0 = 0.300
+RUNG2_X1 = 0.400
+# Buffers and couplers (UK oval buffers, centres about 1.753 m apart: confirm)
+BUF_Y = 0.876
+BUF_Z = 1.050            # nominal buffer centre height above rail
+BUF_CASING_L = 0.400     # round casing, fixed to the headstock (r = 0.070 keeps its underside at the 0.98 m keep-out line)
+BUF_CASING_HW = 0.070
+BUF_CASING_HZ = 0.070
+BUF_RAM_L = 0.125        # plunger, shown extended
+BUF_RAM_HW = 0.050
+BUF_RAM_HZ = 0.050
+BUF_HEAD_L = 0.075       # oval head: 0.370 wide x 0.280 high
+BUF_HEAD_HW = 0.185
+BUF_HEAD_HZ = 0.140
+BUF_HEAD_PLATE = 0.035   # flat plate thickness; the rest of the head length is the domed face
+BUF_FACE_K = 0.92        # face ellipse scale against the plate
+COUPLER_L = 0.425
+COUPLER_HW = 0.060
+COUPLER_Z0 = 1.000
+COUPLER_Z1 = 1.120
+COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2
+# Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.90, 1.34)
+BOIL_CX = -0.90
+BOIL_CZ = 1.34
+BOIL_L = 1.6
+BOIL_W = 1.8
+BOIL_H = 0.64
+# Turbine 0.8 x 0.5 x 0.5 at (+1.45, 1.30)
+TURB_CX = 1.45
+TURB_CZ = 1.30
+TURB_L = 0.8
+TURB_W = 0.5
+TURB_H = 0.5
+# Clutch and F/R box (spec 0.5 long, 0.48 used so a 20 mm coupling gap exists to the gearbox)
+CLUT_CX = 0.97
+CLUT_CZ = 0.78
+CLUT_L = 0.48
+CLUT_W = 0.6
+CLUT_H = 0.5
+# Reduction gearbox (spec 0.7 long, 0.68 used for the same reason)
+GBOX_CX = 0.37
+GBOX_CZ = 0.70
+GBOX_L = 0.68
+GBOX_W = 0.8
+GBOX_H = 0.6
+# Split feedwater tank: two units flanking a drive-line tunnel
+TANK_X0 = -1.22
+TANK_X1 = -0.02
+TANK_Z0 = 0.30
+TANK_Z1 = 1.00
+TUNNEL_W = 0.40
+TANK_UNIT_W = 0.80       # spec 0.75; widened so the split tank holds 1,200 kg (40 mm to the girder)
+# Wheel-flange relief pocket in the wheel-side (x = TANK_X0) face of each tank unit: depth into the tank and top of the
+# pocket.  The flange tip reaches 5 mm past the spec face, so the pocket must be >= 25 mm deep; its width is the flange
+# thickness plus 2 x CLR, centred on the flange.
+TANK_RELIEF_D = 0.030
+TANK_RELIEF_Z1 = 0.62
+# LPG tanks 0.9 x 1.6 x 0.34 at (-3.55, 1.20); spec x = -3.70, moved forward to balance the longer cab
+LPG_CX = -3.55
+LPG_CZ = 1.20
+LPG_L = 0.9
+LPG_W = 1.6
+LPG_H = 0.34
+# Air brake equipment 0.4 x 1.8 x 0.4 at (+2.10, 1.25)
+ABRK_CX = 2.10
+ABRK_CZ = 1.25
+ABRK_L = 0.4
+ABRK_W = 1.8
+ABRK_H = 0.4
+# Front ballast pocket (lead): x 0.60..1.20, z 0.225..0.375
+BAL_X0 = 0.60
+BAL_X1 = 1.20
+BAL_W = 2.0              # spec 1.8; widened so the lead fits at 92 % fill (40 mm to the girders)
+BAL_Z0 = 0.225
+BAL_Z1 = 0.375
+# Instrumentation: two racks in the cab, outboard of the crew
+INS_X0 = 2.42
+INS_X1 = 3.32
+INS_Y0 = 0.67
+INS_Y1 = 0.97
+INS_Z0 = 1.02
+INS_Z1 = 1.32
+# Cab: raised floor (floor top 1.00 m), crew semi-reclined with their feet forward in the nose
+CAB_X0 = 2.33            # rear bulkhead, 30 mm ahead of the air brake equipment
+CAB_X1 = 3.85
+CAB_HW = 1.00
+CAB_Z0 = 1.02
+CAB_Z1 = 1.50
+# Crew boxes, one set each side, back to front: trunk and head, thigh, shank, foot
+CREW_Y0 = 0.08
+CREW_Y1 = 0.64
+CREW_Z0 = 1.04           # seat surface
+CREW_B_X0 = 2.37
+CREW_B_X1 = 3.20
+CREW_B_Z1 = 1.76
+CREW_T_X1 = 3.60
+CREW_T_Z1 = 1.40
+CREW_S_X1 = 4.00
+CREW_S_Z1 = 1.36
+CREW_F_X1 = 4.17
+CREW_F_Z1 = 1.31
+# Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
+SHLD_X0 = -1.92
+SHLD_X1 = -1.72
+SHLD_HW = 0.92
+SHLD_Z0 = 1.02
+SHLD_Z1 = 1.66
+LANE_Y0 = 0.95
+LANE_Y1 = 1.09
+LANE_Z0 = 1.02
+LANE_Z1 = 1.20
+BATT_X0 = -2.20
+BATT_X1 = -1.60
+PUMP_X0 = -1.58
+PUMP_X1 = -1.22
+# Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
+SHELL_T = 0.030          # wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
+ROOF_FULL_Z = 1.88
+ROOF_TAIL_Z = 1.50       # roof height at the tail end
+ROOF_NOSE_Z = 1.30       # roof height at the nose tip
+X_TAIL_TAPER = -3.00     # tail roof/plan taper starts here
+X_NOSE_TAPER = 3.30      # nose roof/plan taper starts here
+HW_FULL = 1.14           # half width, BODY_W/2
+X_TAIL_CH = -3.60        # tail plan chamfer starts here (after the gentle taper)
+HW_TAIL_CH = 1.10        # half width where the tail chamfer starts
+HW_TAIL = 0.90           # half width at the tail end face
+X_NOSE_CH = 3.95         # nose plan chamfer starts here (clear of the cab front, x 3.85)
+HW_NOSE_CH = 1.04        # half width where the nose chamfer starts
+HW_NOSE = 0.70           # half width at the nose end face (about 46 degree corner chamfer)
+DECK_EDGE = 0.010        # deck outline inset from the shell skin
+SKIRT_Y0 = 1.10
+SKIRT_Y1 = 1.14
+SKIRT_Z0 = 0.20
+DUCT_X0 = 1.35
+DUCT_X1 = 1.55
+DUCT_HW = 0.10
+DUCT_Z0 = 1.57
+GLASS_T = 0.008
+WS_X0 = 3.45             # windscreen strip along the nose slope
+WS_X1 = 3.95
+WS_HW = 0.65
+SW_X0 = 2.45             # side windows, beside the crew's heads
+SW_X1 = 3.05
+SW_Z0 = 1.50
+SW_Z1 = 1.74
+# Mass-model constants
+G0 = 9.81
+OPERATING_MASS = 20000.0   # kg, ceiling
+CONTINGENCY = 0.10
+ADHESION_MU = 0.15
+# --- PARAM BLOCK END ---
+# ============================================================================
+
+
+def _collect_params() -> dict:
+    return {k: v for k, v in globals().items()
+            if k.isupper() and isinstance(v, (int, float)) and not k.startswith("_")}
+
+
+PARAMS = _collect_params()
+
+
+# ============================================================================
+# Hull envelope: shell skin as piecewise-linear roof height and half width.  The inner surface is the
+# skin offset by SHELL_T along z (roof) and along y (sides); the end walls are SHELL_T thick along x.
+# ============================================================================
+def _interp(pts, x):
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        if x <= xb:
+            return ya + (yb - ya) * (x - xa) / (xb - xa) if xb > xa else yb
+    return pts[-1][1]
+
+
+# Expression strings (emitted verbatim into the OpenSCAD file) and their evaluated points.
+ROOF_PTS_X = (("-HALF_L", "ROOF_TAIL_Z"), ("X_TAIL_TAPER", "ROOF_FULL_Z"), ("X_NOSE_TAPER", "ROOF_FULL_Z"),
+              ("HALF_L", "ROOF_NOSE_Z"))
+HW_PTS_X = (("-HALF_L", "HW_TAIL"), ("X_TAIL_CH", "HW_TAIL_CH"), ("X_TAIL_TAPER", "HW_FULL"),
+            ("X_NOSE_TAPER", "HW_FULL"), ("X_NOSE_CH", "HW_NOSE_CH"), ("HALF_L", "HW_NOSE"))
+
+
+def _ev_plain(expr) -> float:
+    return float(eval(expr, {"__builtins__": {}}, PARAMS))
+
+
+ROOF_PTS = [(_ev_plain(x), _ev_plain(z)) for x, z in ROOF_PTS_X]
+HW_PTS = [(_ev_plain(x), _ev_plain(y)) for x, y in HW_PTS_X]
+
+
+def roof_z(x):
+    return _interp(ROOF_PTS, x)
+
+
+def half_w(x):
+    return _interp(HW_PTS, x)
+
+
+def plan_half(t):
+    """+y half of the plan outline: the shell skin (t = 0) or its inner surface (t = SHELL_T)."""
+    xe = HALF_L - t
+    xs = [-xe] + [x for x, _ in HW_PTS[1:-1]] + [xe]
+    return [(x, half_w(x) - t) for x in xs]
+
+
+def plan_pts(t):
+    h = plan_half(t)
+    return h + [(x, -y) for x, y in reversed(h)]
+
+
+# Names usable inside the expression strings (all exist in OpenSCAD with the same meaning).
+_NS = {"__builtins__": {}, "min": min, "max": max, "abs": abs, "sqrt": math.sqrt,
+       "half_w": half_w, "roof_z": roof_z}
+
+
+def ev(expr) -> float:
+    """Evaluate an arithmetic expression of parameter names (same text goes to OpenSCAD)."""
+    if isinstance(expr, (int, float)):
+        return float(expr)
+    return float(eval(expr, _NS, PARAMS))
+
+
+# ============================================================================
+# Solid definitions (expressions are emitted verbatim into project170.scad)
+# ============================================================================
+@dataclass(frozen=True)
+class Solid:
+    name: str
+    grp: str           # chassis, buffers, bogie, driveline, equip, skirt, shell, ref
+    tag: str           # family label used for bonded-pair rules
+    kind: str          # "box" or "cyl" (axis along y)
+    v: tuple           # box: x0 x1 y0 y1 z0 z1 ; cyl: xc zc R y0 y1 0
+    inside: bool = False
+    exprs: tuple = ()
+
+    @property
+    def aabb(self):
+        a, b, c, d, e, f = self.v
+        if self.kind == "box":
+            return (a, b, c, d, e, f)
+        return (a - c, a + c, d, e, b - c, b + c)       # xc,zc,R,y0,y1 -> x0 x1 y0 y1 z0 z1
+
+
+SOLID_DEFS: list[tuple] = []
+
+
+def _neg(e: str) -> str:
+    return f"-({e})"
+
+
+def box(name, grp, x0, x1, y0, y1, z0, z1, inside=False, tag=None):
+    SOLID_DEFS.append((name, grp, tag or name.split("_")[0], "box",
+                       tuple(str(t) for t in (x0, x1, y0, y1, z0, z1)), inside))
+
+
+def cyl(name, grp, xc, zc, r, y0, y1, tag=None):
+    SOLID_DEFS.append((name, grp, tag or name.split("_")[0], "cyl",
+                       tuple(str(t) for t in (xc, zc, r, y0, y1, 0)), False))
+
+
+def box_y(name, grp, x0, x1, ya, yb, z0, z1, inside=False, tag=None):
+    """Pair of boxes mirrored about y = 0 (_P = +y, _N = -y)."""
+    box(name + "_P", grp, x0, x1, ya, yb, z0, z1, inside, tag)
+    box(name + "_N", grp, x0, x1, _neg(yb), _neg(ya), z0, z1, inside, tag)
+
+
+def box_x(name, grp, x0, x1, y0, y1, z0, z1, inside=False, tag=None):
+    """Pair of boxes mirrored about x = 0 (_F = +x cab end, _R = -x)."""
+    box(name + "_F", grp, x0, x1, y0, y1, z0, z1, inside, tag)
+    box(name + "_R", grp, _neg(x1), _neg(x0), y0, y1, z0, z1, inside, tag)
+
+
+def box_xy(name, grp, x0, x1, ya, yb, z0, z1, inside=False, tag=None):
+    for sx, xs in (("F", (x0, x1)), ("R", (_neg(x1), _neg(x0)))):
+        box_y(f"{name}_{sx}", grp, xs[0], xs[1], ya, yb, z0, z1, inside, tag or name.split("_")[0])
+
+
+# ---- reference rails (not checked, not exported as mass) -------------------
+box_y("rail", "ref", "-RAIL_LEN/2", "RAIL_LEN/2", "GAUGE/2", "GAUGE/2+RAIL_HEAD_W", "-RAIL_H", "0")
+
+# ---- chassis: headstocks, step plates, decks, girders, rungs ----------------
+box_x("headstock", "chassis", "HALF_L-HS_T", "HALF_L", "-HS_HW", "HS_HW", "KEEP_Z", "HS_Z1")
+box_xy("step", "chassis", "GIRD_X", "DECK_X0", "GIRD_Y0", "GIRD_Y1", "KEEP_Z", "DECK_Z1")
+box_x("deck", "chassis", "DECK_X0", "HALF_L-HS_T", "-DECK_HW", "DECK_HW", "KEEP_Z", "DECK_Z1")
+box_y("girder", "chassis", "-GIRD_X", "GIRD_X", "GIRD_Y0", "GIRD_Y1", "GIRD_Z0", "DECK_Z1")
+box("rung_1", "chassis", "RUNG1_X0", "RUNG1_X1", "-GIRD_Y0", "GIRD_Y0", "RUNG_Z0", "RUNG_Z1")
+box("rung_2", "chassis", "RUNG2_X0", "RUNG2_X1", "-GIRD_Y0", "GIRD_Y0", "RUNG_Z0", "RUNG_Z1")
+
+# ---- buffers (extended, rail-running position) and screw couplings ----------
+# Envelope boxes in order from the headstock: casing, ram, head.  The detail layer draws a round casing,
+# a round ram and an oval head inside them.
+for _sx in ("F", "R"):
+    def _bx(a, b, sx=_sx):
+        return (a, b) if sx == "F" else (_neg(b), _neg(a))
+    for _sy in ("P", "N"):
+        _ya = "BUF_Y" if _sy == "P" else "-BUF_Y"
+        def _yr(h, ya=_ya):
+            return (f"{ya}-({h})", f"{ya}+({h})")
+        _c0, _c1 = _bx("HALF_L", "HALF_L+BUF_CASING_L")
+        _r0, _r1 = _bx("HALF_L+BUF_CASING_L", "HALF_L+BUF_CASING_L+BUF_RAM_L")
+        _h0, _h1 = _bx("HALF_L+BUF_CASING_L+BUF_RAM_L", "HALF_L+BUF_CASING_L+BUF_RAM_L+BUF_HEAD_L")
+        box(f"buf_{_sx}_{_sy}_casing", "buffers", _c0, _c1, *_yr("BUF_CASING_HW"),
+            "BUF_Z-BUF_CASING_HZ", "BUF_Z+BUF_CASING_HZ")
+        box(f"buf_{_sx}_{_sy}_ram", "buffers", _r0, _r1, *_yr("BUF_RAM_HW"),
+            "BUF_Z-BUF_RAM_HZ", "BUF_Z+BUF_RAM_HZ")
+        box(f"buf_{_sx}_{_sy}_head", "buffers", _h0, _h1, *_yr("BUF_HEAD_HW"),
+            "BUF_Z-BUF_HEAD_HZ", "BUF_Z+BUF_HEAD_HZ")
+    _k0, _k1 = _bx("HALF_L", "HALF_L+COUPLER_L")
+    box(f"coupler_{_sx}", "buffers", _k0, _k1, "-COUPLER_HW", "COUPLER_HW", "COUPLER_Z0", "COUPLER_Z1")
+
+# ---- bogies (front F at +x, rear R at -x) -----------------------------------
+for _t, _s in (("F", 1), ("R", -1)):
+    def X(e, s=_s):
+        return e if s > 0 else _neg(e)
+    def XR(a, b, s=_s):
+        return (a, b) if s > 0 else (_neg(b), _neg(a))
+    for _k, _xa in (("in", "AXLE_IN"), ("out", "AXLE_OUT")):
+        _n = f"{_t}_{_k}"
+        for _sy, (ya0, ya1) in (("P", ("WHEEL_Y0", "WHEEL_Y1")), ("N", ("-WHEEL_Y1", "-WHEEL_Y0"))):
+            cyl(f"wheel_{_n}_{_sy}_tread", "bogie", X(_xa), "WHEEL_R", "WHEEL_R", ya0, ya1, tag="wheel")
+        cyl(f"wheel_{_n}_P_flange", "bogie", X(_xa), "WHEEL_R", "FLANGE_R", "WHEEL_Y0", "WHEEL_Y0+FLANGE_T",
+            tag="flange")
+        cyl(f"wheel_{_n}_N_flange", "bogie", X(_xa), "WHEEL_R", "FLANGE_R", "-(WHEEL_Y0+FLANGE_T)",
+            "-WHEEL_Y0", tag="flange")
+        cyl(f"axle_{_n}", "bogie", X(_xa), "WHEEL_R", "AXLE_R", "-AXLE_HALF", "AXLE_HALF")
+        _a0, _a1 = XR(f"{_xa}-AXLEBOX_L/2", f"{_xa}+AXLEBOX_L/2")
+        box_y(f"axlebox_{_n}", "bogie", _a0, _a1, "AXLEBOX_Y0", "AXLEBOX_Y1", "AXLEBOX_Z0", "AXLEBOX_Z1")
+        _p0, _p1 = XR(f"{_xa}-PSPR_L/2", f"{_xa}+PSPR_L/2")
+        box_y(f"pspring_{_n}", "bogie", _p0, _p1, "PSPR_Y0", "PSPR_Y1", "AXLEBOX_Z1", "PSPR_Z1")
+        _xd = f"{_xa}+PDAMP_X" if _k == "in" else f"{_xa}-PDAMP_X"      # damper on the bogie-centre side
+        _d0, _d1 = XR(f"{_xd}-PDAMP_R", f"{_xd}+PDAMP_R")
+        box_y(f"pdamp_{_n}", "bogie", _d0, _d1, "PDAMP_Y-PDAMP_R", "PDAMP_Y+PDAMP_R", "PDAMP_Z0", "PSPR_Z1")
+        _f0, _f1 = XR(f"{_xa}-FD_HL", f"{_xa}+FD_HL")
+        box(f"fd_{_n}", "bogie", _f0, _f1, "-FD_HW", "FD_HW", "FD_Z0", "FD_Z1")
+        cyl(f"disc_{_n}_P", "bogie", X(_xa), "WHEEL_R", "DISC_R", "DISC_Y0", "DISC_Y1", tag="disc")
+        cyl(f"disc_{_n}_N", "bogie", X(_xa), "WHEEL_R", "DISC_R", "-DISC_Y1", "-DISC_Y0", tag="disc")
+        _l0, _l1 = XR(f"{_xa}-CAL_HL", f"{_xa}+CAL_HL")
+        box_y(f"calliper_{_n}", "bogie", _l0, _l1, "CAL_Y0", "CAL_Y1", "CAL_Z0", "CAL_Z1")
+    _g0, _g1 = XR("BOGIE_X-SFRAME_HL", "BOGIE_X+SFRAME_HL")
+    box_y(f"sframe_{_t}", "bogie", _g0, _g1, "SFRAME_Y0", "SFRAME_Y1", "SFRAME_Z0", "SFRAME_Z1")
+    _b0, _b1 = XR("BOGIE_X-BOLSTER_HL", "BOGIE_X+BOLSTER_HL")
+    box(f"bolster_{_t}", "bogie", _b0, _b1, "-BOLSTER_Y", "BOLSTER_Y", "BOLSTER_Z0", "BOLSTER_Z1")
+    for _i, (xa_, xb_) in enumerate((("BOGIE_X+SSPR_DX-SSPR_HL", "BOGIE_X+SSPR_DX+SSPR_HL"),
+                                     ("BOGIE_X-SSPR_DX-SSPR_HL", "BOGIE_X-SSPR_DX+SSPR_HL"))):
+        _q0, _q1 = XR(xa_, xb_)
+        box_y(f"sec_{_t}_{_i + 1}", "bogie", _q0, _q1, "SSPR_Y0", "SSPR_Y1", "SSPR_Z0", "SSPR_Z1")
+
+# ---- drive-line (cardan shafts; the rear shaft runs through the tank tunnel) ---
+_SH_Z0, _SH_Z1 = "WHEEL_R-SHAFT_R", "WHEEL_R+SHAFT_R"       # shaft axis at axle height
+box("shaft_F1", "driveline", "GBOX_CX+GBOX_L/2", "AXLE_IN-FD_HL", "-SHAFT_R", "SHAFT_R", _SH_Z0, _SH_Z1)
+box("shaft_R1", "driveline", "-(AXLE_IN-FD_HL)", "GBOX_CX-GBOX_L/2", "-SHAFT_R", "SHAFT_R", _SH_Z0, _SH_Z1)
+box("shaft_F2", "driveline", "AXLE_IN+FD_HL", "AXLE_OUT-FD_HL", "-SHAFT_R", "SHAFT_R", _SH_Z0, _SH_Z1)
+box("shaft_R2", "driveline", "-(AXLE_OUT-FD_HL)", "-(AXLE_IN+FD_HL)", "-SHAFT_R", "SHAFT_R", _SH_Z0, _SH_Z1)
+
+# ---- equipment (section 5.1 bounding boxes) -------------------------------
+_BU_L, _BU_W = "(BOIL_L-CLR)/2", "(BOIL_W-CLR)/2"
+for _bx_i, (bx0, bx1) in enumerate((("BOIL_CX-BOIL_L/2", "BOIL_CX-CLR/2"), ("BOIL_CX+CLR/2", "BOIL_CX+BOIL_L/2"))):
+    box_y(f"boiler_{_bx_i + 1}", "equip", bx0, bx1, "CLR/2", "BOIL_W/2", "BOIL_CZ-BOIL_H/2", "BOIL_CZ+BOIL_H/2",
+          inside=True, tag="boiler")
+box("turbine", "equip", "TURB_CX-TURB_L/2", "TURB_CX+TURB_L/2", "-TURB_W/2", "TURB_W/2",
+    "TURB_CZ-TURB_H/2", "TURB_CZ+TURB_H/2", inside=True)
+box("clutch", "equip", "CLUT_CX-CLUT_L/2", "CLUT_CX+CLUT_L/2", "-CLUT_W/2", "CLUT_W/2",
+    "CLUT_CZ-CLUT_H/2", "CLUT_CZ+CLUT_H/2", inside=True)
+box("gearbox", "equip", "GBOX_CX-GBOX_L/2", "GBOX_CX+GBOX_L/2", "-GBOX_W/2", "GBOX_W/2",
+    "GBOX_CZ-GBOX_H/2", "GBOX_CZ+GBOX_H/2", inside=True)
+box_y("tank", "equip", "TANK_X0", "TANK_X1", "TUNNEL_W/2", "TUNNEL_W/2+TANK_UNIT_W", "TANK_Z0", "TANK_Z1",
+      inside=True)
+box("lpg", "equip", "LPG_CX-LPG_L/2", "LPG_CX+LPG_L/2", "-LPG_W/2", "LPG_W/2",
+    "LPG_CZ-LPG_H/2", "LPG_CZ+LPG_H/2", inside=True)
+box("airbrake", "equip", "ABRK_CX-ABRK_L/2", "ABRK_CX+ABRK_L/2", "-ABRK_W/2", "ABRK_W/2",
+    "ABRK_CZ-ABRK_H/2", "ABRK_CZ+ABRK_H/2", inside=True)
+box("ballast", "equip", "BAL_X0", "BAL_X1", "-BAL_W/2", "BAL_W/2", "BAL_Z0", "BAL_Z1", inside=True)
+box_y("instr", "equip", "INS_X0", "INS_X1", "INS_Y0", "INS_Y1", "INS_Z0", "INS_Z1", inside=True)
+box("cab", "equip", "CAB_X0", "CAB_X1", "-CAB_HW", "CAB_HW", "CAB_Z0", "CAB_Z1", inside=True)
+for _part, _x0, _x1, _z1 in (("body", "CREW_B_X0", "CREW_B_X1", "CREW_B_Z1"),
+                             ("thigh", "CREW_B_X1", "CREW_T_X1", "CREW_T_Z1"),
+                             ("shank", "CREW_T_X1", "CREW_S_X1", "CREW_S_Z1"),
+                             ("foot", "CREW_S_X1", "CREW_F_X1", "CREW_F_Z1")):
+    box_y(f"crew_{_part}", "equip", _x0, _x1, "CREW_Y0", "CREW_Y1", "CREW_Z0", _z1, inside=True)
+box("shield", "equip", "SHLD_X0", "SHLD_X1", "-SHLD_HW", "SHLD_HW", "SHLD_Z0", "SHLD_Z1", inside=True)
+box_y("batt", "equip", "BATT_X0", "BATT_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "LANE_Z1", inside=True)
+box_y("pump", "equip", "PUMP_X0", "PUMP_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "LANE_Z1", inside=True)
+box("duct", "equip", "DUCT_X0", "DUCT_X1", "-DUCT_HW", "DUCT_HW", "DUCT_Z0", "ROOF_FULL_Z")   # pierces roof
+
+# ---- shell parts (skirts only inside the well; the shell envelope box is keep-out checked only)
+box_y("skirt", "skirt", "-GIRD_X", "GIRD_X", "SKIRT_Y0", "SKIRT_Y1", "SKIRT_Z0", "KEEP_Z")
+box("shellenv", "shell", "-HALF_L", "HALF_L", "-HW_FULL", "HW_FULL", "KEEP_Z", "ROOF_FULL_Z")
+
+# ---- check rules (also emitted to OpenSCAD) -------------------------------
+SELF_EXEMPT = ("chassis", "buffers", "bogie", "driveline", "shell", "ref")
+GROUP_EXEMPT = (("chassis", "buffers"), ("chassis", "skirt"), ("shell", "*"), ("ref", "*"))
+BONDED_TAGS = (("sec", "deck"), ("shaft", "fd"), ("shaft", "gearbox"), ("headstock", "buf"),
+               ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"))
+NOT_BODY_MOUNTED = ("bogie", "driveline", "ref")      # exempt from the bogie keep-out
+# The spec keep-out (1.557 m) uses the TREAD radius.  The flange tip is FLANGE_H further out and
+# reaches x = +/-1.215 m, which the spec's tank face (x = -1.22 m) would touch.  For these tag pairs the
+# 20 mm test uses the tread radius and the flange intrusion is reported as a REQUIRED relief pocket.
+RELIEF_TAGS = (("tank", "flange"),)
+
+
+def _build_solids() -> list[Solid]:
+    out = []
+    for name, grp, tag, kind, exprs, inside in SOLID_DEFS:
+        out.append(Solid(name, grp, tag, kind, tuple(ev(e) for e in exprs), inside, exprs))
+    names = [s.name for s in out]
+    assert len(names) == len(set(names)), "duplicate solid names"
+    return out
+
+
+SOLIDS = _build_solids()
+BY_NAME = {s.name: s for s in SOLIDS}
+
+
+# ============================================================================
+# Detail layer.  The solids above are the CHECKED ENVELOPES: packaging boxes and cylinders that the
+# clearance, keep-out and mass checks use.  The details below are the real shapes that are exported
+# (STEP/STL/GLB); each lies inside the envelope(s) named in `parents`, which run_checks() verifies, so a
+# clearance proved for the envelope also holds for the shape.  An envelope with no detail is exported as
+# the box itself (the equipment bounding boxes).  All coordinates are expression strings, as above.
+#
+# kind   args                                         shape
+# box    x0 x1 y0 y1 z0 z1                            box
+# ecx    x0 x1 yc zc ay az                            elliptical cylinder along x (circle if ay = az)
+# ecz    xc yc r z0 z1                                circular cylinder along z
+# cyl    xc zc r y0 y1                                circular cylinder along y
+# rev    xc zc ((y, r), ...)                          profile revolved about the y-parallel axis (xc, zc)
+# polyy  y0 y1 ((x, z), ...)                          x-z polygon extruded along y
+# polyx  x0 x1 ((y, z), ...)                          y-z polygon extruded along x
+# polyz  z0 z1 ((x, y), ...)                          x-y polygon extruded along z
+# coil   xc yc rm rw z0 z1 turns                      helical coil along z: mean radius, wire radius
+# ============================================================================
+POLY_KINDS = ("rev", "polyy", "polyx", "polyz")
+DETAIL_KINDS = ("box", "ecx", "ecz", "cyl", "rev", "polyy", "polyx", "polyz", "coil")
+DETAIL_DEFS: list[tuple] = []
+
+
+@dataclass(frozen=True)
+class Detail:
+    name: str
+    grp: str
+    tag: str
+    kind: str
+    args: tuple          # expressions (see the table above)
+    parents: tuple       # envelope solid names this shape replaces and must lie inside
+    v: tuple = ()        # evaluated args
+
+    @property
+    def aabb(self):
+        k, v = self.kind, self.v
+        if k == "box":
+            return tuple(v)
+        if k == "ecx":
+            x0, x1, yc, zc, ay, az = v
+            return (x0, x1, yc - ay, yc + ay, zc - az, zc + az)
+        if k == "ecz":
+            xc, yc, r, z0, z1 = v
+            return (xc - r, xc + r, yc - r, yc + r, z0, z1)
+        if k == "cyl":
+            xc, zc, r, y0, y1 = v
+            return (xc - r, xc + r, y0, y1, zc - r, zc + r)
+        if k == "coil":
+            xc, yc, rm, rw, z0, z1, _ = v
+            e = rm + rw
+            return (xc - e, xc + e, yc - e, yc + e, z0, z1)
+        a, b, pts = v
+        p, q = [t[0] for t in pts], [t[1] for t in pts]
+        if k == "rev":                                  # a, b = xc, zc ; pts = (y, r)
+            rmax = max(q)
+            return (a - rmax, a + rmax, min(p), max(p), b - rmax, b + rmax)
+        if k == "polyy":                                # a, b = y0, y1 ; pts = (x, z)
+            return (min(p), max(p), a, b, min(q), max(q))
+        if k == "polyx":                                # a, b = x0, x1 ; pts = (y, z)
+            return (a, b, min(p), max(p), min(q), max(q))
+        return (min(p), max(p), min(q), max(q), a, b)   # polyz: a, b = z0, z1 ; pts = (x, y)
+
+
+def mirror_args(kind, a, axis):
+    """Args of the mirror image about the x = 0 plane (axis 'x') or the y = 0 plane (axis 'y')."""
+    n = _neg
+    if axis == "y":
+        if kind == "box":
+            return (a[0], a[1], n(a[3]), n(a[2]), a[4], a[5])
+        if kind == "ecx":
+            return (a[0], a[1], n(a[2]), a[3], a[4], a[5])
+        if kind == "ecz":
+            return (a[0], n(a[1]), a[2], a[3], a[4])
+        if kind == "cyl":
+            return (a[0], a[1], a[2], n(a[4]), n(a[3]))
+        if kind == "rev":
+            return (a[0], a[1], tuple((n(y), r) for y, r in a[2]))
+        if kind == "polyy":
+            return (n(a[1]), n(a[0]), a[2])
+        if kind == "polyx":
+            return (a[0], a[1], tuple((n(y), z) for y, z in a[2]))
+        if kind == "polyz":
+            return (a[0], a[1], tuple((x, n(y)) for x, y in a[2]))
+        return (a[0], n(a[1])) + tuple(a[2:])           # coil
+    if kind == "box":
+        return (n(a[1]), n(a[0])) + tuple(a[2:])
+    if kind == "ecx":
+        return (n(a[1]), n(a[0])) + tuple(a[2:])
+    if kind in ("ecz", "cyl"):
+        return (n(a[0]),) + tuple(a[1:])
+    if kind == "rev":
+        return (n(a[0]), a[1], a[2])
+    if kind == "polyy":
+        return (a[0], a[1], tuple((n(x), z) for x, z in a[2]))
+    if kind == "polyx":
+        return (n(a[1]), n(a[0]), a[2])
+    if kind == "polyz":
+        return (a[0], a[1], tuple((n(x), y) for x, y in a[2]))
+    return (n(a[0]),) + tuple(a[1:])                    # coil
+
+
+def det(name, grp, tag, kind, args, parents):
+    assert kind in DETAIL_KINDS, kind
+    DETAIL_DEFS.append((name, grp, tag, kind, tuple(args), tuple(parents)))
+
+
+def det_y(name, grp, tag, kind, args, parents):
+    """Detail on the +y side and its mirror about y = 0.  '{y}' in a name is P or N (appended if absent);
+    a parent name has the same token."""
+    nm = name if "{y}" in name else name + "_{y}"
+    for sy in ("P", "N"):
+        a = args if sy == "P" else mirror_args(kind, args, "y")
+        det(nm.format(y=sy), grp, tag, kind, a, [p.format(y=sy) for p in parents])
+
+
+def _E(name):
+    """Expression tuple of an envelope, so a detail takes its extents from the one place they are defined."""
+    return next(d[4] for d in SOLID_DEFS if d[0] == name)
+
+
+def _sym(pts):
+    """Full closed profile from the y >= 0 half: mirrored half (reversed, minus the first point) + half."""
+    return tuple((_neg(y), r) for y, r in reversed(pts[1:])) + tuple(pts)
+
+
+# --- wheel: revolved half-section (y from the back-to-back face outward, radius).  Flange tip, gauge face,
+#     throat fillet and a 1:20 tread cone; web, hub boss and rim underside.  Simplified, not a verified profile.
+_YM = "(WHEEL_Y0+WHEEL_Y1)/2"
+_TS = "(WHEEL_Y0+FLANGE_T)"
+WHEEL_PROFILE = (
+    ("WHEEL_Y0", "WHEEL_RIM_IN"),                                   # back face, rim underside
+    ("WHEEL_Y0", "FLANGE_R-0.007"),                                 # back face up to the tip chamfer
+    ("WHEEL_Y0+0.006", "FLANGE_R"),                                 # tip chamfer
+    ("WHEEL_Y0+0.014", "FLANGE_R"),                                 # flange tip
+    ("WHEEL_Y0+0.0242", "WHEEL_R+0.004"),                           # gauge face (about 67 degrees)
+    ("WHEEL_Y0+0.0275", "WHEEL_R+0.0012"),                          # throat fillet
+    (_TS, "WHEEL_R"),                                               # tread start = flange root
+    ("WHEEL_Y1-0.005", f"WHEEL_R-TREAD_TAPER*(WHEEL_Y1-0.005-{_TS})"),    # 1:20 tread cone
+    ("WHEEL_Y1", f"WHEEL_R-TREAD_TAPER*(WHEEL_Y1-{_TS})-0.005"),          # outer edge chamfer
+    ("WHEEL_Y1", "WHEEL_RIM_IN"),                                   # outer face down to the rim underside
+    (f"{_YM}+WHEEL_WEB_T/2", "WHEEL_RIM_IN"),                       # rim underside to the web, outboard side
+    (f"{_YM}+WHEEL_WEB_TH/2", "WHEEL_HUB_R"),                       # web face to the hub
+    ("WHEEL_HUB_Y1", "WHEEL_HUB_R"),                                # hub boss outer face
+    ("WHEEL_HUB_Y1", "AXLE_R"),                                     # bore
+    ("WHEEL_HUB_Y0", "AXLE_R"),
+    ("WHEEL_HUB_Y0", "WHEEL_HUB_R"),
+    (f"{_YM}-WHEEL_WEB_TH/2", "WHEEL_HUB_R"),                       # hub to the web, inboard side
+    (f"{_YM}-WHEEL_WEB_T/2", "WHEEL_RIM_IN"),                       # web to the rim underside
+)
+# --- axle: stepped shaft (centre body, disc seats, wheel seats, journals); closed on the axis
+_AXLE_HALF_PROFILE = (
+    ("0", "AXLE_BODY_R"), ("DISC_Y0-0.020", "AXLE_BODY_R"), ("DISC_Y0-0.020", "AXLE_R"),
+    ("DISC_Y1+0.020", "AXLE_R"), ("DISC_Y1+0.020", "AXLE_BODY_R"), ("WHEEL_Y0-0.040", "AXLE_BODY_R"),
+    ("WHEEL_Y0-0.040", "AXLE_R"), ("WHEEL_Y1", "AXLE_R"), ("WHEEL_Y1", "AXLE_JOURNAL_R"),
+    ("AXLE_HALF", "AXLE_JOURNAL_R"), ("AXLE_HALF", "0"),
+)
+AXLE_PROFILE = _sym(_AXLE_HALF_PROFILE)
+# --- brake disc: hat section (hub, thin web, friction ring)
+DISC_PROFILE = (
+    ("DISC_Y0", "AXLE_R"), ("DISC_Y1", "AXLE_R"), ("DISC_Y1", "DISC_HUB_R"),
+    ("DISC_Y1-DISC_WEB", "DISC_HUB_R"), ("DISC_Y1-DISC_WEB", "DISC_RING_R"), ("DISC_Y1", "DISC_RING_R"),
+    ("DISC_Y1", "DISC_R"), ("DISC_Y0", "DISC_R"), ("DISC_Y0", "DISC_RING_R"),
+    ("DISC_Y0+DISC_WEB", "DISC_RING_R"), ("DISC_Y0+DISC_WEB", "DISC_HUB_R"), ("DISC_Y0", "DISC_HUB_R"),
+)
+# --- final drive housing: drum with end bells and a bore that clears the axle
+FD_PROFILE = (
+    ("-FD_HW", "FD_BORE_R"), ("-FD_HW", "FD_END_R"), ("-FD_HW+0.080", "FD_END_R"), ("-FD_HW+0.110", "FD_HL"),
+    ("FD_HW-0.110", "FD_HL"), ("FD_HW-0.080", "FD_END_R"), ("FD_HW", "FD_END_R"), ("FD_HW", "FD_BORE_R"),
+)
+# --- brake calliper: inverted U in the y-z plane straddling the disc rim
+CALLIPER_PROFILE = (
+    ("CAL_Y0", "CAL_Z0"), ("DISC_Y0-CAL_SLOT", "CAL_Z0"), ("DISC_Y0-CAL_SLOT", "CAL_Z1-0.020"),
+    ("DISC_Y1+CAL_SLOT", "CAL_Z1-0.020"), ("DISC_Y1+CAL_SLOT", "CAL_Z0"), ("CAL_Y1", "CAL_Z0"),
+    ("CAL_Y1", "CAL_Z1"), ("CAL_Y0", "CAL_Z1"),
+)
+# --- draw hook: (dx from the headstock face, dz from the coupler axis); the throat opens upward
+HOOK_PROFILE = (
+    ("0", "-0.030"), ("0.280", "-0.030"), ("0.300", "-0.060"), ("COUPLER_L", "-0.060"), ("COUPLER_L", "0.060"),
+    ("COUPLER_L-0.040", "0.060"), ("COUPLER_L-0.040", "0.000"), ("COUPLER_L-0.090", "0.000"),
+    ("COUPLER_L-0.090", "0.030"), ("0", "0.030"),
+)
+
+# ---- bogie details (front F at +x; the rear bogie is the x-mirror) ------------
+for _t, _s in (("F", 1), ("R", -1)):
+    def _dx(kind, a, s=_s):                       # F-coordinate args -> this bogie's args
+        return a if s > 0 else mirror_args(kind, a, "x")
+
+    for _k, _xa in (("in", "AXLE_IN"), ("out", "AXLE_OUT")):
+        _n = f"{_t}_{_k}"
+        det_y(f"wheel_{_n}", "bogie", "wheel", "rev", _dx("rev", (_xa, "WHEEL_R", WHEEL_PROFILE)),
+              [f"wheel_{_n}_{{y}}_tread", f"wheel_{_n}_{{y}}_flange"])
+        det(f"axle_{_n}", "bogie", "axle", "rev", _dx("rev", (_xa, "WHEEL_R", AXLE_PROFILE)), [f"axle_{_n}"])
+        # axlebox: bearing housing profile (x-z) + journal end cap
+        _ab = ((f"{_xa}-AXLEBOX_L/2", "AXLEBOX_Z1"), (f"{_xa}+AXLEBOX_L/2", "AXLEBOX_Z1"),
+               (f"{_xa}+AXLEBOX_L/2", "WHEEL_R+0.013"), (f"{_xa}+AXLEBOX_L/2-0.040", "AXLEBOX_Z0"),
+               (f"{_xa}-AXLEBOX_L/2+0.040", "AXLEBOX_Z0"), (f"{_xa}-AXLEBOX_L/2", "WHEEL_R+0.013"))
+        det_y(f"axlebox_{_n}", "bogie", "axlebox", "polyy",
+              _dx("polyy", ("AXLEBOX_Y0", "AXLEBOX_Y1-AXLEBOX_CAP_L", _ab)), [f"axlebox_{_n}_{{y}}"])
+        det_y(f"axlecap_{_n}", "bogie", "axlebox", "cyl",
+              _dx("cyl", (_xa, "WHEEL_R", "AXLEBOX_CAP_R", "AXLEBOX_Y1-AXLEBOX_CAP_L", "AXLEBOX_Y1")),
+              [f"axlebox_{_n}_{{y}}"])
+        # primary springs: two coils per axlebox, wire and pitch drawn, not sized
+        for _i, _off in ((1, "-PSPR_L/4"), (2, "+PSPR_L/4")):
+            det_y(f"pspring_{_n}_{{y}}_{_i}", "bogie", "spring", "coil",
+                  _dx("coil", (f"{_xa}{_off}", "(PSPR_Y0+PSPR_Y1)/2", "(PSPR_Y1-PSPR_Y0)/2-PSPR_RW", "PSPR_RW",
+                               "AXLEBOX_Z1", "PSPR_Z1", "PSPR_TURNS")), [f"pspring_{_n}_{{y}}"])
+        # primary vertical damper: body and rod
+        _xd = f"{_xa}+PDAMP_X" if _k == "in" else f"{_xa}-PDAMP_X"
+        _zm = "PDAMP_Z0+0.6*(PSPR_Z1-PDAMP_Z0)"
+        det_y(f"pdamp_{_n}", "bogie", "damper", "ecz",
+              _dx("ecz", (_xd, "PDAMP_Y", "PDAMP_R", "PDAMP_Z0", _zm)), [f"pdamp_{_n}_{{y}}"])
+        det_y(f"pdamprod_{_n}", "bogie", "damper", "ecz",
+              _dx("ecz", (_xd, "PDAMP_Y", "PDAMP_ROD_R", _zm, "PSPR_Z1")), [f"pdamp_{_n}_{{y}}"])
+        # final drive: housing drum and pinion stubs (the shafts enter from the bogie-centre side; the inner
+        # unit also feeds the outer one)
+        det(f"fd_{_n}", "bogie", "fd", "rev", _dx("rev", (_xa, "WHEEL_R", FD_PROFILE)), [f"fd_{_n}"])
+        det(f"fdstub_{_n}_a", "bogie", "fd", "ecx",
+            _dx("ecx", (f"{_xa}-FD_HL", f"{_xa}-FD_HL+FD_STUB_L", "0", "WHEEL_R", "FD_STUB_R", "FD_STUB_R")),
+            [f"fd_{_n}"])
+        if _k == "in":
+            det(f"fdstub_{_n}_b", "bogie", "fd", "ecx",
+                _dx("ecx", (f"{_xa}+FD_HL-FD_STUB_L", f"{_xa}+FD_HL", "0", "WHEEL_R", "FD_STUB_R", "FD_STUB_R")),
+                [f"fd_{_n}"])
+        det_y(f"disc_{_n}", "bogie", "disc", "rev", _dx("rev", (_xa, "WHEEL_R", DISC_PROFILE)),
+              [f"disc_{_n}_{{y}}"])
+        det_y(f"calliper_{_n}", "bogie", "calliper", "polyx",
+              _dx("polyx", (f"{_xa}-CAL_HL", f"{_xa}+CAL_HL", CALLIPER_PROFILE)), [f"calliper_{_n}_{{y}}"])
+    # side frame: kinked beam profile (x-z), raised over the bolster
+    _SX = lambda dx: f"BOGIE_X{dx}"
+    _sf = ((_SX("-SFRAME_HL"), "SFRAME_Z0"), (_SX("+SFRAME_HL"), "SFRAME_Z0"),
+           (_SX("+SFRAME_HL"), "SFRAME_Z0+0.060"), (_SX("+1.250"), "SFRAME_Z0+0.100"),
+           (_SX("+0.750"), "SFRAME_Z0+0.100"), (_SX("+0.450"), "SFRAME_Z1"), (_SX("-0.450"), "SFRAME_Z1"),
+           (_SX("-0.750"), "SFRAME_Z0+0.100"), (_SX("-1.250"), "SFRAME_Z0+0.100"),
+           (_SX("-SFRAME_HL"), "SFRAME_Z0+0.060"))
+    det_y(f"sframe_{_t}", "bogie", "frame", "polyy", _dx("polyy", ("SFRAME_Y0", "SFRAME_Y1", _sf)),
+          [f"sframe_{_t}_{{y}}"])
+    # bolster: chamfered box section spanning the two side frames
+    _bo = ((_SX("-BOLSTER_HL+BOLSTER_CH"), "BOLSTER_Z0"), (_SX("+BOLSTER_HL-BOLSTER_CH"), "BOLSTER_Z0"),
+           (_SX("+BOLSTER_HL"), "BOLSTER_Z0+BOLSTER_CH"), (_SX("+BOLSTER_HL"), "BOLSTER_Z1-BOLSTER_CH"),
+           (_SX("+BOLSTER_HL-BOLSTER_CH"), "BOLSTER_Z1"), (_SX("-BOLSTER_HL+BOLSTER_CH"), "BOLSTER_Z1"),
+           (_SX("-BOLSTER_HL"), "BOLSTER_Z1-BOLSTER_CH"), (_SX("-BOLSTER_HL"), "BOLSTER_Z0+BOLSTER_CH"))
+    det(f"bolster_{_t}", "bogie", "frame", "polyy", _dx("polyy", ("-BOLSTER_Y", "BOLSTER_Y", _bo)),
+        [f"bolster_{_t}"])
+    # secondary springs: coils on the bolster, bearing on the deck underside
+    for _i, _off in ((1, "+SSPR_DX"), (2, "-SSPR_DX")):
+        det_y(f"sec_{_t}_{_i}", "bogie", "spring", "coil",
+              _dx("coil", (f"BOGIE_X{_off}", "(SSPR_Y0+SSPR_Y1)/2", "(SSPR_Y1-SSPR_Y0)/2-SSPR_RW", "SSPR_RW",
+                           "SSPR_Z0", "SSPR_Z1", "SSPR_TURNS")), [f"sec_{_t}_{_i}_{{y}}"])
+
+# ---- cardan shafts: round bars between the final drives and the gearbox
+for _nm in ("shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2"):
+    _e = _E(_nm)
+    det(_nm, "driveline", "shaft", "ecx", (_e[0], _e[1], "0", "WHEEL_R", "SHAFT_R", "SHAFT_R"), [_nm])
+
+# ---- buffers: round casing, round ram, oval head (flat plate + slightly smaller domed face)
+for _sx, _s in (("F", 1), ("R", -1)):
+    for _sy in ("P", "N"):
+        _yc = "BUF_Y" if _sy == "P" else "-BUF_Y"
+        _x1 = "HALF_L+BUF_CASING_L"
+        _x2 = f"{_x1}+BUF_RAM_L"
+        _x3 = f"{_x2}+BUF_HEAD_L"
+        _xp = f"{_x2}+BUF_HEAD_PLATE"
+        for _nm, _xa, _xb, _ay, _az, _par in (
+                ("casing", "HALF_L", _x1, "BUF_CASING_HW", "BUF_CASING_HZ", "casing"),
+                ("ram", _x1, _x2, "BUF_RAM_HW", "BUF_RAM_HZ", "ram"),
+                ("head", _x2, _xp, "BUF_HEAD_HW", "BUF_HEAD_HZ", "head"),
+                ("face", _xp, _x3, "BUF_HEAD_HW*BUF_FACE_K", "BUF_HEAD_HZ*BUF_FACE_K", "head")):
+            _a = (_xa, _xb, _yc, "BUF_Z", _ay, _az)
+            det(f"buf_{_sx}_{_sy}_{_nm}", "buffers", "buf", "ecx", _a if _s > 0 else mirror_args("ecx", _a, "x"),
+                [f"buf_{_sx}_{_sy}_{_par}"])
+    _hk = tuple((f"HALF_L+{dx}", f"COUPLER_ZC+({dz})") for dx, dz in HOOK_PROFILE)
+    _a = ("-(COUPLER_HW-0.020)", "COUPLER_HW-0.020", _hk)
+    det(f"coupler_{_sx}", "buffers", "coupler", "polyy", _a if _s > 0 else mirror_args("polyy", _a, "x"),
+        [f"coupler_{_sx}"])
+
+# ---- deck: plate whose outline follows the shell skin (so the chamfered nose and tail have no wings)
+def _deck_outline(xs):
+    half = tuple((x, f"min(DECK_HW,half_w({x})-DECK_EDGE)") for x in xs)
+    return half + tuple((x, _neg(y)) for x, y in reversed(half))
+
+
+det("deck_F", "chassis", "deck", "polyz", ("KEEP_Z", "DECK_Z1",
+    _deck_outline(("DECK_X0", "X_NOSE_TAPER", "X_NOSE_CH", "HALF_L-HS_T"))), ["deck_F"])
+det("deck_R", "chassis", "deck", "polyz", ("KEEP_Z", "DECK_Z1",
+    _deck_outline(("-(HALF_L-HS_T)", "X_TAIL_CH", "X_TAIL_TAPER", "-(DECK_X0)"))), ["deck_R"])
+
+
+# ---- tank wheel-flange relief: the tank is drawn as a main block plus a face strip that is notched where the flange
+#      of the inner wheel passes (flange y band +/- CLR, z up to TANK_RELIEF_Z1).  All pieces lie inside the tank envelope.
+_RY0, _RY1 = "(WHEEL_Y0-CLR)", "(WHEEL_Y0+FLANGE_T+CLR)"
+_TX = "(TANK_X0+TANK_RELIEF_D)"
+det_y("tank_main", "equip", "tank", "box", ("TANK_X0+TANK_RELIEF_D", "TANK_X1", "TUNNEL_W/2", "TUNNEL_W/2+TANK_UNIT_W",
+                                           "TANK_Z0", "TANK_Z1"), ["tank_{y}"])
+det_y("tank_face_in", "equip", "tank", "box", ("TANK_X0", "TANK_X0+TANK_RELIEF_D", "TUNNEL_W/2", _RY0, "TANK_Z0", "TANK_Z1"),
+      ["tank_{y}"])
+det_y("tank_face_out", "equip", "tank", "box", ("TANK_X0", "TANK_X0+TANK_RELIEF_D", _RY1, "TUNNEL_W/2+TANK_UNIT_W",
+                                               "TANK_Z0", "TANK_Z1"), ["tank_{y}"])
+det_y("tank_face_top", "equip", "tank", "box", ("TANK_X0", "TANK_X0+TANK_RELIEF_D", _RY0, _RY1, "TANK_RELIEF_Z1", "TANK_Z1"),
+      ["tank_{y}"])
+
+
+def _ev_args(kind, args):
+    if kind in POLY_KINDS:
+        return (ev(args[0]), ev(args[1]), tuple((ev(p), ev(q)) for p, q in args[2]))
+    return tuple(ev(a) for a in args)
+
+
+def _build_details() -> list[Detail]:
+    out = []
+    for name, grp, tag, kind, args, parents in DETAIL_DEFS:
+        out.append(Detail(name, grp, tag, kind, args, parents, _ev_args(kind, args)))
+    names = [d.name for d in out]
+    assert len(names) == len(set(names)), "duplicate detail names"
+    return out
+
+
+DETAILS = _build_details()
+REPLACED = tuple(dict.fromkeys(p for d in DETAILS for p in d.parents))      # envelopes drawn as details
+
+
+# ============================================================================
+# Checks
+# ============================================================================
+class CadCheckError(RuntimeError):
+    pass
+
+
+def _tag_pair(a: Solid, b: Solid, pairs) -> bool:
+    return any((a.tag == p and b.tag == q) or (a.tag == q and b.tag == p) for p, q in pairs)
+
+
+def exempt_pair(a: Solid, b: Solid) -> bool:
+    if a.grp == b.grp and a.grp in SELF_EXEMPT:
+        return True
+    for g1, g2 in GROUP_EXEMPT:
+        if (a.grp == g1 and (g2 == "*" or b.grp == g2)) or (b.grp == g1 and (g2 == "*" or a.grp == g2)):
+            return True
+    return _tag_pair(a, b, BONDED_TAGS)
+
+
+def _axgap(a0, a1, b0, b1):
+    return max(a0 - b1, b0 - a1)
+
+
+def clearance(a: Solid, b: Solid, relief: bool = True) -> float:
+    """Separation in metres: positive = gap, <= 0 = touching or overlapping.
+    Boxes: largest axis gap (the inflated-AABB test).  Cylinder vs box: y gap, or the
+    true x-z distance from the circle to the box (flange radius reduced to the tread
+    radius for RELIEF_TAGS pairs when relief=True)."""
+    if a.kind == "cyl" and b.kind == "box":
+        return clearance(b, a, relief)
+    if a.kind == "box" and b.kind == "cyl":
+        ax = a.aabb
+        c = b
+        r = c.v[2] - (FLANGE_H if (relief and _tag_pair(a, b, RELIEF_TAGS)) else 0.0)
+        gy = _axgap(c.v[3], c.v[4], ax[2], ax[3])
+        nx = min(max(c.v[0], ax[0]), ax[1])
+        nz = min(max(c.v[1], ax[4]), ax[5])
+        d = math.hypot(nx - c.v[0], nz - c.v[1]) - r
+        return max(gy, d)
+    p, q = a.aabb, b.aabb
+    return max(_axgap(p[0], p[1], q[0], q[1]), _axgap(p[2], p[3], q[2], q[3]), _axgap(p[4], p[5], q[4], q[5]))
+
+
+def _inside(bb, env, tol=1e-9) -> bool:
+    return (bb[0] >= env[0] - tol and bb[1] <= env[1] + tol and bb[2] >= env[2] - tol and bb[3] <= env[3] + tol
+            and bb[4] >= env[4] - tol and bb[5] <= env[5] + tol)
+
+
+def _rev_in_cyls(d: Detail, cyls, tol=1e-9, n=24) -> bool:
+    """A revolved profile lies inside the union of coaxial envelope cylinders (sampled along every edge)."""
+    xc, zc, pts = d.v
+    if any(abs(c.v[0] - xc) > tol or abs(c.v[1] - zc) > tol for c in cyls):
+        return False
+    ring = list(pts)
+    for (ya, ra), (yb, rb) in zip(ring, ring[1:] + ring[:1]):
+        for i in range(n + 1):
+            y, r = ya + (yb - ya) * i / n, ra + (rb - ra) * i / n
+            if not any(c.v[3] - tol <= y <= c.v[4] + tol and r <= c.v[2] + tol for c in cyls):
+                return False
+    return True
+
+
+def check_details() -> list[str]:
+    """Every detail shape must lie inside its envelope(s): then the envelope clearances hold for the shape."""
+    fails = []
+    for d in DETAILS:
+        par = [BY_NAME.get(p) for p in d.parents]
+        if not par or any(p is None for p in par):
+            fails.append(f"DETAIL: {d.name} names an unknown parent envelope {d.parents}")
+            continue
+        if all(p.kind == "box" for p in par):
+            ok = any(_inside(d.aabb, p.aabb) for p in par)
+        elif d.kind == "rev" and all(p.kind == "cyl" for p in par):
+            ok = _rev_in_cyls(d, par)
+        else:
+            ok = False
+        if not ok:
+            bb = d.aabb
+            fails.append(f"DETAIL: {d.name} ({d.kind}) leaves its envelope {', '.join(d.parents)} "
+                         f"(shape x {bb[0]:.4f}..{bb[1]:.4f}, y {bb[2]:.4f}..{bb[3]:.4f}, z {bb[4]:.4f}..{bb[5]:.4f})")
+    return fails
+
+
+# Crew figure used to size the crew boxes: a 1.88 m adult, semi-reclined.  Thigh and foot length as fractions of
+# stature follow a published table; the shank, trunk, head and segment mass fractions were not checked against a source,
+# and the angles, radii and eye offset are choices.  All are assumptions.  This is a space check, not an ergonomic
+# design: no seat, controls, helmet, access, escape or crash structure.
+POSTURE = dict(stature=1.88, trunk_deg=40.0, thigh_deg=20.0, foot_deg=40.0, hip_x=3.086, hip_z=1.14, ankle_z=1.13,
+               toe=0.23, r_head=0.14, r_trunk=0.16, r_thigh=0.095, r_shank=0.07, r_foot=0.06, shoulder_w=0.53)
+
+
+def crew_posture() -> dict:
+    """Joint positions, body capsules (name, end, end, radius) in the side view, mass centre and eye point."""
+    p = POSTURE
+    h = p["stature"]
+    thigh, shank, trunk, neckhead = 0.245 * h, 0.246 * h, 0.288 * h, 0.182 * h
+    a, b, f = (math.radians(p[k]) for k in ("trunk_deg", "thigh_deg", "foot_deg"))   # angles above horizontal
+    hip = (p["hip_x"], p["hip_z"])
+    sho = (hip[0] - trunk * math.cos(a), hip[1] + trunk * math.sin(a))
+    crown = (sho[0] - neckhead * math.cos(a), sho[1] + neckhead * math.sin(a))
+    head = (crown[0] + p["r_head"] * math.cos(a), crown[1] - p["r_head"] * math.sin(a))
+    knee = (hip[0] + thigh * math.cos(b), hip[1] + thigh * math.sin(b))
+    ankle = (knee[0] + math.sqrt(shank ** 2 - (knee[1] - p["ankle_z"]) ** 2), p["ankle_z"])
+    reach = p["toe"] - p["r_foot"]
+    toe = (ankle[0] + reach * math.cos(f), ankle[1] + reach * math.sin(f))
+    capsules = (("head", head, head, p["r_head"]), ("trunk", hip, sho, p["r_trunk"]),
+                ("thigh", hip, knee, p["r_thigh"]), ("shank", knee, ankle, p["r_shank"]),
+                ("foot", ankle, toe, p["r_foot"]))
+
+    def along(u, v, t):
+        return (u[0] + t * (v[0] - u[0]), u[1] + t * (v[1] - u[1]))
+
+    # (mass fraction, position); arms and legs are both counted together
+    masses = ((0.081, head), (0.497, along(hip, sho, 0.5)), (0.100, (hip[0] - 0.05, hip[1] + 0.14)),
+              (0.200, along(hip, knee, 0.433)), (0.093, along(knee, ankle, 0.433)), (0.029, along(ankle, toe, 0.5)))
+    total = sum(m for m, _ in masses)
+    cg = (sum(m * q[0] for m, q in masses) / total, sum(m * q[1] for m, q in masses) / total)
+    eye = (head[0] + 0.07, head[1] + 0.025)
+    return dict(hip=hip, shoulder=sho, head=head, knee=knee, ankle=ankle, toe=toe, capsules=capsules, cg=cg, eye=eye)
+
+
+def check_crew(eps: float = 1e-9) -> tuple[list[str], dict]:
+    fails: list[str] = []
+    boxes = [s for s in SOLIDS if s.tag == "crew"]
+    # a. each crew box clear of the floor, roof, side walls and cab rear bulkhead.  The legs run past the cab box into
+    #    the nose footwell, so the shell itself is the reference.
+    roof_gap = []
+    for s in boxes:
+        x0, x1, y0, y1, z0, z1 = s.aabb
+        xs = [x0, x1] + [x for x, _ in ROOF_PTS + HW_PTS if x0 < x < x1]
+        gaps = (("floor", z0 - DECK_Z1), ("roof", min(roof_z(x) - SHELL_T - z1 for x in xs)),
+                ("side wall", min(half_w(x) - SHELL_T - max(abs(y0), abs(y1)) for x in xs)),
+                ("cab rear bulkhead", x0 - CAB_X0))
+        roof_gap.append(gaps[1][1])
+        for what, m in gaps:
+            if m < CLR - eps:
+                fails.append(f"CAB: {s.name} is only {m*1000:.1f} mm from the {what} (< {CLR*1000:.0f} mm)")
+    # b. the figure above the seat surface lies inside the boxes (side view) and the boxes are wide enough
+    post = crew_posture()
+    side = [s.aabb for s in boxes if s.name.endswith("_P")]
+    for part, u, v, r in post["capsules"]:
+        outside = 0
+        for i in range(41):
+            cx, cz = u[0] + (v[0] - u[0]) * i / 40, u[1] + (v[1] - u[1]) * i / 40
+            for j in range(72):
+                x, z = cx + r * math.cos(j * math.pi / 36), cz + r * math.sin(j * math.pi / 36)
+                if z >= CREW_Z0 and not any(a[0] - eps <= x <= a[1] + eps and a[4] - eps <= z <= a[5] + eps
+                                            for a in side):
+                    outside += 1
+        if outside:
+            fails.append(f"CAB: the crew figure's {part} leaves the crew boxes ({outside} sample points)")
+    if CREW_Y1 - CREW_Y0 < POSTURE["shoulder_w"] + CLR - eps:
+        fails.append("CAB: a crew box is narrower than shoulder breadth plus clearance")
+    # c. the mass ledger's crew centre of gravity agrees with the figure
+    crew_item = next(i for i in ITEMS if i.group == "crew")
+    err = math.hypot(crew_item.x - post["cg"][0], crew_item.z - post["cg"][1])
+    if err > 0.025:
+        fails.append(f"CAB: the crew mass item is {err*1000:.0f} mm from the figure's centre of gravity")
+    # reported only: forward view from the eye point through the windscreen opening (no sightline standard checked)
+    ex, ez = post["eye"]
+    down = math.degrees(math.atan2(ez - roof_z(WS_X1), WS_X1 - ex))
+    up = math.degrees(math.atan2(roof_z(WS_X0) - SHELL_T - ez, WS_X0 - ex))
+    return fails, dict(posture=post, roof_gap=min(roof_gap), view_down=down, view_up=up)
+
+
+def run_checks(verbose: bool = True) -> dict:
+    eps = 1e-9
+    fails: list[str] = []
+    # 1. bogie keep-out
+    for s in SOLIDS:
+        if s.grp in NOT_BODY_MOUNTED:
+            continue
+        x0, x1, _, _, z0, _ = s.aabb
+        for xb in (BOGIE_X, -BOGIE_X):
+            if x0 < xb + KEEP_HALF - eps and x1 > xb - KEEP_HALF + eps and z0 < KEEP_Z - eps:
+                fails.append(f"KEEP-OUT: {s.name} (x {x0:.3f}..{x1:.3f}, z0 {z0:.3f}) enters the bogie "
+                             f"keep-out at xb={xb:+.1f} (|x-xb| < {KEEP_HALF:.3f}, z < {KEEP_Z})")
+    # 2. pairwise clearance
+    npairs = 0
+    tight = []
+    for i, a in enumerate(SOLIDS):
+        for b in SOLIDS[i + 1:]:
+            if exempt_pair(a, b):
+                continue
+            npairs += 1
+            c = clearance(a, b)
+            tight.append((c, a.name, b.name))
+            if c < CLR - eps:
+                kind = "OVERLAP" if c < -eps else ("TOUCHING (zero clearance)" if abs(c) <= eps else "CLEARANCE")
+                fails.append(f"{kind}: {a.name} vs {b.name}: {c*1000:.1f} mm (< {CLR*1000:.0f} mm required)")
+    tight.sort()
+    reliefs = []
+    pockets = []
+    for a in SOLIDS:
+        for b in SOLIDS:
+            if a.kind == "box" and b.kind == "cyl" and _tag_pair(a, b, RELIEF_TAGS):
+                true_c = clearance(a, b, relief=False)
+                if true_c < CLR - eps:
+                    parts = [d for d in DETAILS if a.name in d.parents and d.kind == "box"]
+                    pc = min((clearance(d, b, relief=False) for d in parts), default=true_c)
+                    if pc >= CLR - eps:
+                        pockets.append((a.name, b.name, true_c, pc))
+                    else:
+                        reliefs.append((a.name, b.name, true_c, CLR - true_c))
+    # 3. inside the shell envelope
+    for s in SOLIDS:
+        if not s.inside:
+            continue
+        x0, x1, y0, y1, z0, z1 = s.aabb
+        xs = [x0, x1] + [x for x, _ in ROOF_PTS + HW_PTS if x0 < x < x1]
+        for x in xs:
+            if z1 > roof_z(x) - SHELL_T + eps:
+                fails.append(f"HULL: {s.name} top z={z1:.3f} pokes through the roof at x={x:.2f} "
+                             f"(inner roof {roof_z(x)-SHELL_T:.3f})")
+            if max(abs(y0), abs(y1)) > half_w(x) - SHELL_T + eps:
+                fails.append(f"HULL: {s.name} |y|={max(abs(y0), abs(y1)):.3f} pokes through the side at "
+                             f"x={x:.2f} (inner half-width {half_w(x)-SHELL_T:.3f})")
+    # 4. crew: clearances and the posture figure
+    crew_fails, crew = check_crew()
+    fails.extend(crew_fails)
+    # 5. cab floor and clear height
+    cab_floor, cab_roof_min = DECK_Z1, min(roof_z(CAB_X0), roof_z(CAB_X1)) - SHELL_T
+    clear_rear = roof_z(CAB_X0) - SHELL_T - cab_floor
+    clear_front = roof_z(CAB_X1) - SHELL_T - cab_floor
+    if not (clear_rear < 0.90):
+        fails.append(f"CAB: clear height at the rear of the cab is {clear_rear:.2f} m (spec: under 0.9 m)")
+    # 6. detail shapes inside their envelopes
+    fails.extend(check_details())
+    info = dict(n_solids=len(SOLIDS), n_pairs=npairs, tightest=tight[:8], fails=fails, reliefs=reliefs, pockets=pockets,
+                cab_clear_rear=clear_rear, cab_clear_front=clear_front, crew=crew)
+    if verbose:
+        print(f"Interference check: {len(SOLIDS)} placed solids, {npairs} non-bonded pairs tested "
+              f"(clearance >= {CLR*1000:.0f} mm, circle-true for wheels/discs), "
+              f"keep-out |x-xb| < {KEEP_HALF:.3f} m below z = {KEEP_Z} m")
+        n_box = sum(1 for s in SOLIDS if s.name not in REPLACED and s.name != "shellenv")
+        print(f"Detail layer: {len(DETAILS)} shapes replace {len(REPLACED)} envelopes (each shape checked to lie "
+              f"inside its envelope); {n_box} envelopes are still exported as bounding boxes")
+        print("  Tightest clearances:")
+        for c, n1, n2 in tight[:6]:
+            print(f"    {c*1000:7.2f} mm   {n1}  /  {n2}")
+        for nm, wn, tc, pc in pockets:
+            print(f"  Relief pocket modelled: {nm} vs flange {wn}: {tc*1000:.1f} mm without the pocket, "
+                  f"{pc*1000:.1f} mm with it ({TANK_RELIEF_D*1000:.0f} mm deep, {(FLANGE_T + 2*CLR)*1000:.0f} mm wide)")
+        for nm, wn, tc, depth in reliefs:
+            print(f"  RELIEF REQUIRED: {nm} vs flange {wn}: true flange clearance {tc*1000:.1f} mm; "
+                  f"cut a pocket >= {depth*1000:.0f} mm deep and "
+                  f"{(FLANGE_T + 2*CLR)*1000:.0f} mm wide in the wheel-side face (tread-radius check passes)")
+        print(f"  Cab floor top z = {cab_floor:.2f} m; clear height {clear_rear:.2f} m at the rear of the "
+              f"cab falling to {clear_front:.2f} m at the windscreen (spec: under 0.9 m)")
+        post = crew["posture"]
+        print(f"  Crew: two {POSTURE['stature']:.2f} m figures from x = {post['head'][0] - POSTURE['r_head']:.2f} m "
+              f"(back of head) to {post['toe'][0] + POSTURE['r_foot']:.2f} m (toes); tightest crew box to roof "
+              f"{crew['roof_gap']*1000:.1f} mm; forward view about {crew['view_down']:.0f} deg down to "
+              f"{crew['view_up']:.0f} deg up (reported, not checked against a standard)")
+    if fails:
+        msg = "\n".join(f"  - {f}" for f in fails)
+        raise CadCheckError(f"{len(fails)} placement check(s) FAILED:\n{msg}")
+    if verbose:
+        print("  RESULT: no overlaps, no keep-out violations, no touching faces.")
+    return info
+
+
+# ============================================================================
+# Mass items, ledger, CoG, bogie loads
+# ============================================================================
+@dataclass(frozen=True)
+class Item:
+    name: str
+    kg: float
+    x: float
+    z: float
+    group: str
+    hosts: tuple          # fnmatch patterns on solid names
+    mode: str = "declared"   # "box": CoG must equal the host bbox centre; "declared": must lie inside it
+    load: str = "lever"      # lever | F | R | split
+
+
+ITEMS = [
+    Item("Chassis (stepped deck)", 3300, 0.0, 0.95, "structure and couplings",
+         ("headstock_*", "step_*", "deck_*", "girder_*", "rung_*")),
+    Item("Buffers and drawgear", 330, 0.0, 1.00, "structure and couplings", ("buf_*", "coupler_*")),
+    Item("Bogie frames, brakes, suspension, front", 1750, 2.8, 0.52, "bogies, wheelsets and axleboxes",
+         ("sframe_F_*", "bolster_F", "pspring_F_*", "sec_F_*", "disc_F_*"), load="F"),
+    Item("Bogie frames, brakes, suspension, rear", 1750, -2.8, 0.52, "bogies, wheelsets and axleboxes",
+         ("sframe_R_*", "bolster_R", "pspring_R_*", "sec_R_*", "disc_R_*"), load="R"),
+    Item("Wheelsets", 2000, 0.0, 0.457, "bogies, wheelsets and axleboxes", ("wheel_*", "axle_*"), load="split"),
+    Item("Axleboxes and final drives", 640, 0.0, 0.457, "bogies, wheelsets and axleboxes",
+         ("axlebox_*", "fd_*"), load="split"),
+    Item("Cardan shafts", 200, 0.0, 0.50, "drive", ("shaft_*",)),
+    Item("Boilers x4 (2x2 block)", 1160, -0.90, 1.34, "steam plant", ("boiler_*",), mode="box"),
+    Item("Burners and controls", 230, -0.90, 1.30, "steam plant", ("boiler_*",)),
+    Item("Boiler water inventory", 170, -0.90, 1.34, "fluids", ("boiler_*",)),
+    Item("Turbine", 260, 1.45, 1.30, "drive", ("turbine",), mode="box"),
+    Item("Clutch and F/R box", 210, 0.97, 0.78, "drive", ("clutch",), mode="box"),
+    Item("Reduction gearbox", 520, 0.37, 0.70, "drive", ("gearbox",), mode="box"),
+    Item("Carbon shell", 780, 0.0, 1.25, "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
+    Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
+    Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
+    Item("Pumps, piping, ducting", 300, -1.40, 1.10, "steam plant", ("pump_*",)),
+    Item("LPG tanks (190) plus fuel (130)", 320, -3.55, 1.20, "fluids", ("lpg",), mode="box"),
+    Item("Air brake equipment", 300, 2.10, 1.25, "brakes and systems", ("airbrake",), mode="box"),
+    Item("Instrumentation", 140, 2.87, 1.17, "brakes and systems", ("instr_*",), mode="box"),
+    Item("Battery and wiring", 240, -1.90, 1.10, "brakes and systems", ("batt_*",)),
+    Item("Cab structure", 230, 3.09, 1.25, "body, shielding and cab", ("cab",)),
+    Item("Crew x2", 190, 3.05, 1.30, "crew", ("crew_*",)),
+]
+GROUP_ORDER = ["structure and couplings", "bogies, wheelsets and axleboxes", "drive", "steam plant",
+               "body, shielding and cab", "fluids", "brakes and systems", "crew"]
+BALLAST_HOSTS = ("ballast",)
+
+
+def hosts_of(patterns) -> list[Solid]:
+    out = [s for s in SOLIDS if any(fnmatch.fnmatchcase(s.name, p) for p in patterns)]
+    if not out:
+        raise CadCheckError(f"no host solid for patterns {patterns}")
+    return out
+
+
+def _bbox(solids):
+    bb = [s.aabb for s in solids]
+    return (min(b[0] for b in bb), max(b[1] for b in bb), min(b[2] for b in bb), max(b[3] for b in bb),
+            min(b[4] for b in bb), max(b[5] for b in bb))
+
+
+def check_item_hosts() -> list[str]:
+    fails = []
+    for it in ITEMS + [Item("Ballast", 0, 0.90, 0.30, "ballast", BALLAST_HOSTS, mode="box")]:
+        bb = _bbox(hosts_of(it.hosts))
+        cx, cz = (bb[0] + bb[1]) / 2, (bb[4] + bb[5]) / 2
+        if it.mode == "box":
+            if abs(cx - it.x) > 1e-6 or abs(cz - it.z) > 1e-6:
+                fails.append(f"CoG: '{it.name}' spec ({it.x:+.3f}, {it.z:.3f}) != placed box centre "
+                             f"({cx:+.3f}, {cz:.3f})")
+        else:
+            if not (bb[0] - 1e-9 <= it.x <= bb[1] + 1e-9 and bb[4] - 1e-9 <= it.z <= bb[5] + 1e-9):
+                fails.append(f"CoG: '{it.name}' spec ({it.x:+.3f}, {it.z:.3f}) lies outside its host solids "
+                             f"(x {bb[0]:.3f}..{bb[1]:.3f}, z {bb[4]:.3f}..{bb[5]:.3f})")
+    return fails
+
+
+def ledger() -> dict:
+    """Full mass, CoG, bogie load and load-transfer calculation."""
+    L = 2 * BOGIE_X
+    sub_kg = sum(i.kg for i in ITEMS)
+    sub_mx = sum(i.kg * i.x for i in ITEMS)
+    sub_mz = sum(i.kg * i.z for i in ITEMS)
+    x_sub, z_sub = sub_mx / sub_kg, sub_mz / sub_kg
+    cont = CONTINGENCY * sub_kg
+    ballast = OPERATING_MASS - sub_kg - cont
+    bal_x, bal_z = (BAL_X0 + BAL_X1) / 2, (BAL_Z0 + BAL_Z1) / 2
+    tot_mx = sub_mx + cont * x_sub + ballast * bal_x
+    tot_mz = sub_mz + cont * z_sub + ballast * bal_z
+    x_cg, z_cg = tot_mx / OPERATING_MASS, tot_mz / OPERATING_MASS
+
+    def front_share(it_kg, it_x, load):
+        if load == "F":
+            return it_kg
+        if load == "R":
+            return 0.0
+        if load == "split":
+            return it_kg / 2
+        return it_kg * (it_x + BOGIE_X) / L
+
+    front = sum(front_share(i.kg, i.x, i.load) for i in ITEMS)
+    front += front_share(cont, x_sub, "lever") + front_share(ballast, bal_x, "lever")
+    rear = OPERATING_MASS - front
+    f_adh = ADHESION_MU * OPERATING_MASS * G0
+    dn_bogie = f_adh * z_cg / L / G0                    # kg per bogie
+    groups = {g: sum(i.kg for i in ITEMS if i.group == g) for g in GROUP_ORDER}
+    return dict(items=ITEMS, groups=groups, sub_kg=sub_kg, sub_mx=sub_mx, sub_mz=sub_mz, x_sub=x_sub, z_sub=z_sub,
+                cont=cont, ballast=ballast, bal_x=bal_x, bal_z=bal_z, tot_mx=tot_mx, tot_mz=tot_mz,
+                x_cg=x_cg, z_cg=z_cg, front=front, rear=rear, axle_front=front / 2, axle_rear=rear / 2,
+                f_adh=f_adh, dn_bogie=dn_bogie, dn_axle=dn_bogie / 2,
+                front_trac=front - dn_bogie, rear_trac=rear + dn_bogie,
+                front_brake=front + dn_bogie, rear_brake=rear - dn_bogie, L=L)
+
+
+def ballast_check(m_kg: float) -> dict:
+    vol = (BAL_X1 - BAL_X0) * BAL_W * (BAL_Z1 - BAL_Z0)
+    rho = 11340.0                                        # kg/m3, lead
+    cap = vol * rho
+    return dict(vol=vol, cap=cap, fill_needed=m_kg / cap, cap_92=0.92 * cap, short_92=m_kg - 0.92 * cap,
+                extra_mm_92=(m_kg / (0.92 * rho) - vol) / ((BAL_X1 - BAL_X0) * BAL_W) * 1000.0)
+
+
+def tank_check(water_kg: float = 1200.0) -> dict:
+    """Does the split tank hold the water, with the drive-line tunnel and a flange relief pocket in each unit?"""
+    t_wall = 0.005                                       # 5 mm aluminium shell (assumption)
+    l, w, h = TANK_X1 - TANK_X0, TANK_UNIT_W, TANK_Z1 - TANK_Z0
+    v_unit = (l - 2 * t_wall) * (w - 2 * t_wall) * (h - 2 * t_wall)
+    v_gross = 2 * v_unit
+    v_pocket = TANK_RELIEF_D * (FLANGE_T + 2 * CLR + 2 * t_wall) * (TANK_RELIEF_Z1 - TANK_Z0)    # lost per unit
+    v_net = v_gross - 2 * v_pocket
+    v_fit = 0.02                                          # baffles, pickups, fittings (assumption)
+    rho_w = 998.2
+    v_water = water_kg / rho_w
+    ullage = 0.03                                         # expansion and slosh allowance (assumption)
+    v_need = v_water * (1 + ullage) + v_fit
+    plan = 2 * (l - 2 * t_wall) * (w - 2 * t_wall)
+    area_al = 2 * 2 * (l * w + l * h + w * h)
+    kg_shell = 2700.0 * t_wall * area_al
+    return dict(v_unit=v_unit, v_gross=v_gross, v_pocket=v_pocket, v_net=v_net, v_water=v_water, v_need=v_need,
+                margin=v_net - v_need, max_water=(v_net - v_fit) / (1 + ullage) * rho_w, kg_shell=kg_shell, plan=plan)
+
+
+def mass_report(verbose: bool = True) -> dict:
+    fails = check_item_hosts()
+    r = ledger()
+    ok_x = abs(r["x_cg"]) <= 0.0015
+    ok_bog = abs(r["front"] - 10000) <= 25 and abs(r["rear"] - 10000) <= 25
+    ok_sum = abs(r["sub_kg"] - 16540) < 1e-6 and abs(r["cont"] - 1654) < 1e-6 and abs(r["ballast"] - 1806) < 1e-6
+    if not ok_x:
+        fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
+    if not ok_bog:
+        fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of 10,000 kg")
+    if not ok_sum:
+        fails.append("MASS: subtotal / contingency / ballast differ from the section 5 baseline "
+                     "(16,540 / 1,654 / 1,806 kg)")
+    if not (0.76 <= r["z_cg"] <= 0.80):
+        fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.80 m")
+    b = ballast_check(r["ballast"])
+    t = tank_check()
+    if b["short_92"] > 0:
+        fails.append(f"BALLAST: {r['ballast']:,.0f} kg of lead does not fit at 92 % fill "
+                     f"(short {b['short_92']:,.0f} kg)")
+    if t["margin"] < 0:
+        fails.append(f"TANK: the water tank is {-t['margin']*1000:.0f} L short")
+    if verbose:
+        print(f"Mass subtotal {r['sub_kg']:,.0f} kg + contingency {r['cont']:,.0f} kg + ballast "
+              f"{r['ballast']:,.0f} kg = {OPERATING_MASS:,.0f} kg")
+        print(f"CoG from placed solids: x = {r['x_cg']*1000:+.2f} mm, z = {r['z_cg']:.4f} m")
+        print(f"Bogie loads (lever rule): front {r['front']:,.1f} kg, rear {r['rear']:,.1f} kg; "
+              f"axles {r['axle_front']:,.1f} / {r['axle_rear']:,.1f} kg")
+        print(f"Load transfer at F = mu m g = {r['f_adh']/1000:.2f} kN: +/-{r['dn_bogie']:.0f} kg per bogie "
+              f"(+/-{r['dn_axle']:.0f} kg per axle).  Traction: trailing bogie {r['rear_trac']:,.0f} kg, "
+              f"leading {r['front_trac']:,.0f} kg.  Braking: leading {r['front_brake']:,.0f} kg, "
+              f"trailing {r['rear_brake']:,.0f} kg.")
+        print(f"Ballast pocket {b['vol']:.3f} m3 holds {b['cap']:,.0f} kg of lead at 100 % fill; "
+              f"{r['ballast']:,.0f} kg needs {b['fill_needed']*100:.1f} % fill (92 % practical: "
+              f"{b['cap_92']:,.0f} kg, margin {-b['short_92']:,.0f} kg).")
+        print(f"Water tank: net internal {t['v_net']:.3f} m3 (two flange pockets deducted), needed "
+              f"{t['v_need']:.3f} m3 (1,200 kg + 3 % ullage + 0.02 m3 fittings): margin {t['margin']*1000:.0f} L.")
+    if fails:
+        raise CadCheckError("\n".join(f"  - {f}" for f in fails))
+    return r
+
+
+# ============================================================================
+# CadQuery geometry
+# ============================================================================
+COLORS = {"chassis": (0.35, 0.35, 0.40), "buffers": (0.75, 0.75, 0.78), "bogie": (0.15, 0.15, 0.17),
+          "driveline": (0.60, 0.45, 0.15), "equip": (0.80, 0.35, 0.10), "skirt": (0.55, 0.60, 0.65),
+          "shell": (0.85, 0.87, 0.90), "ref": (0.45, 0.45, 0.45)}
+EQUIP_COLORS = {"boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "ballast": (0.30, 0.30, 0.34),
+                "turbine": (0.90, 0.70, 0.15), "gearbox": (0.55, 0.55, 0.20), "clutch": (0.55, 0.55, 0.20),
+                "lpg": (0.25, 0.65, 0.25), "cab": (0.60, 0.80, 0.90), "crew": (0.95, 0.80, 0.65)}
+
+
+DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle": (0.55, 0.55, 0.58), "axlebox": (0.22, 0.22, 0.25),
+                 "spring": (0.85, 0.30, 0.08), "damper": (0.85, 0.70, 0.10), "fd": (0.45, 0.45, 0.20),
+                 "disc": (0.60, 0.60, 0.62), "calliper": (0.75, 0.12, 0.12), "frame": (0.15, 0.15, 0.17),
+                 "buf": (0.75, 0.75, 0.78), "coupler": (0.30, 0.30, 0.33), "shaft": (0.60, 0.45, 0.15),
+                 "deck": (0.35, 0.35, 0.40)}
+
+
+def _mm(x):
+    return x * 1000.0
+
+
+# Tessellation for the STL and GLB (mm, radians).  Absolute deflection, so large wheels stay round while small
+# coil wires do not explode into millions of triangles; the coils use a coarser setting.
+MESH_LIN, MESH_ANG = 0.25, 0.30
+MESH_COIL_LIN, MESH_COIL_ANG = 0.40, 0.60
+
+
+def build_geometry():
+    """Returns (assembly, compound, notes, problems).  Imports CadQuery lazily.  `problems` lists any built
+    shape that is invalid, empty, or whose bounding box differs from the analytic one by more than 0.5 mm."""
+    import cadquery as cq
+
+    def make_envelope(s: Solid):
+        if s.kind == "box":
+            x0, x1, y0, y1, z0, z1 = s.aabb
+            return cq.Solid.makeBox(_mm(x1 - x0), _mm(y1 - y0), _mm(z1 - z0), cq.Vector(_mm(x0), _mm(y0), _mm(z0)))
+        xc, zc, r, y0, y1, _ = s.v
+        return cq.Solid.makeCylinder(_mm(r), _mm(y1 - y0), cq.Vector(_mm(xc), _mm(y0), _mm(zc)),
+                                     cq.Vector(0, 1, 0))
+
+    def make_detail(d: Detail):
+        k, v = d.kind, d.v
+        if k == "box":
+            x0, x1, y0, y1, z0, z1 = v
+            return cq.Solid.makeBox(_mm(x1 - x0), _mm(y1 - y0), _mm(z1 - z0), cq.Vector(_mm(x0), _mm(y0), _mm(z0)))
+        if k == "ecx":                                   # YZ plane: local x = world y, local y = world z, normal +x
+            x0, x1, yc, zc, ay, az = v
+            wp = cq.Workplane("YZ", origin=(_mm(x0), 0, 0)).center(_mm(yc), _mm(zc))
+            wp = wp.circle(_mm(ay)) if abs(ay - az) < 1e-12 else wp.ellipse(_mm(ay), _mm(az))
+            return wp.extrude(_mm(x1 - x0)).val()
+        if k == "ecz":
+            xc, yc, r, z0, z1 = v
+            return cq.Solid.makeCylinder(_mm(r), _mm(z1 - z0), cq.Vector(_mm(xc), _mm(yc), _mm(z0)),
+                                         cq.Vector(0, 0, 1))
+        if k == "cyl":
+            xc, zc, r, y0, y1 = v
+            return cq.Solid.makeCylinder(_mm(r), _mm(y1 - y0), cq.Vector(_mm(xc), _mm(y0), _mm(zc)),
+                                         cq.Vector(0, 1, 0))
+        if k == "rev":                                   # profile drawn as (r, y) in XY, revolved about world y
+            xc, zc, pts = v
+            wp = cq.Workplane("XY").polyline([(_mm(r), _mm(y)) for y, r in pts]).close()
+            return wp.revolve(360, (0, 0, 0), (0, 1, 0)).translate((_mm(xc), 0, _mm(zc))).val()
+        if k == "polyy":                                 # XZ plane: local x = world x, local y = world z, normal -y
+            y0, y1, pts = v
+            wp = cq.Workplane("XZ", origin=(0, _mm(y1), 0)).polyline([(_mm(x), _mm(z)) for x, z in pts]).close()
+            return wp.extrude(_mm(y1 - y0)).val()
+        if k == "polyx":
+            x0, x1, pts = v
+            wp = cq.Workplane("YZ", origin=(_mm(x0), 0, 0)).polyline([(_mm(y), _mm(z)) for y, z in pts]).close()
+            return wp.extrude(_mm(x1 - x0)).val()
+        if k == "polyz":
+            z0, z1, pts = v
+            wp = cq.Workplane("XY", origin=(0, 0, _mm(z0))).polyline([(_mm(x), _mm(y)) for x, y in pts]).close()
+            return wp.extrude(_mm(z1 - z0)).val()
+        xc, yc, rm, rw, z0, z1, turns = v                # coil: swept circle along a helix
+        h = z1 - z0 - 2 * rw
+        helix = cq.Wire.makeHelix(_mm(h / turns), _mm(h), _mm(rm))
+        wp = cq.Workplane("XZ").center(_mm(rm), 0).circle(_mm(rw)).sweep(cq.Workplane(obj=helix), isFrenet=True)
+        return wp.translate((_mm(xc), _mm(yc), _mm(z0 + rw))).val()
+
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+
+    problems: list[str] = []
+    assy = cq.Assembly(name="P170_PWR")
+
+    def add(shape, name, col, alpha=1.0, lin=MESH_LIN, ang=MESH_ANG):
+        BRepMesh_IncrementalMesh(shape.wrapped, lin, False, ang, True)      # attach the triangulation once
+        assy.add(shape, name=name, color=cq.Color(*col, alpha))
+
+    for s in SOLIDS:
+        if s.name == "shellenv" or s.name in REPLACED:
+            continue                                     # shell is built below; replaced envelopes are drawn as details
+        col = EQUIP_COLORS.get(s.tag, COLORS[s.grp]) if s.grp == "equip" else COLORS[s.grp]
+        add(make_envelope(s), s.name, col)
+    for d in DETAILS:
+        try:
+            shape = make_detail(d)
+        except Exception as exc:                         # noqa: BLE001 - report every failing shape, not just the first
+            problems.append(f"{d.name} ({d.kind}): construction failed: {exc!r}")
+            continue
+        bb, want = shape.BoundingBox(), d.aabb
+        got = (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)
+        if not shape.isValid() or shape.Volume() <= 0:
+            problems.append(f"{d.name} ({d.kind}): invalid or empty solid (volume {shape.Volume():.1f} mm3)")
+        elif max(abs(g - _mm(w)) for g, w in zip(got, want)) > 0.5:
+            problems.append(f"{d.name} ({d.kind}): built box differs from the analytic one by "
+                            f"{max(abs(g - _mm(w)) for g, w in zip(got, want)):.2f} mm")
+        col = DETAIL_COLORS.get(d.tag, COLORS[d.grp])
+        if d.kind == "coil":
+            add(shape, d.name, col, lin=MESH_COIL_LIN, ang=MESH_COIL_ANG)
+        else:
+            add(shape, d.name, col)
+
+    # ---- hollow shell: side profile x plan profile, open underneath (the deck is the floor)
+    def side_pts(inner: bool):
+        if not inner:
+            return [(-HALF_L, KEEP_Z), (HALF_L, KEEP_Z), (HALF_L, ROOF_NOSE_Z), (X_NOSE_TAPER, ROOF_FULL_Z),
+                    (X_TAIL_TAPER, ROOF_FULL_Z), (-HALF_L, ROOF_TAIL_Z)]
+        xs = [-HALF_L + SHELL_T, HALF_L - SHELL_T]
+        return ([(xs[0], KEEP_Z - 0.1), (xs[1], KEEP_Z - 0.1), (xs[1], roof_z(xs[1]) - SHELL_T),
+                 (X_NOSE_TAPER, ROOF_FULL_Z - SHELL_T), (X_TAIL_TAPER, ROOF_FULL_Z - SHELL_T),
+                 (xs[0], roof_z(xs[0]) - SHELL_T)])
+
+    def prism(inner: bool):
+        side = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in side_pts(inner)]).close()
+                .extrude(_mm(HW_FULL + 0.2), both=True))
+        plan = (cq.Workplane("XY").polyline([(_mm(x), _mm(y)) for x, y in plan_pts(SHELL_T if inner else 0.0)])
+                .close().extrude(_mm(ROOF_FULL_Z + 0.5)))
+        return side.intersect(plan)
+
+    hull = prism(False).cut(prism(True))
+
+    # ---- recessed flush glazing: windscreen strip on the nose slope and side windows
+    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0)
+    n = (m, -1.0)                                        # inward normal direction (unnormalised)
+    nl = math.hypot(*n)
+    inward = (n[0] / nl * GLASS_T, n[1] / nl * GLASS_T)
+    p0, p1 = (WS_X0, roof_z(WS_X0)), (WS_X1, roof_z(WS_X1))
+    ws_pts = [p0, p1, (p1[0] + inward[0], p1[1] + inward[1]), (p0[0] + inward[0], p0[1] + inward[1])]
+    glass = []
+    ws = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in ws_pts]).close().extrude(_mm(WS_HW), both=True))
+    glass.append(("glazing_windscreen", ws))
+    for sy, ya, yb in (("P", HW_FULL - GLASS_T, HW_FULL), ("N", -HW_FULL, -HW_FULL + GLASS_T)):
+        sw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(SW_X1 - SW_X0), _mm(yb - ya), _mm(SW_Z1 - SW_Z0),
+                                                    cq.Vector(_mm(SW_X0), _mm(ya), _mm(SW_Z0))))
+        glass.append((f"glazing_side_{sy}", sw))
+    for _, g in glass:
+        hull = hull.cut(g)
+    add(hull.val(), "shell_carbon", (0.85, 0.87, 0.90), 0.55)
+    for name, g in glass:
+        add(g.val(), name, (0.1, 0.15, 0.25), 0.8)
+    compound = assy.toCompound()
+    notes = ["hollow carbon shell (30 mm along y and z), open underneath, wedge nose with chamfered corners, boat-tail",
+             f"{len(DETAILS)} detail shapes (wheels, axles, axleboxes, springs, dampers, frames, discs, callipers, "
+             f"final drives, buffers, couplers, deck) replace {len(REPLACED)} checked envelopes; "
+             f"equipment and the remaining chassis members are still bounding boxes",
+             "buffers shown extended (rail-running); shroud/retract mechanism not modelled",
+             "diffuser: no useful underbody upsweep fits above the 0.98 m keep-out; omitted"]
+    return assy, compound, notes, problems
+
+
+def export_all(assy, compound) -> dict:
+    import cadquery as cq
+    results = {}
+    try:
+        assy.save("P170_PWR_assembly.step", exportType="STEP")
+        results["step"] = "OK"
+    except Exception as exc:                                   # noqa: BLE001 - keep the script running
+        results["step"] = f"FAILED: {exc!r}"
+    try:
+        ok = compound.exportStl("P170_PWR_assembly.stl", tolerance=MESH_COIL_LIN, angularTolerance=MESH_COIL_ANG,
+                                relative=False)           # the loosest setting used, so nothing is re-meshed
+        results["stl"] = "OK" if ok else "FAILED: exportStl returned False"
+    except Exception as exc:                                   # noqa: BLE001
+        results["stl"] = f"FAILED: {exc!r}"
+    try:                                                       # optional: named, coloured parts for Blender
+        assy.save("P170_PWR_assembly.glb", exportType="GLTF", tolerance=MESH_COIL_LIN,
+                  angularTolerance=MESH_COIL_ANG)         # reuses the triangulation attached in build_geometry
+        results["glb"] = "OK"
+    except Exception as exc:                                   # noqa: BLE001
+        results["glb"] = f"FAILED (optional): {exc!r}"
+    return results
+
+
+# ============================================================================
+# OpenSCAD emission and consistency check
+# ============================================================================
+def _param_block_lines() -> list[str]:
+    src = open(__file__, encoding="utf-8").read().splitlines()
+    a = next(i for i, ln in enumerate(src) if ln.strip().startswith("# --- PARAM BLOCK BEGIN"))
+    b = next(i for i, ln in enumerate(src) if ln.strip().startswith("# --- PARAM BLOCK END"))
+    out = []
+    for ln in src[a + 1:b]:
+        s = ln.rstrip()
+        if not s.strip():
+            continue
+        if s.lstrip().startswith("#"):
+            out.append("// " + s.lstrip()[1:].strip())
+            continue
+        code, _, comment = s.partition("#")
+        code = code.strip()
+        out.append(f"{code};" + (f"  // {comment.strip()}" if comment.strip() else ""))
+    return out
+
+
+SCAD_TEMPLATE = r'''// ============================================================================
+// project170.scad -- Project 170 / P170-PWR parametric assembly (OpenSCAD), rev E
+// Preliminary open-source concept study. NOT a certified design. No affiliation with,
+// or endorsement by, any railway operator, manufacturer or heritage body.
+//
+// Same assembly as project170_cad.py.  The parameter block and the two tables below are
+// generated from that script (python project170_cad.py --emit-scad project170.scad);
+// verify with --check-scad.  Units: metres in the parameter block; the model is scaled
+// to millimetres at the end so STL export matches the CadQuery file.
+//
+// --check-scad proves that the parameters and both tables match the Python script; it cannot prove
+// that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
+// in a WebAssembly build of OpenSCAD; the full assembly has not been rendered.
+//
+// Render / export:  openscad -o P170_PWR_assembly_scad.stl project170.scad
+// The checks below use assert(): any overlap, zero-clearance contact or detail shape outside its
+// envelope stops the render with an error naming the offenders.
+// ============================================================================
+
+// ---- PARAMETER BLOCK (metres) ---------------------------------------------
+@@PARAMS@@
+// ---- END PARAMETER BLOCK ---------------------------------------------------
+
+// ---- hull envelope: shell skin roof height and half width, piecewise linear in x ----
+ROOF_PTS = @@ROOF_PTS@@;
+HW_PTS   = @@HW_PTS@@;
+
+function interp(p, x, i = 0) =
+    x <= p[0][0] ? p[0][1] :
+    i >= len(p) - 1 ? p[len(p) - 1][1] :
+    x <= p[i+1][0] ? p[i][1] + (p[i+1][1] - p[i][1]) * (x - p[i][0]) / (p[i+1][0] - p[i][0]) :
+    interp(p, x, i + 1);
+function roof_z(x) = interp(ROOF_PTS, x);
+function half_w(x) = interp(HW_PTS, x);
+
+// ---- CHECKED ENVELOPE TABLE: [name, group, tag, kind, v1..v6, inside]
+//   box: v = x0 x1 y0 y1 z0 z1        cyl (axis along y): v = xc zc R y0 y1 0
+SOLIDS = [
+@@SOLIDS@@
+];
+
+// ---- DETAIL TABLE (the shapes that are drawn): [name, group, tag, kind, args, parents]
+//   box   [x0, x1, y0, y1, z0, z1]        ecx   [x0, x1, yc, zc, ay, az]   elliptical cylinder along x
+//   ecz   [xc, yc, r, z0, z1]             cyl   [xc, zc, r, y0, y1]        circular cylinder along y
+//   rev   [xc, zc, [[y, r], ...]]         profile revolved about the y-parallel axis through (xc, zc)
+//   polyy [y0, y1, [[x, z], ...]]         polyx [x0, x1, [[y, z], ...]]    polyz [z0, z1, [[x, y], ...]]
+//   coil  [xc, yc, rm, rw, z0, z1, turns] helical coil along z (mean radius, wire radius)
+// Each shape lies inside the envelope(s) named in `parents` (asserted below); the envelopes listed in
+// REPLACED are drawn as these shapes instead of as boxes.
+DETAILS = [
+@@DETAILS@@
+];
+REPLACED = @@REPLACED@@;
+
+GROUP_COLORS  = @@GROUPCOLORS@@;
+EQUIP_COLORS  = @@EQUIPCOLORS@@;
+DETAIL_COLORS = @@DETAILCOLORS@@;
+
+SELF_EXEMPT  = @@SELF_EXEMPT@@;
+RELIEF_TAGS  = @@RELIEF@@;
+GROUP_EXEMPT = @@GROUP_EXEMPT@@;
+BONDED_TAGS  = @@BONDED@@;
+NOT_BODY_MOUNTED = @@NBM@@;
+
+// ---- helpers ---------------------------------------------------------------
+function has(list, v) = len([for (e = list) if (e == v) 1]) > 0;
+function lookup(tbl, key, dflt) = let (m = [for (e = tbl) if (e[0] == key) e[1]]) len(m) > 0 ? m[0] : dflt;
+
+function aabb(s) = s[3] == "box" ? [s[4], s[5], s[6], s[7], s[8], s[9]]
+                                 : [s[4]-s[6], s[4]+s[6], s[7], s[8], s[5]-s[6], s[5]+s[6]];
+function axgap(a0, a1, b0, b1) = max(a0 - b1, b0 - a1);
+function bbgap(a, b) = max(axgap(a[0],a[1],b[0],b[1]), axgap(a[2],a[3],b[2],b[3]), axgap(a[4],a[5],b[4],b[5]));
+function clampv(v, lo, hi) = min(max(v, lo), hi);
+function cylbox_gap(c, bx, rr) =
+    let (ab = aabb(bx),
+         gy = axgap(c[7], c[8], ab[2], ab[3]),
+         d  = norm([clampv(c[4], ab[0], ab[1]) - c[4], clampv(c[5], ab[4], ab[5]) - c[5]]) - (c[6] - rr))
+    max(gy, d);
+function relief(a, b) = len([for (p = RELIEF_TAGS)
+    if ((a[2] == p[0] && b[2] == p[1]) || (a[2] == p[1] && b[2] == p[0])) 1]) > 0;
+function gap(a, b) = (a[3] == "cyl" && b[3] == "box") ? cylbox_gap(a, b, relief(a, b) ? FLANGE_H : 0)
+                   : (a[3] == "box" && b[3] == "cyl") ? cylbox_gap(b, a, relief(a, b) ? FLANGE_H : 0)
+                   : bbgap(aabb(a), aabb(b));
+function tag_bonded(a, b) = len([for (p = BONDED_TAGS)
+    if ((a[2] == p[0] && b[2] == p[1]) || (a[2] == p[1] && b[2] == p[0])) 1]) > 0;
+function grp_exempt(a, b) = len([for (p = GROUP_EXEMPT)
+    if ((a[1] == p[0] && (p[1] == "*" || b[1] == p[1])) || (b[1] == p[0] && (p[1] == "*" || a[1] == p[1]))) 1]) > 0;
+function exempt(a, b) = (a[1] == b[1] && has(SELF_EXEMPT, a[1])) || grp_exempt(a, b) || tag_bonded(a, b);
+
+N = len(SOLIDS);
+EPS = 1e-6;
+
+// ---- checks (assert stops the render) ----------------------------------------
+bad_pairs = [for (i = [0:N-2]) for (j = [i+1:N-1]) if (!exempt(SOLIDS[i], SOLIDS[j]))
+             let (g = gap(SOLIDS[i], SOLIDS[j])) if (g < CLR - EPS) [SOLIDS[i][0], SOLIDS[j][0], g]];
+assert(len(bad_pairs) == 0, str("INTERFERENCE / CLEARANCE < ", CLR*1000, " mm: ", bad_pairs));
+
+bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]))
+            let (b = aabb(s))
+            for (xb = [BOGIE_X, -BOGIE_X])
+            if (b[0] < xb + KEEP_HALF - EPS && b[1] > xb - KEEP_HALF + EPS && b[4] < KEEP_Z - EPS) s[0]];
+assert(len(bad_keep) == 0, str("BOGIE KEEP-OUT violated by: ", bad_keep));
+
+function xs_of(b) = [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]]))
+                     if (x >= b[0] && x <= b[1]) x];
+bad_hull = [for (s = SOLIDS) if (s[10])
+            let (b = aabb(s))
+            for (x = xs_of(b))
+            if (b[5] > roof_z(x) - SHELL_T + EPS || max(abs(b[2]), abs(b[3])) > half_w(x) - SHELL_T + EPS) s[0]];
+assert(len(bad_hull) == 0, str("OUTSIDE SHELL ENVELOPE: ", bad_hull));
+
+// detail shapes: bounding box of each shape inside the union box of its parent envelopes
+function find_solid(name) = [for (s = SOLIDS) if (s[0] == name) s][0];
+function pmin(pts, i) = min([for (p = pts) p[i]]);
+function pmax(pts, i) = max([for (p = pts) p[i]]);
+function daabb(d) =
+    let (a = d[4], k = d[3])
+    k == "box"   ? [a[0], a[1], a[2], a[3], a[4], a[5]] :
+    k == "ecx"   ? [a[0], a[1], a[2]-a[4], a[2]+a[4], a[3]-a[5], a[3]+a[5]] :
+    k == "ecz"   ? [a[0]-a[2], a[0]+a[2], a[1]-a[2], a[1]+a[2], a[3], a[4]] :
+    k == "cyl"   ? [a[0]-a[2], a[0]+a[2], a[3], a[4], a[1]-a[2], a[1]+a[2]] :
+    k == "coil"  ? [a[0]-a[2]-a[3], a[0]+a[2]+a[3], a[1]-a[2]-a[3], a[1]+a[2]+a[3], a[4], a[5]] :
+    k == "rev"   ? [a[0]-pmax(a[2], 1), a[0]+pmax(a[2], 1), pmin(a[2], 0), pmax(a[2], 0),
+                    a[1]-pmax(a[2], 1), a[1]+pmax(a[2], 1)] :
+    k == "polyy" ? [pmin(a[2], 0), pmax(a[2], 0), a[0], a[1], pmin(a[2], 1), pmax(a[2], 1)] :
+    k == "polyx" ? [a[0], a[1], pmin(a[2], 0), pmax(a[2], 0), pmin(a[2], 1), pmax(a[2], 1)] :
+                   [pmin(a[2], 0), pmax(a[2], 0), pmin(a[2], 1), pmax(a[2], 1), a[0], a[1]];
+function union_box(names) =
+    let (bb = [for (n = names) aabb(find_solid(n))])
+    [min([for (b = bb) b[0]]), max([for (b = bb) b[1]]), min([for (b = bb) b[2]]),
+     max([for (b = bb) b[3]]), min([for (b = bb) b[4]]), max([for (b = bb) b[5]])];
+function within(b, e) = b[0] >= e[0]-EPS && b[1] <= e[1]+EPS && b[2] >= e[2]-EPS && b[3] <= e[3]+EPS
+                        && b[4] >= e[4]-EPS && b[5] <= e[5]+EPS;
+bad_details = [for (d = DETAILS) if (!within(daabb(d), union_box(d[5]))) d[0]];
+assert(len(bad_details) == 0, str("DETAIL SHAPE OUTSIDE ITS ENVELOPE: ", bad_details));
+
+// ---- geometry ----------------------------------------------------------------
+module solid(s) {
+    if (s[3] == "box")
+        translate([s[4], s[6], s[8]]) cube([s[5]-s[4], s[7]-s[6], s[9]-s[8]]);
+    else
+        translate([s[4], s[7], s[5]]) rotate([-90, 0, 0]) cylinder(r = s[6], h = s[8]-s[7], $fn = 64);
+}
+
+module ecx(x0, x1, yc, zc, ay, az)      // rotate maps local z to +x, local x to -z, local y to y
+    translate([x0, yc, zc]) rotate([0, 90, 0]) scale([az, ay, 1]) cylinder(r = 1, h = x1 - x0, $fn = 48);
+module ecz(xc, yc, r, z0, z1)
+    translate([xc, yc, z0]) cylinder(r = r, h = z1 - z0, $fn = 32);
+module cyly(xc, zc, r, y0, y1)
+    translate([xc, y0, zc]) rotate([-90, 0, 0]) cylinder(r = r, h = y1 - y0, $fn = 64);
+module rev(xc, zc, pts)                 // polygon x = radius, y = axial; rotate maps the axial z to +y
+    translate([xc, 0, zc]) rotate([-90, 0, 0]) rotate_extrude($fn = 96) polygon([for (p = pts) [p[1], p[0]]]);
+module polyy(y0, y1, pts)               // rotate([90,0,0]) maps polygon y to z and extrusion to -y
+    translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(height = y1 - y0) polygon(pts);
+module polyx(x0, x1, pts)               // rotate([90,0,90]) maps polygon x to y, polygon y to z, extrusion to +x
+    translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = x1 - x0) polygon(pts);
+module polyz(z0, z1, pts)
+    translate([0, 0, z0]) linear_extrude(height = z1 - z0) polygon(pts);
+module coil(xc, yc, rm, rw, z0, z1, turns) {
+    // wire = circle of radius rw in the plane spanned by the radial direction and z, swept along the helix of
+    // mean radius rm (the same surface as the CadQuery sweep); one polyhedron, no CSG
+    K = 24;  M = 12;                    // steps per turn, points round the wire
+    S = ceil(turns * K);
+    h = z1 - z0 - 2*rw;
+    pts = [for (i = [0 : S]) for (j = [0 : M - 1])
+           let (ph = 360*turns*i/S, th = 360*j/M, rr = rm + rw*cos(th))
+           [xc + rr*cos(ph), yc + rr*sin(ph), z0 + rw + h*i/S + rw*sin(th)]];
+    side = [for (i = [0 : S - 1]) for (j = [0 : M - 1])
+            [i*M + j, i*M + (j+1)%M, (i+1)*M + (j+1)%M, (i+1)*M + j]];
+    polyhedron(points = pts, faces = concat(side, [[for (j = [M - 1 : -1 : 0]) j], [for (j = [0 : M - 1]) S*M + j]]),
+               convexity = 10);
+}
+module detail(d) {
+    a = d[4];
+    if (d[3] == "box") translate([a[0], a[2], a[4]]) cube([a[1]-a[0], a[3]-a[2], a[5]-a[4]]);
+    else if (d[3] == "ecx") ecx(a[0], a[1], a[2], a[3], a[4], a[5]);
+    else if (d[3] == "ecz") ecz(a[0], a[1], a[2], a[3], a[4]);
+    else if (d[3] == "cyl") cyly(a[0], a[1], a[2], a[3], a[4]);
+    else if (d[3] == "rev") rev(a[0], a[1], a[2]);
+    else if (d[3] == "polyy") polyy(a[0], a[1], a[2]);
+    else if (d[3] == "polyx") polyx(a[0], a[1], a[2]);
+    else if (d[3] == "polyz") polyz(a[0], a[1], a[2]);
+    else if (d[3] == "coil") coil(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+}
+
+function side_pts_outer() = [[-HALF_L, KEEP_Z], [HALF_L, KEEP_Z], [HALF_L, ROOF_NOSE_Z],
+                             [X_NOSE_TAPER, ROOF_FULL_Z], [X_TAIL_TAPER, ROOF_FULL_Z], [-HALF_L, ROOF_TAIL_Z]];
+function side_pts_inner() = [[-HALF_L+SHELL_T, KEEP_Z-0.1], [HALF_L-SHELL_T, KEEP_Z-0.1],
+                             [HALF_L-SHELL_T, roof_z(HALF_L-SHELL_T)-SHELL_T],
+                             [X_NOSE_TAPER, ROOF_FULL_Z-SHELL_T], [X_TAIL_TAPER, ROOF_FULL_Z-SHELL_T],
+                             [-HALF_L+SHELL_T, roof_z(-HALF_L+SHELL_T)-SHELL_T]];
+// plan outline: the +y half follows HW_PTS (end points moved in by t, half width reduced by t), then mirrored
+function plan_xs(t) = concat([-(HALF_L - t)], [for (i = [1 : len(HW_PTS) - 2]) HW_PTS[i][0]], [HALF_L - t]);
+function plan_half(t) = [for (x = plan_xs(t)) [x, half_w(x) - t]];
+function plan_pts(t) = let (h = plan_half(t))
+                       concat(h, [for (i = [len(h) - 1 : -1 : 0]) [h[i][0], -h[i][1]]]);
+
+module prism(inner) {
+    t = inner ? SHELL_T : 0;
+    intersection() {
+        rotate([90, 0, 0]) linear_extrude(height = 2*(HW_FULL+0.2), center = true)
+            polygon(inner ? side_pts_inner() : side_pts_outer());
+        linear_extrude(height = ROOF_FULL_Z + 0.5) polygon(plan_pts(t));
+    }
+}
+
+module windscreen_prism() {
+    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0);
+    nl = sqrt(m*m + 1);
+    ix = m / nl * GLASS_T;  iz = -1 / nl * GLASS_T;
+    p0 = [WS_X0, roof_z(WS_X0)];  p1 = [WS_X1, roof_z(WS_X1)];
+    rotate([90, 0, 0]) linear_extrude(height = 2*WS_HW, center = true)
+        polygon([p0, p1, [p1[0]+ix, p1[1]+iz], [p0[0]+ix, p0[1]+iz]]);
+}
+
+module side_window(sy) {
+    ya = sy > 0 ? HW_FULL - GLASS_T : -HW_FULL;
+    translate([SW_X0, ya, SW_Z0]) cube([SW_X1-SW_X0, GLASS_T, SW_Z1-SW_Z0]);
+}
+
+module shell() {
+    color([0.85, 0.87, 0.90, 0.55])
+    difference() {
+        difference() { prism(false); prism(true); }
+        windscreen_prism(); side_window(1); side_window(-1);
+    }
+    color([0.1, 0.15, 0.25, 0.8]) { windscreen_prism(); side_window(1); side_window(-1); }
+}
+
+function solid_color(s) = s[1] == "equip" ? lookup(EQUIP_COLORS, s[2], lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]))
+                                          : lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]);
+function detail_color(d) = lookup(DETAIL_COLORS, d[2], lookup(GROUP_COLORS, d[1], [0.5, 0.5, 0.5]));
+
+module assembly() {
+    for (s = SOLIDS) if (s[0] != "shellenv" && !has(REPLACED, s[0])) color(solid_color(s)) solid(s);
+    for (d = DETAILS) color(detail_color(d)) detail(d);
+    shell();
+}
+
+scale(1000) assembly();   // millimetres
+'''
+
+
+def _scad_expr(x) -> str:
+    """Nested tuples of expression strings -> an OpenSCAD list literal."""
+    return x if isinstance(x, str) else "[" + ", ".join(_scad_expr(i) for i in x) + "]"
+
+
+def _scad_names(t) -> str:
+    return "[" + ", ".join(f'"{x}"' for x in t) + "]"
+
+
+def _scad_pairs(t) -> str:
+    return "[" + ", ".join(f'["{a}", "{b}"]' for a, b in t) + "]"
+
+
+def _scad_colors(d: dict) -> str:
+    return "[" + ", ".join(f'["{k}", [{", ".join(repr(c) for c in v)}]]' for k, v in d.items()) + "]"
+
+
+def _solid_rows() -> list[str]:
+    return [f'["{s.name}", "{s.grp}", "{s.tag}", "{s.kind}", {", ".join(s.exprs)}, '
+            f'{"true" if s.inside else "false"}],' for s in SOLIDS]
+
+
+def _detail_rows() -> list[str]:
+    return [f'["{d.name}", "{d.grp}", "{d.tag}", "{d.kind}", {_scad_expr(d.args)}, {_scad_names(d.parents)}],'
+            for d in DETAILS]
+
+
+def _scad_statements() -> dict:
+    """Single-line statements that must appear verbatim in the .scad file (checked by --check-scad)."""
+    return {
+        "ROOF_PTS": _scad_expr(ROOF_PTS_X), "HW_PTS": _scad_expr(HW_PTS_X),
+        "REPLACED": _scad_names(REPLACED), "GROUP_COLORS": _scad_colors(COLORS),
+        "EQUIP_COLORS": _scad_colors(EQUIP_COLORS), "DETAIL_COLORS": _scad_colors(DETAIL_COLORS),
+        "SELF_EXEMPT": _scad_names(SELF_EXEMPT), "RELIEF_TAGS": _scad_pairs(RELIEF_TAGS),
+        "GROUP_EXEMPT": _scad_pairs(GROUP_EXEMPT), "BONDED_TAGS": _scad_pairs(BONDED_TAGS),
+        "NOT_BODY_MOUNTED": _scad_names(NOT_BODY_MOUNTED),
+    }
+
+
+def emit_scad(path: str) -> None:
+    st = _scad_statements()
+    text = (SCAD_TEMPLATE.replace("@@PARAMS@@", "\n".join(_param_block_lines()))
+            .replace("@@SOLIDS@@", "\n".join("  " + r for r in _solid_rows()))
+            .replace("@@DETAILS@@", "\n".join("  " + r for r in _detail_rows()))
+            .replace("@@ROOF_PTS@@", st["ROOF_PTS"]).replace("@@HW_PTS@@", st["HW_PTS"])
+            .replace("@@REPLACED@@", st["REPLACED"])
+            .replace("@@GROUPCOLORS@@", st["GROUP_COLORS"]).replace("@@EQUIPCOLORS@@", st["EQUIP_COLORS"])
+            .replace("@@DETAILCOLORS@@", st["DETAIL_COLORS"])
+            .replace("@@SELF_EXEMPT@@", st["SELF_EXEMPT"]).replace("@@GROUP_EXEMPT@@", st["GROUP_EXEMPT"])
+            .replace("@@BONDED@@", st["BONDED_TAGS"]).replace("@@RELIEF@@", st["RELIEF_TAGS"])
+            .replace("@@NBM@@", st["NOT_BODY_MOUNTED"]))
+    assert "@@" not in text, "unreplaced template token"
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print(f"wrote {path}: {len(SOLIDS)} envelope rows, {len(DETAILS)} detail rows, "
+          f"{len(_param_block_lines())} parameter-block lines")
+
+
+def check_scad(path: str) -> bool:
+    """The .scad must carry this script's parameters, both tables row for row, and the single-line statements."""
+    import re
+    text = open(path, encoding="utf-8").read()
+    want = [ln for ln in _param_block_lines() if not ln.startswith("//")]
+    names = {ln.split("=")[0].strip(): ln for ln in want}
+    got = {}
+    for m in re.finditer(r"^([A-Z][A-Z0-9_]*)\s*=\s*([^;]+);", text, flags=re.M):
+        got.setdefault(m.group(1), m.group(2).strip())
+    bad = []
+    for n, ln in names.items():
+        expr = ln.split("=", 1)[1].split(";")[0].strip()
+        if got.get(n) != expr:
+            bad.append((n, expr, got.get(n)))
+
+    def table(name):
+        m = re.search(rf"^{name} = \[\n(.*?)^\];", text, flags=re.M | re.S)
+        return [ln.strip() for ln in m.group(1).splitlines() if ln.strip()] if m else None
+
+    row_bad = []
+    for tname, rows in (("SOLIDS", _solid_rows()), ("DETAILS", _detail_rows())):
+        have = table(tname)
+        if have is None:
+            row_bad.append(f"{tname}: table not found")
+        elif have != rows:
+            diff = [i for i, (a, b) in enumerate(zip(have, rows)) if a != b]
+            row_bad.append(f"{tname}: {len(have)} rows in .scad vs {len(rows)} in Python; "
+                           f"first differing row {diff[0] if diff else min(len(have), len(rows))}")
+    stmt_bad = []
+    for k, v in _scad_statements().items():
+        m = re.search(rf"^{k}\s*=\s*(.*);\s*$", text, flags=re.M)
+        if not m or m.group(1).strip() != v:
+            stmt_bad.append(k)
+    ok = not bad and not row_bad and not stmt_bad
+    print(f"check-scad: {len(names)} parameters compared, {len(bad)} mismatched; "
+          f"tables: {len(_solid_rows())} envelope rows + {len(_detail_rows())} detail rows compared row by row "
+          f"-> {'OK' if not row_bad else 'MISMATCH'}; single-line statements: {len(stmt_bad)} mismatched "
+          f"-> {'OK' if ok else 'MISMATCH'}")
+    for n, w, g in bad[:10]:
+        print(f"   {n}: python '{w}' vs scad '{g}'")
+    for r in row_bad:
+        print("   " + r)
+    for k in stmt_bad:
+        print(f"   statement {k} differs from the Python script")
+    return ok
+
+
+# ============================================================================
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Project 170 / P170-PWR parametric CAD (CadQuery)")
+    ap.add_argument("--skip-build", action="store_true", help="run checks and the mass report only")
+    ap.add_argument("--emit-scad", metavar="PATH", help="write the OpenSCAD file and exit")
+    ap.add_argument("--check-scad", metavar="PATH", help="verify an OpenSCAD file against this script and exit")
+    args = ap.parse_args(argv)
+
+    if args.emit_scad:
+        emit_scad(args.emit_scad)
+        return 0
+    if args.check_scad:
+        return 0 if check_scad(args.check_scad) else 1
+
+    print("PROJECT 170 / P170-PWR -- project170_cad.py (rev E).  Preliminary concept study; not a "
+          "certified design.")
+    print(f"Envelope: LOA {LOA:.2f} m (body {BODY_L:.2f} m), width {BODY_W:.2f} m, height {BODY_H:.2f} m; "
+          f"Bo-Bo, bogie centres +/-{BOGIE_X} m, axles at +/-{AXLE_IN:.1f} and +/-{AXLE_OUT:.1f} m")
+    try:
+        run_checks()
+        mass_report()
+    except CadCheckError as exc:
+        print("\nCAD CHECK FAILED -- nothing was built:\n" + str(exc), file=sys.stderr)
+        return 2
+    if args.skip_build:
+        print("Build skipped (--skip-build).  CAD geometry was NOT built or exported in this run.")
+        return 0
+    try:
+        assy, compound, notes, problems = build_geometry()
+    except ImportError as exc:
+        print(f"CadQuery is not installed ({exc}).  Checks passed, but geometry was NOT built or exported.",
+              file=sys.stderr)
+        return 3
+    for n in notes:
+        print("  note:", n)
+    if problems:
+        print(f"BUILT-GEOMETRY CHECK FAILED for {len(problems)} shape(s):", file=sys.stderr)
+        for pr in problems:
+            print("  - " + pr, file=sys.stderr)
+        return 4
+    print(f"Built-geometry check: all {len(DETAILS)} detail shapes are valid solids with the analytic bounding box "
+          f"(within 0.5 mm)")
+    res = export_all(assy, compound)
+    print(f"Export P170_PWR_assembly.step: {res['step']}")
+    print(f"Export P170_PWR_assembly.stl : {res['stl']}")
+    print(f"Export P170_PWR_assembly.glb : {res['glb']}  (optional; named, coloured parts for project170_blender.py)")
+    return 0 if res["step"] == "OK" and res["stl"] == "OK" else 4
+
+
+if __name__ == "__main__":
+    sys.exit(main())

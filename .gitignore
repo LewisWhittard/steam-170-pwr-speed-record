@@ -1,0 +1,6 @@
+# Large generated files: rebuild with python project170_cad.py and project170_blender.py (see README)
+*.stl
+*.glb
+*.blend
+*.blend1
+__pycache__/
