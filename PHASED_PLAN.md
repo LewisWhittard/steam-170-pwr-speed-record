@@ -2,15 +2,15 @@
 
 **Status:** a paper study. Nothing has been built or tested. This is a planning outline for an open-source concept study. It is **not** a quote, a business case, or engineering advice, and it contains **no cost estimates**. Tags: **[Reported]** = read in a source (listed at the end), **[Model]** = output of `stoke_bank_sim.py`, **[Assumption]** = my judgment, **[Unverified]** = not found or not checked.
 
-**Nothing here is checked against a real vehicle.** The simulator has no measured data behind it (see `README.md`, "Headline results"), so every speed, run-up length and clutch figure below is the model's, not a measurement.
+**Nothing here is checked against a real vehicle.** The simulator has no measured data behind it (see `DETAILS.md`, "Headline results"), so every speed, run-up length and clutch figure below is the model's, not a measurement.
 
 ---
 
 ## 1. The short version
 
-1. **Do the cheap things first (Stage 0).** Ask Guinness the eligibility questions and validate the simulator. If a train is required, the model says this vehicle fails (it peaks at 112 mph with a 240 t load, see `engineering_challenges.md` risk 6) and nothing below matters.
+1. **Do the cheap things first (Stage 0).** Ask Guinness the eligibility questions and validate the simulator. If a train is required, the model says this vehicle fails (it peaks at 103 mph with a 240 t load, see `engineering_challenges.md` risk 6) and nothing below matters.
 2. **Build the plant on a test stand before any vehicle (Stage 1).** It is the point where measurements start to replace the model's assumptions.
-3. **The starting clutch is a main risk.** The model has it slipping for about 27 s, up to 54 mph, and absorbing about 7.4 MJ on every start. [Model]
+3. **The starting clutch is a main risk.** The model has it slipping for about 33 s, up to 60 mph, and absorbing about 9.3 MJ on every start. [Model]
 4. **Neither of the two high-speed test venues I checked is rated for 170 mph** (section 4). Run-up length and curves also matter. [Reported]
 
 ---
@@ -35,7 +35,7 @@ Overall, roughly 28–48 months. Stages 1 and 2 can overlap in design work, but 
 
 ### Stage 0: eligibility and validation (1–3 months)
 
-- **Ask Guinness** the four questions listed in `README.md` (is a flash-steam turbine vehicle a "steam locomotive", must it haul a train, is a 20 t vehicle a locomotive, what timing method applies: peak or sustained, number of runs, direction). Get the answers in writing and record them in `RECORD_RULES_AND_CLASSIFICATION.md`. The 1938 run was timed over 402 m [Reported]; whether a new attempt needs the same, or runs in both directions, is **[Unverified]**.
+- **Ask Guinness** the four questions listed in `DETAILS.md` (is a flash-steam turbine vehicle a "steam locomotive", must it haul a train, is a 20 t vehicle a locomotive, what timing method applies: peak or sustained, number of runs, direction). Get the answers in writing and record them in `RECORD_RULES_AND_CLASSIFICATION.md`. The 1938 run was timed over 402 m [Reported]; whether a new attempt needs the same, or runs in both directions, is **[Unverified]**.
 - **Validate the simulator.** Do a hand power balance at the target speed, then replay a documented vehicle's acceleration and top speed with its own inputs and record the error. Until then every result is a model output.
 - **Fix the target.** The design aims at 170 mph. The official figure to beat is 126 mph (ratified 125 mph, brief reading 126 mph). **[Reported]** Neither venue in section 4 is rated for 170 mph, so decide early whether the first campaign aims only to beat 126 mph.
 - **Stop or redesign if:** a train is required, or the vehicle is ruled out.
@@ -45,16 +45,18 @@ Overall, roughly 28–48 months. Stages 1 and 2 can overlap in design work, but 
 Build the real plant and run it against a brake or dynamometer. Measure:
 - shaft power against turbine speed (the model assumes P = P_rated x 4 nu (1 - nu)), steam flow and fuel use at each point;
 - one boiler's heat output, pressure drop and weight, against `boiler_sizing.py` (the boiler mass in the budget rests on that estimate);
-- the starting clutch: the model gives about 7.4 MJ per start, slipping for about 27 s up to 54 mph;
+- the burner: whether 1.6 MW a boiler can be burned cleanly in its half of the redrawn casing (`BOILER_REDRAW.md`, `engineering_challenges.md` 7.9);
+- gas safety: that losing one flame in a casing shuts its gas and leaves the other burner unaffected, and that the explosion relief works. The relief has to be sized first (`engineering_challenges.md` 7.10);
+- the starting clutch: the model gives about 9.3 MJ per start, slipping for about 33 s up to 60 mph;
 - coil metal temperature and creep margin. The study assumes a 2.6 mm wall on 25.4 mm tube, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
 - safe shutdown and tube-failure behaviour;
-- drag on a scale model in a wind tunnel, to replace the assumed Cd of 0.30. CFD alone is not a measurement.
+- drag on a scale model in a wind tunnel, to check the Cd target of 0.52. CFD alone is not a measurement.
 
 Proposed pass criteria, to be agreed before testing [Proposal]: shaft power at the turbine's best speed within 15 % of the model, steam flow and fuel use within 15 % at the same power, repeated starts without clutch fade, pressure-equipment approval route agreed with an approved body. **Stop if** shaft power is 25 % or more below the model.
 
 ### Stage 2: vehicle build
 
-Bogies, chassis, carbon shell, cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two semi-reclined adults fit); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`. Brake design must absorb about 6.68 MJ per disc from 175 mph. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
+Bogies, chassis, carbon shell, cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two adults fit under the canopy); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`. Brake design must absorb about 6.6 MJ per disc from 175 mph, the case where the parachute fails. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
 
 ### Stage 3: low-speed trials
 
@@ -74,7 +76,7 @@ The vehicle must run up to speed over several kilometres. Sources, listed at the
 |---|---|---|
 | Velim large circuit, Czech Republic | 200 km/h (124 mph) standard; 230 km/h (143 mph) with special authorisation | About 13.3 km long. One source gives 210 km/h for conventional trains; the operator's own specification says 200 km/h, 230 km/h with prior approval. **[Reported]** |
 | Pueblo Railroad Test Track, USA | 165 mph (266 km/h) | A 13.5-mile loop. An expansion beyond 165 mph is expected but not confirmed. **[Reported]** |
-| UK main lines | 125 mph | From `README.md`; not independently verified here. **[Unverified]** |
+| UK main lines | 125 mph | From `DETAILS.md`; not independently verified here. **[Unverified]** |
 
 Other high-speed test tracks exist; I have not researched them.
 
@@ -83,14 +85,14 @@ Other high-speed test tracks exist; I have not researched them.
 | 126 mph (203 km/h) | over by 3 km/h | within | within |
 | 170 mph (274 km/h) | over | over | over (until any expansion is confirmed) |
 
-Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track the model needs about 2.4 km to reach 126 mph and 6.7 km to reach 170 mph, then 0.4 km to be timed (402 m in 1938) and about 3.6 km to stop from 175 mph. [Model]
+Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track the model needs about 2.8 km to reach 126 mph and 14.3 km to reach 170 mph (at the 0.52 drag target), then 0.4 km to be timed (402 m in 1938) and about 3.0 km to stop from 175 mph with the drag parachute, or 3.6 km if it fails. [Model]
 
 ---
 
 ## 5. Risks the design cannot remove by itself
 
 - **Eligibility.** Guinness may rule against a trainless, turbine-driven vehicle.
-- **A train may be required.** The model peaks at 112 mph with 240 t and never reaches 126 mph.
+- **A train may be required.** The model peaks at 103 mph with 240 t and never reaches 126 mph.
 - **Endurance.** Water lasts 11.8 minutes and fuel 15.6 minutes at full flow. It is a single-run vehicle.
 - **Venue and regulator.** Speed ratings, availability, and permission to run a steam pressure plant at speed.
 - **The model.** It is unvalidated, and drag and resistance are assumed.

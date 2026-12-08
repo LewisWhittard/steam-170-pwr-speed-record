@@ -6,14 +6,17 @@ or endorsement by, any railway operator, manufacturer or heritage body.  The bod
 original wedge-nose shape with a neutral paint; it carries no livery, logo or real name.
 
 Builds a presentation scene from Steam170_PWR_assembly.glb (written by steam170_cad.py) and
-renders four views.  It does NOT re-model anything: the geometry is the CadQuery
+renders six views.  It does NOT re-model anything: the geometry is the CadQuery
 assembly, one Blender object per CAD solid, so every part keeps its CAD name
-(boiler_1_N, tank_P, wheel_R_in_P, ...).
+(burner_R_end_N, tank_P, wheel_R_in_P, ...).
 
 Run headless (Blender 4.1 or later, tested on 4.1.1; no add-ons needed):
 
     blender -b --factory-startup --python steam170_blender.py -- ^
-        --glb Steam170_PWR_assembly.glb --out renders --blend Steam170_PWR_scene.blend
+        --glb Steam170_PWR_assembly.glb --out renders/boiler_redraw
+
+(Renders of the redrawn boilers go in renders/boiler_redraw; renders/cab_variant keeps the cockpit variant as first
+drawn and renders/ keeps the original body.)
 
 Options after the "--":
     --glb PATH        input (default Steam170_PWR_assembly.glb next to this script)
@@ -22,7 +25,7 @@ Options after the "--":
     --samples N       Cycles samples per pixel (default 48)
     --scale F         resolution scale, 1.0 = 1600 px wide (default 1.0)
     --exposure F      colour-management exposure in stops (default -4.0; the Nishita sun is very bright)
-    --views LIST      comma list of: hero,xray_side,plan,cab (default all)
+    --views LIST      comma list of: hero,xray_side,plan,cab,cab_section,boiler_section (default all)
     --no-render       build and save the scene only
 
 In a background run the scene is reset first.  In a live Blender session (not
@@ -49,7 +52,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     o = dict(glb=os.path.join(HERE, "Steam170_PWR_assembly.glb"), out=os.path.join(os.getcwd(), "renders"),
-             blend=None, samples=48, scale=1.0, exposure=-4.0, views="hero,xray_side,plan,cab", render=True)
+             blend=None, samples=48, scale=1.0, exposure=-4.0, views="hero,xray_side,plan,cab,cab_section,boiler_section",
+             render=True)
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -101,6 +105,13 @@ PALETTE = {
     "lpg": (0.25, 0.65, 0.25), "cab": (0.60, 0.80, 0.90), "crew": (0.95, 0.80, 0.65),
     "equip": (0.80, 0.35, 0.10),
     "spring": (0.85, 0.30, 0.08), "damper": (0.85, 0.70, 0.10), "calliper": (0.75, 0.12, 0.12),
+    "crush": (0.95, 0.75, 0.05), "bulkhead": (0.55, 0.12, 0.10), "firesys": (0.85, 0.10, 0.10),
+    "chute": (0.95, 0.45, 0.05), "vent": (0.45, 0.45, 0.48), "hatch": (0.85, 0.20, 0.15),
+    "casing": (0.62, 0.42, 0.34), "burner": (0.15, 0.40, 0.95), "coilsh": (0.85, 0.12, 0.08),
+    "coilev": (0.95, 0.45, 0.08), "coileco": (0.95, 0.78, 0.15), "fan": (0.10, 0.55, 0.60),
+    "airduct": (0.55, 0.75, 0.85), "flue": (0.40, 0.32, 0.30), "vaporiser": (0.45, 0.75, 0.30),
+    "grille": (0.12, 0.12, 0.13), "divider": (0.45, 0.08, 0.08), "relpanel": (0.95, 0.50, 0.05),
+    "relhatch": (0.95, 0.50, 0.05), "gas": (0.95, 0.85, 0.10),
 }
 # metallic factor per class (everything else is non-metallic)
 METALLIC = {"buffers": 0.9, "bogie": 0.9, "chassis": 0.9, "driveline": 0.9, "gearbox": 0.9, "clutch": 0.9,
@@ -125,7 +136,9 @@ def classify(name: str) -> str:
         return "calliper"
     if n.startswith("coupler"):
         return "bogie"                                  # dark steel draw hook
-    for key in ("boiler", "tank", "ballast", "turbine", "gearbox", "clutch", "lpg", "cab", "crew"):
+    for key in ("boiler", "tank", "ballast", "turbine", "gearbox", "clutch", "lpg", "cab", "crew", "crush",
+                "bulkhead", "firesys", "chute", "vent", "hatch", "casing", "burner", "coilsh", "coilev", "coileco",
+                "fan", "airduct", "flue", "vaporiser", "grille", "divider", "relpanel", "relhatch", "gas"):
         if n.startswith(key):
             return key
     if n.startswith(("headstock", "step", "deck", "girder", "rung")):
@@ -262,6 +275,7 @@ def setup_render(o):
     scn.render.resolution_percentage = 100
     scn.render.film_transparent = False
     scn.render.image_settings.file_format = "PNG"
+    scn.render.use_stamp_filename = False             # keep the local .blend path out of the PNG metadata
     for t in ("AgX", "Filmic", "Standard"):          # newest tone mapper the build offers
         try:
             scn.view_settings.view_transform = t
@@ -300,7 +314,7 @@ def main():
     dims = hi - lo
     print(f"Steam170 imported {len(parts)} parts; bounds x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} "
           f"z {lo.z:.3f}..{hi.z:.3f} m (incl. reference rails); extents {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m")
-    if not (10.5 < dims.x < 11.5 and 2.1 < dims.y < 2.5 and 1.9 < dims.z < 2.2):
+    if not (10.5 < dims.x < 12.5 and 2.1 < dims.y < 2.5 and 1.9 < dims.z < 2.4):
         raise SystemExit("unexpected extents: check the units/axes of the glTF import")
 
     mats = build_materials(mode_alpha=0.12)
@@ -313,10 +327,14 @@ def main():
         p.data.materials.append(mat)
         p["steam170_kind"] = kind
     print("Steam170 material groups:", dict(sorted(counts.items())))
-    shell = bpy.data.objects.get("shell_carbon")
-    glass = [p for p in parts if p["steam170_kind"] == "glass"]
+    skin = [p for p in parts if p["steam170_kind"] in ("shell", "glass", "hatch", "grille")]
+    cab_box = [p for p in parts if p["steam170_kind"] == "cab"]       # survival-cell envelope round the crew's legs
+    casing = [p for p in parts if p["steam170_kind"] == "casing"]     # boiler casing walls
+    # parts wholly on the near side of the centreline: hidden in the section views so the far side shows
+    # (-0.005, not -0.01: the near boiler casing ends exactly 10 mm from the centreline)
+    near_side = {p.name for p in parts if world_bounds([p])[1].y < -0.005}
     for p in parts:                                   # smooth shading, creases kept above 40 degrees
-        if p["steam170_kind"] not in ("shell", "glass", "rail"):
+        if p["steam170_kind"] not in ("shell", "glass", "hatch", "rail"):
             smooth_by_angle(p, 40.0)
 
     add_ground(col)
@@ -324,10 +342,12 @@ def main():
     setup_render(o)
 
     cams = {
-        "hero":       make_camera("cam_hero", (10.5, -11.5, 3.4), (0.3, 0.0, 0.9), lens=36),
-        "xray_side":  make_camera("cam_xray_side", (0.0, -20.0, 0.95), (0.0, 0.0, 0.95), ortho=11.4),
-        "plan":       make_camera("cam_plan", (0.0, 0.0, 20.0), (0.0, 0.0, 0.0), ortho=11.4),
-        "cab":        make_camera("cam_cab", (7.4, -4.6, 2.2), (3.4, 0.0, 1.2), lens=50),
+        "hero":        make_camera("cam_hero", (11.4, -12.5, 3.7), (0.3, 0.0, 1.0), lens=36),
+        "xray_side":   make_camera("cam_xray_side", (0.0, -20.0, 1.05), (0.0, 0.0, 1.05), ortho=12.4),
+        "plan":        make_camera("cam_plan", (0.0, 0.0, 20.0), (0.0, 0.0, 0.0), ortho=12.4),
+        "cab":         make_camera("cam_cab", (8.4, -5.2, 2.7), (3.2, 0.0, 1.35), lens=50),
+        "cab_section": make_camera("cam_cab_section", (3.0, -20.0, 1.45), (3.0, 0.0, 1.45), ortho=3.8),
+        "boiler_section": make_camera("cam_boiler_section", (-0.35, -20.0, 1.30), (-0.35, 0.0, 1.30), ortho=4.4),
     }
 
     if o["blend"]:
@@ -343,14 +363,30 @@ def main():
         if view not in cams:
             raise SystemExit(f"unknown view {view}")
         scn.camera = cams[view]
-        xray = view in ("xray_side",)
-        hide_shell = view == "plan"
-        if shell:
-            shell.data.materials.clear()
-            shell.data.materials.append(mats["shell_x"] if xray else mats["shell"])
-            shell.hide_render = hide_shell
-        for g in glass:
-            g.hide_render = hide_shell
+        xray = view in ("xray_side", "cab_section", "boiler_section")
+        hide_shell = view in ("plan", "boiler_section")
+        for p in parts:                               # sections cut away the near side (and the far casing's near wall)
+            p.hide_render = ((view in ("cab_section", "boiler_section") and p.name in near_side)
+                             # with the burner lining on that wall, and the roof strips beside the blow-out panels,
+                             # so that the flame spaces are open and the panels show
+                             or (view == "boiler_section" and p.name.startswith(
+                                 ("casing_side_in_P", "burner_R_in_P", "burner_F_in_P",
+                                  "casing_roof_R_edge_in_P", "casing_roof_F_edge_in_P")))
+                             # the side view cuts away the near casing's outer wall, its burner lining and the air
+                             # duct to show inside
+                             or (view == "xray_side" and p.name.startswith(
+                                 ("casing_side_out_N", "burner_R_out_N", "burner_F_out_N", "airduct_N")))
+                             # from above, the blow-out panels and their hatches would cover the burners
+                             or (view == "plan" and p.name.startswith(("relpanel", "relhatch"))))
+        for p in skin + cab_box:                      # shell, glazing, escape hatch, grilles and cab envelope
+            kind = p["steam170_kind"]
+            p.data.materials.clear()
+            p.data.materials.append(mats["shell_x"] if xray else mats[kind])
+            if kind != "cab":
+                p.hide_render = p.hide_render or hide_shell
+        for p in casing:                              # see-through from above, where the burners and banks should show
+            p.data.materials.clear()
+            p.data.materials.append(mats["shell_x"] if view == "plan" else mats["casing"])
         scn.render.resolution_x = int((1920 if view in ("xray_side", "plan") else 1600) * o["scale"])
         scn.render.resolution_y = int((720 if view in ("xray_side", "plan") else 900) * o["scale"])
         if view == "plan":

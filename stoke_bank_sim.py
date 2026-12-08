@@ -23,8 +23,10 @@ What it does
 
 Model summary (every assumption is a named parameter in `Params`)
 -----------------------------------------------------------------
-* Vehicle: 20,000 kg, +8 % effective mass for rotating inertia, A = 4.1 m2,
+* Vehicle: 20,000 kg, +8 % effective mass for rotating inertia, A = 4.45 m2,
   rho = 1.225 kg/m3, g = 9.81 m/s2.
+* Intake drag: the burners' air is taken aboard at road speed, a drag of
+  (air flow) x v while firing.  Air flow = fuel flow x 15.6 x 1.15 excess air.
 * Gradient: level lead-in, then 1-in-200 (0.5 %) descent over 13 miles.  This is
   a MODEL assumption; the real bank is not uniform.  Lead-in length is also an
   assumption (2.0 km).
@@ -59,6 +61,9 @@ Model summary (every assumption is a named parameter in `Params`)
 * Governor: proportional speed governor holds the 175 mph design maximum in the
   "mission" run.  The sensitivity runs are uncapped (power-limited).
 * Braking: see `run_brake`.
+* The defaults are the current design: the cockpit variant (CAB_VARIANT.md)
+  with its drag parachute.  For the original, smaller body:
+      --area 4.1 --h-cog 0.794 --chute-cda 0 --no-intake-drag
 """
 from __future__ import annotations
 
@@ -296,19 +301,21 @@ class Params:
     # vehicle
     m: float = 20000.0
     rot: float = 1.08                 # +8 % rotating inertia
-    area: float = 4.1
+    area: float = 4.45                # m2, cockpit variant (4.1 for the original body)
     rho: float = 1.225
-    cd: float = 0.30
+    cd: float = 0.52                  # design target, not measured (rev E assumed 0.30)
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.794              # m, from mass_budget.md
+    h_cog: float = 0.866              # m, from mass_budget.md
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15
+    # combustion air taken aboard, kg per kg of fuel (stoichiometric 15.6 with 15 % excess; 0 = leave the drag out)
+    air_per_fuel: float = 15.6 * 1.15
     # drive
     eta_tr: float = 0.88
     n_opt_rpm: float = 24000.0        # turbine speed for peak efficiency / rated power
-    v_design_mph: float = 135.0       # road speed at which turbine is at N_opt
+    v_design_mph: float = 150.0       # road speed at which turbine is at N_opt (135 until the Cd target rose)
     lock_frac: float = 0.40           # N_lock / N_opt
     # plant
     cycle: Cycle = Cycle()
@@ -415,6 +422,12 @@ def resist_aero(v: float, p: Params) -> float:
     return 0.5 * p.rho * cda * v * v
 
 
+def intake_drag(v: float, p: Params, phi: float = 1.0) -> float:
+    """Momentum of the combustion air taken aboard, N, at throttle fraction phi."""
+    fuel = phi * p.cycle.mdot_full * p.q_heat / (p.cycle.eta_boiler * p.cycle.lhv)
+    return fuel * p.air_per_fuel * v
+
+
 def grade_at(x: float, p: Params) -> float:
     return p.grade if p.lead_m <= x < p.lead_m + p.bank_m else 0.0
 
@@ -426,7 +439,7 @@ def rhs(_t: float, y, p: Params):
     gov = min(1.0, max(0.0, (p.v_cap - v) / p.dv_gov))
     f = gov * min(f_full, fa)
     phi = f / f_full if f_full > 0.0 else 0.0
-    net = f - resist_mech(v, p) - resist_aero(v, p) + p.m_tot * G * grade_at(x, p)
+    net = f - resist_mech(v, p) - resist_aero(v, p) - intake_drag(v, p, phi) + p.m_tot * G * grade_at(x, p)
     a = net / p.m_eff
     mdot = phi * p.cycle.mdot_full
     fuel = mdot * p.q_heat / (p.cycle.eta_boiler * p.cycle.lhv)
@@ -540,33 +553,42 @@ class BrakeModel:
     disc_mass_kg: float = 45.0   # heat-absorbing friction-ring mass per disc
     cp: float = 500.0            # J/(kg K), steel (constant: optimistic at 400+ C)
     t0_c: float = 20.0
+    chute_cda: float = 2.5       # drag parachute Cd x area, m2 (0 = no parachute; assumed value, not a design)
+    chute_delay_s: float = 3.0   # parachute deployment and filling time
+    cd_max: float = 0.30         # most body drag credited when stopping: less drag means a longer stop,
+                                 # so the 0.52 target is not allowed to shorten it
 
 
 def run_brake(p: Params, bm: BrakeModel = BrakeModel(), v0_mph: float = 175.0,
               dt: float = 0.05) -> dict:
     """Level-track emergency brake: disc braking limited by wheel-rail adhesion
     (mu_brake = wsp_eff * mu(v), same load-transfer penalty), plus aerodynamic
-    drag and mechanical rolling resistance.  Tractive power is cut at t = 0."""
+    drag and mechanical rolling resistance.  Tractive power is cut at t = 0.
+    An optional drag parachute adds its drag after bm.chute_delay_s (its pitching
+    moment and any crosswind load are ignored)."""
     v = v0_mph * MPH
-    x = t = e_disc = e_aero = e_roll = 0.0
+    x = t = e_disc = e_aero = e_roll = e_chute = 0.0
     ke0 = 0.5 * p.m_eff * v * v
+    body = replace(p, cd=min(p.cd, bm.cd_max))
     while v > 0.05:
         fa = f_adh(v, p, bm.wsp_eff)
         fb = min(bm.f_cap_n, fa) if t >= bm.delay_s else 0.0
-        r_aero, r_roll = resist_aero(v, p), resist_mech(v, p)
-        a = -(fb + r_aero + r_roll) / p.m_eff
+        r_aero, r_roll = resist_aero(v, body), resist_mech(v, p)
+        f_chute = 0.5 * p.rho * bm.chute_cda * v * v if t >= bm.chute_delay_s else 0.0
+        a = -(fb + r_aero + r_roll + f_chute) / p.m_eff
         v_new = max(v + a * dt, 0.0)
         v_mid = 0.5 * (v + v_new)
         x += v_mid * dt
         e_disc += fb * v_mid * dt
         e_aero += r_aero * v_mid * dt
         e_roll += r_roll * v_mid * dt
+        e_chute += f_chute * v_mid * dt
         v, t = v_new, t + dt
         if t > 600.0:
             break
     per_disc = e_disc / bm.n_discs
     return dict(dist=x, time=t, ke_trans=0.5 * p.m * (v0_mph * MPH) ** 2, ke_eff=ke0,
-                e_disc=e_disc, e_aero=e_aero, e_roll=e_roll, per_disc=per_disc,
+                e_disc=e_disc, e_aero=e_aero, e_roll=e_roll, e_chute=e_chute, per_disc=per_disc,
                 t_peak_c=bm.t0_c + per_disc / (bm.disc_mass_kg * bm.cp))
 
 
@@ -746,12 +768,15 @@ def report_mission(p: Params) -> dict:
         f_full, *_ = drive_full(v, p)
         fa = f_adh(v, p)
         f_av = min(f_full, fa)
-        rr = resist_mech(v, p) + resist_aero(v, p)
+        rr = resist_mech(v, p) + resist_aero(v, p) + intake_drag(v, p)
         f_hold = max(rr, 1.0)
         print(f"    {mph:4.0f} mph {mph_to_kmh(mph):5.0f} km/h  {f_av/1e3:7.2f} kN  {rr/1e3:7.2f} kN   "
               f"{(f_av-rr)/rr*100:9.0f} %      {fa/1e3:6.2f} kN   {(fa/f_hold-1)*100:9.0f} %")
     print("    * adhesion margin = F_adh / F_to_hold_speed - 1 (headroom for wet/contaminated rail "
           "at that speed).")
+    if p.air_per_fuel > 0.0:
+        print(f"    F_resist includes the drag of taking the combustion air aboard at full firing "
+              f"({intake_drag(170 * MPH, p):.0f} N at 170 mph).")
     if r["adh_limited_until"] is not None:
         print(f"    Adhesion-limited (F_adh < power-limited force) up to {sp(r['adh_limited_until'])}; "
               f"usable adhesion at launch = {f_adh(0.0,p)/1e3:.2f} kN "
@@ -797,16 +822,16 @@ def report_mission(p: Params) -> dict:
     return r
 
 
-def report_sensitivity(base: Params) -> list:
+def report_sensitivity(base: Params, bm: BrakeModel = BrakeModel()) -> list:
     hdr("5. Cd AND RESISTANCE SENSITIVITY (uncapped, power-limited, run to end of bank)")
     print("   Cd    set     t125[s] d125[mi]  t126[s]  t170[s] d170[mi]  peak[mph] (km/h)  "
           "water@170 fuel@170 [kg]  brake175 [km]")
     rows = []
-    for cd in (0.24, 0.30, 0.40, 0.50):
+    for cd in (0.24, 0.30, 0.40, 0.52, 0.60):
         for rs in ("heavy", "light"):
             pp = replace(base, cd=cd, resist=rs)
             r = run_accel(pp, record=False)
-            br = run_brake(pp)
+            br = run_brake(pp, bm)
             e125, e126, e170 = (r["ev"].get(k) for k in ("125", "126", "170"))
             f = lambda e, k: (f"{e[k]:7.1f}" if e else "    n/r")
             fd = lambda e: (f"{e['x']/MILE:7.2f}" if e else "    n/r")
@@ -815,12 +840,16 @@ def report_sensitivity(base: Params) -> list:
                   f"   {r['peak_v']/MPH:7.1f} ({r['peak_v']*3.6:5.0f})   {w}       {br['dist']/1000:5.2f}")
             rows.append((cd, rs, r, br))
     print("  n/r = not reached on the 13 mi model bank.  Peaks above 175 mph exceed the design maximum "
-          "used for braking and structure.")
+          f"used for braking and structure.\n  brake175 credits no more than Cd {bm.cd_max:.2f} of drag, the "
+          "cautious case for stopping, and "
+          + ("includes the drag parachute." if bm.chute_cda > 0.0 else "has no parachute."))
     return rows
 
 
 def report_plausibility(base: Params) -> None:
-    hdr("6. PLAUSIBILITY BANDS (crude rev E review; NOT targets)")
+    # the bands were written for rev E's own body and drag figure, so check the model there
+    base = replace(base, cd=0.30, area=4.1, h_cog=0.794, air_per_fuel=0.0)
+    hdr(f"6. PLAUSIBILITY BANDS (crude rev E review; NOT targets), for rev E's body at its Cd {base.cd:.2f}")
     r = run_accel(base, record=False)
     e125, e170 = r["ev"].get("125"), r["ev"].get("170")
     print(f"  Where the difference comes from (same Cd, {base.resist.upper()} resistance, grade and lead-in in "
@@ -849,20 +878,29 @@ def report_plausibility(base: Params) -> None:
           "torque at N_lock, and clutch slip loss.")
 
 
-def report_brake(p: Params) -> None:
+def report_brake(p: Params, bm: BrakeModel = BrakeModel()) -> None:
     hdr("7. EMERGENCY BRAKING FROM 175 mph (level track)")
-    bm = BrakeModel()
     b = run_brake(p, bm)
     print("  Brake model: 2.0 s application delay; then disc braking limited by wheel-rail adhesion "
           f"mu_b = {bm.wsp_eff:.2f} x mu(v)\n  (mu(0) = {p.mu0*bm.wsp_eff:.3f}, falling with speed), "
           "with the same load-transfer penalty 1/(1+2 mu h/L); disc capacity cap 30 kN;\n  plus "
-          f"aerodynamic drag (Cd {p.cd}, A {p.area} m2) and mechanical rolling resistance ({p.resist.upper()} set).  "
+          f"aerodynamic drag (Cd {min(p.cd, bm.cd_max):.2f}, A {p.area} m2; never more than {bm.cd_max:.2f}, the "
+          f"cautious case) and mechanical rolling resistance ({p.resist.upper()} set).  "
           "No dynamic brake; turbine clutch open.")
     print(f"  Initial KE: {b['ke_trans']/1e6:.1f} MJ translational, {b['ke_eff']/1e6:.1f} MJ with "
           f"rotating inertia (+8 %)")
     print(f"  Stopping distance {dist_s(b['dist'])}   time {b['time']:.0f} s")
     print(f"  Energy split: discs {b['e_disc']/1e6:.1f} MJ, aerodynamic {b['e_aero']/1e6:.1f} MJ, "
           f"rolling {b['e_roll']/1e6:.1f} MJ")
+    if bm.chute_cda > 0.0:
+        no_chute = run_brake(p, replace(bm, chute_cda=0.0))
+        print(f"  Drag parachute (CdA {bm.chute_cda:.1f} m2 assumed, out after {bm.chute_delay_s:.0f} s): takes "
+              f"{b['e_chute']/1e6:.1f} MJ.  Without it (parachute failed): {dist_s(no_chute['dist'])}, "
+              f"{no_chute['per_disc']/1e6:.2f} MJ per disc, ~{no_chute['t_peak_c']:.0f} C")
+        for tag, mu0 in (("damp", 0.10), ("wet", 0.075)):
+            q = replace(p, mu0=mu0)
+            print(f"  {tag.capitalize()} rail (mu0 {mu0}): {dist_s(run_brake(q, bm)['dist'])} with the parachute, "
+                  f"{dist_s(run_brake(q, replace(bm, chute_cda=0.0))['dist'])} without")
     print(f"  {bm.n_discs} discs ({bm.disc_mass_kg:.0f} kg friction ring each, cp {bm.cp:.0f} J/kgK): "
           f"{b['per_disc']/1e6:.2f} MJ per disc, adiabatic peak ~{b['t_peak_c']:.0f} C from "
           f"{bm.t0_c:.0f} C")
@@ -889,28 +927,40 @@ def report_trailing(p: Params, tonnes: float = 240.0) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--cd", type=float, default=0.30)
+    ap.add_argument("--cd", type=float, default=Params.cd, help="drag coefficient")
     ap.add_argument("--set", dest="rset", choices=sorted(RESIST_SETS), default="heavy")
     ap.add_argument("--v-design", type=float, default=Params.v_design_mph)
     ap.add_argument("--lock-frac", type=float, default=Params.lock_frac)
     ap.add_argument("--no-sweep", action="store_true", help="skip the gear-ratio sweep")
     ap.add_argument("--trailing-t", type=float, default=240.0)
+    ap.add_argument("--area", type=float, default=Params.area, help="frontal area, m2")
+    ap.add_argument("--h-cog", type=float, default=Params.h_cog, help="centre-of-gravity height, m")
+    ap.add_argument("--chute-cda", type=float, default=BrakeModel.chute_cda,
+                    help="drag parachute Cd x area for the emergency stop, m2 (0 = none)")
+    ap.add_argument("--no-intake-drag", action="store_true", help="leave out the drag of the combustion air")
     args = ap.parse_args(argv)
+    bm = BrakeModel(chute_cda=args.chute_cda)
 
     print("STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- stoke_bank_sim.py (rev E).  Preliminary concept study; not a "
           "certified design.")
     print("Numbers below are model outputs for the stated assumptions, not measurements.")
     base = finalise(Params(cd=args.cd, resist=args.rset, v_design_mph=args.v_design,
-                           lock_frac=args.lock_frac))
+                           lock_frac=args.lock_frac, area=args.area, h_cog=args.h_cog,
+                           air_per_fuel=0.0 if args.no_intake_drag else Params.air_per_fuel))
+    if ((args.area, args.h_cog, args.chute_cda) != (Params.area, Params.h_cog, BrakeModel.chute_cda)
+            or args.no_intake_drag):
+        print(f"Vehicle overrides: frontal area {args.area:.2f} m2 (default {Params.area}), CoG height "
+              f"{args.h_cog:.3f} m (default {Params.h_cog}), drag parachute CdA {args.chute_cda:.1f} m2, "
+              f"intake drag {'left out' if args.no_intake_drag else 'included'}")
     report_plant(base)
     report_drive(base)
     if not args.no_sweep:
         report_sweep(base)
     mission = replace(base, v_cap=175.0 * MPH)
     r = report_mission(mission)
-    rows = report_sensitivity(base)
+    rows = report_sensitivity(base, bm)
     report_plausibility(base)
-    report_brake(base)
+    report_brake(base, bm)
     report_trailing(base, args.trailing_t)
     hdr(f"SUMMARY (baseline: Cd {base.cd:.2f}, {base.resist.upper()} resistance)")
     r_unc = run_accel(base, record=False)
@@ -921,6 +971,13 @@ def main(argv=None) -> int:
                   f"d = {e['x']/MILE:.2f} mi ({e['x']/1000:.2f} km)")
         else:
             print(f"  {mph:g} mph: not reached")
+    flat = run_accel(replace(base, grade=0.0))["ev"]
+    print("  Water used and the same run on level track (no gradient):")
+    for mph in ("126", "170"):
+        down, level = r_unc["ev"].get(mph), flat.get(mph)
+        if down and level:
+            print(f"    {mph} mph: down the bank {down['water']:.0f} kg of water;  level track t = {level['t']:.1f} s, "
+                  f"d = {level['x']/1000:.2f} km, {level['water']:.0f} kg of water")
     kg_lb = 2.20462262
     e170 = r_unc["ev"].get("170")
     if e170:
@@ -931,13 +988,16 @@ def main(argv=None) -> int:
     print(f"  Peak speed over the 13 mi model bank (uncapped): {sp(r_unc['peak_v'])}")
     v170 = 170.0 * MPH
     f_av170 = min(drive_full(v170, base)[0], f_adh(v170, base))
-    rr170 = resist_mech(v170, base) + resist_aero(v170, base)
+    rr170 = resist_mech(v170, base) + resist_aero(v170, base) + intake_drag(v170, base)
     print(f"  At 170 mph, level track: tractive margin {(f_av170-rr170)/rr170*100:.0f} % "
           f"({f_av170/1e3:.2f} kN against {rr170/1e3:.2f} kN; {f_av170*0.2248089:,.0f} lbf against "
           f"{rr170*0.2248089:,.0f} lbf); adhesion margin {(f_adh(v170, base)/rr170-1)*100:.0f} %")
-    b = run_brake(base)
+    b = run_brake(base, bm)
     print(f"  Emergency stop from 175 mph (dry): {dist_s(b['dist'])} in {b['time']:.0f} s; "
           f"{b['per_disc']/1e6:.2f} MJ per disc, adiabatic peak ~{b['t_peak_c']:.0f} C")
+    if bm.chute_cda > 0.0:
+        nc = run_brake(base, replace(bm, chute_cda=0.0))
+        print(f"    with the drag parachute; without it {dist_s(nc['dist'])}, ~{nc['t_peak_c']:.0f} C")
     print(f"  Vehicle: {base.m:,.0f} kg ({base.m*kg_lb:,.0f} lb) operating mass; "
           f"endurance at full flow: water {1200.0/base.cycle.mdot_full/60:.1f} min, fuel "
           f"{base.fuel_kg/cycle_properties(base.cycle)['fuel_kg_s']/60:.1f} min (single-run vehicle)")

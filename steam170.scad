@@ -23,13 +23,13 @@
 GAUGE = 1.435;  // standard gauge, m
 RAIL_HEAD_W = 0.070;  // m
 RAIL_H = 0.150;  // m (shown below railhead)
-RAIL_LEN = 11.0;  // m, reference length
+RAIL_LEN = 12.0;  // m, reference length
 // Vehicle envelope
-BODY_L = 8.55;  // shell length, m
+BODY_L = 9.50;  // shell length, m (cab variant: 0.475 m added at each end for crush zones)
 BODY_W = 2.28;  // overall width, m
-BODY_H = 1.88;  // height above rail, m
-LOA = 9.75;  // length over buffers, m
-HALF_L = BODY_L / 2;  // body end, x = +/-4.275
+BODY_H = 2.10;  // height above rail at the top of the cockpit canopy, m
+LOA = 10.70;  // length over buffers, m
+HALF_L = BODY_L / 2;  // body end, x = +/-4.75
 // Bogies and wheels
 BOGIE_X = 2.8;  // bogie centres at x = +/-BOGIE_X
 WB = 2.2;  // bogie wheelbase
@@ -153,13 +153,62 @@ COUPLER_HW = 0.060;
 COUPLER_Z0 = 1.000;
 COUPLER_Z1 = 1.120;
 COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2;
-// Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.65, 1.34); spec x = -0.90, moved forward with the thermal shield
-// to balance the heavier boilers (mass from boiler_sizing.py)
-BOIL_CX = -0.65;
+// Boilers: two casings side by side, 2.34 x 0.89 x 0.64 each, holding two once-through coils apiece (spec: four units in
+// a 1.6 x 1.8 x 0.64 block at x = -0.90, which leaves no room for a burner).  A gas-tight dividing wall across the middle
+// of each casing gives every boiler its own sealed chamber, so a burner that goes out cannot fill a space that its
+// neighbour is firing into.  Along x from each end: insulation, burner box, flame space, tube banks, its own gas outlet,
+// then the dividing wall.  Each burner covers the end, floor and both sides of its flame space; the roof of that space
+// is an explosion relief panel venting through the body roof.
+BOIL_CX = -0.51;
 BOIL_CZ = 1.34;
-BOIL_L = 1.6;
 BOIL_W = 1.8;
 BOIL_H = 0.64;
+BOIL_INS = 0.05;  // casing and insulation thickness
+BURN_D = 0.06;  // air-and-gas box behind each burner face
+FLAME_L = 0.40;  // flame space between the end burner and the first tube row
+BANK_L = 0.60;  // tube bank depth along the gas flow (boiler_sizing.py)
+OUTLET_L = 0.12;  // the two gas outlets of a casing together with the dividing wall between them
+DIV_T = 0.02;  // dividing wall: double skin with insulation
+BOIL_L = 2.34;  // = 2 x (BOIL_INS + BURN_D + FLAME_L + BANK_L) + OUTLET_L
+FACE_W = 0.65;  // tube bank width (along the tubes, across the vehicle) and height
+FACE_H = 0.40;
+// Combustion air: a fan each side beside the turbine draws through a side grille and feeds a duct running back past
+// both burners of that casing.  Flue: its own passage through the roof for each boiler.  LPG vaporiser behind the shield.
+FAN_X0 = 1.15;
+FAN_X1 = 1.65;
+FAN_Y0 = 0.55;
+FAN_Y1 = 1.08;
+FAN_Z0 = 1.10;
+FAN_Z1 = 1.55;
+AIRD_X0 = -1.66;
+AIRD_Y0 = 0.92;
+AIRD_Y1 = 1.08;
+AIRD_Z0 = 1.30;  // high enough to leave room below for the gas pipe sleeve
+AIRD_Z1 = 1.64;
+GRILLE_X0 = 1.17;  // air intake grille, flush in the body side
+GRILLE_X1 = 1.63;
+GRILLE_Z0 = 1.14;
+GRILLE_Z1 = 1.52;
+VAP_X0 = -2.22;
+VAP_X1 = -1.94;
+VAP_HW = 0.35;
+VAP_Z0 = 1.05;
+VAP_Z1 = 1.40;
+// Gas safety: a valve unit above the vaporiser (for each burner two shut-off valves in series with a vent between, plus
+// the controls and detectors) and a ventilated sleeve carrying the gas pipes along the cool outer side, under the air duct.
+GASV_X0 = -2.22;
+GASV_X1 = -1.94;
+GASV_HW = 0.35;
+GASV_Z0 = 1.43;
+GASV_Z1 = 1.62;
+GASL_X0 = -1.98;  // sleeve from beside the valve unit forward to the front burner
+GASL_X1 = 0.62;
+GASL_Y0 = 0.95;
+GASL_Y1 = 1.01;
+GASL_Z0 = 1.23;
+GASL_Z1 = 1.27;
+GSTUB_X1 = -1.92;  // cross-piece from beside the vaporiser out to the sleeve
+GSTUB_Y0 = 0.38;
 // Turbine 0.8 x 0.5 x 0.5 at (+1.45, 1.30)
 TURB_CX = 1.45;
 TURB_CZ = 1.30;
@@ -190,8 +239,9 @@ TANK_UNIT_W = 0.80;  // spec 0.75; widened so the split tank holds 1,200 kg (40 
 // thickness plus 2 x CLR, centred on the flange.
 TANK_RELIEF_D = 0.030;
 TANK_RELIEF_Z1 = 0.62;
-// LPG tanks 0.9 x 1.6 x 0.34 at (-3.55, 1.20); spec x = -3.70, moved forward to balance the longer cab
-LPG_CX = -3.55;
+// LPG tanks 0.9 x 1.6 x 0.34 at (-3.40, 1.20); spec x = -3.70, moved forward to balance the cab end, which also
+// puts more structure between them and the tail
+LPG_CX = -3.40;
 LPG_CZ = 1.20;
 LPG_L = 0.9;
 LPG_W = 1.6;
@@ -202,41 +252,41 @@ ABRK_CZ = 1.25;
 ABRK_L = 0.4;
 ABRK_W = 1.8;
 ABRK_H = 0.4;
-// Front ballast pocket (lead): x 0.60..1.20, z 0.225..0.375
-BAL_X0 = 0.60;
+// Front ballast pocket (lead): x 1.04..1.20, z 0.225..0.375 (short: the safety systems took most of the ballast)
+BAL_X0 = 1.04;
 BAL_X1 = 1.20;
 BAL_W = 2.0;  // spec 1.8; widened so the lead fits at 92 % fill (40 mm to the girders)
 BAL_Z0 = 0.225;
 BAL_Z1 = 0.375;
-// Instrumentation: two racks in the cab, outboard of the crew
+// Instrumentation, train protection and event recorder: two racks in the cab, outboard of the crew
 INS_X0 = 2.42;
 INS_X1 = 3.32;
 INS_Y0 = 0.67;
 INS_Y1 = 0.97;
 INS_Z0 = 1.02;
-INS_Z1 = 1.32;
-// Cab: raised floor (floor top 1.00 m), crew semi-reclined with their feet forward in the nose
-CAB_X0 = 2.33;  // rear bulkhead, 30 mm ahead of the air brake equipment
-CAB_X1 = 3.85;
+INS_Z1 = 1.42;
+// Cab: raised floor (floor top 1.00 m), crew in reclined bucket seats under a raised canopy
+CAB_X0 = 2.36;  // cab face of the fire bulkhead
+CAB_X1 = 4.00;  // front of the survival cell (footwell)
 CAB_HW = 1.00;
 CAB_Z0 = 1.02;
-CAB_Z1 = 1.50;
+CAB_Z1 = 1.46;
 // Crew boxes, one set each side, back to front: trunk and head, thigh, shank, foot
 CREW_Y0 = 0.08;
 CREW_Y1 = 0.64;
 CREW_Z0 = 1.04;  // seat surface
-CREW_B_X0 = 2.37;
-CREW_B_X1 = 3.20;
-CREW_B_Z1 = 1.76;
-CREW_T_X1 = 3.60;
-CREW_T_Z1 = 1.40;
-CREW_S_X1 = 4.00;
-CREW_S_Z1 = 1.36;
-CREW_F_X1 = 4.17;
-CREW_F_Z1 = 1.31;
+CREW_B_X0 = 2.39;
+CREW_B_X1 = 3.15;
+CREW_B_Z1 = 2.02;
+CREW_T_X1 = 3.52;
+CREW_T_Z1 = 1.49;
+CREW_S_X1 = 3.84;
+CREW_S_Z1 = 1.43;
+CREW_F_X1 = 3.99;
+CREW_F_Z1 = 1.33;
 // Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
-SHLD_X0 = -1.67;
-SHLD_X1 = -1.47;
+SHLD_X0 = -1.90;
+SHLD_X1 = -1.70;
 SHLD_HW = 0.92;
 SHLD_Z0 = 1.02;
 SHLD_Z1 = 1.66;
@@ -246,20 +296,20 @@ LANE_Z0 = 1.02;
 LANE_Z1 = 1.20;
 BATT_X0 = -2.20;
 BATT_X1 = -1.60;
-PUMP_X0 = -1.58;
-PUMP_X1 = -1.22;
+PUMP_X0 = -0.97;
+PUMP_X1 = -0.61;
 // Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030;  // wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88;
 ROOF_TAIL_Z = 1.50;  // roof height at the tail end
 ROOF_NOSE_Z = 1.30;  // roof height at the nose tip
 X_TAIL_TAPER = -3.00;  // tail roof/plan taper starts here
-X_NOSE_TAPER = 3.30;  // nose roof/plan taper starts here
+X_NOSE_TAPER = 3.00;  // nose roof/plan taper starts here (a longer, shallower nose)
 HW_FULL = 1.14;  // half width, BODY_W/2
 X_TAIL_CH = -3.60;  // tail plan chamfer starts here (after the gentle taper)
 HW_TAIL_CH = 1.10;  // half width where the tail chamfer starts
 HW_TAIL = 0.90;  // half width at the tail end face
-X_NOSE_CH = 3.95;  // nose plan chamfer starts here (clear of the cab front, x 3.85)
+X_NOSE_CH = 4.30;  // nose plan chamfer starts here (clear of the cab front, x 4.00)
 HW_NOSE_CH = 1.04;  // half width where the nose chamfer starts
 HW_NOSE = 0.70;  // half width at the nose end face (about 46 degree corner chamfer)
 DECK_EDGE = 0.010;  // deck outline inset from the shell skin
@@ -271,13 +321,56 @@ DUCT_X1 = 1.55;
 DUCT_HW = 0.10;
 DUCT_Z0 = 1.57;
 GLASS_T = 0.008;
-WS_X0 = 3.45;  // windscreen strip along the nose slope
-WS_X1 = 3.95;
-WS_HW = 0.65;
-SW_X0 = 2.45;  // side windows, beside the crew's heads
-SW_X1 = 3.05;
-SW_Z0 = 1.50;
-SW_Z1 = 1.74;
+WS_X0 = 3.34;  // windscreen on the sloping front of the cockpit canopy
+WS_X1 = 4.00;
+WS_HW = 0.62;
+SW_X0 = 2.45;  // lower side windows in the body side
+SW_X1 = 3.10;
+SW_Z0 = 1.48;
+SW_Z1 = 1.72;
+// Cockpit canopy: a narrow raised roof over the two crew, faired into the body roof
+CAN_HW = 0.80;  // half width
+CAN_Z = 2.10;  // top
+CAN_X0 = 1.75;  // rear fairing leaves the body roof here
+CAN_X1 = 2.35;  // full height from here
+CAN_X2 = 3.30;  // front face starts here
+CAN_X3 = 4.15;  // front face runs down into the nose roof
+CAN_Z3 = 1.45;
+CSW_X0 = 2.50;  // canopy side windows
+CSW_X1 = 3.25;
+CSW_Z0 = 1.91;
+CSW_Z1 = 2.03;
+HATCH_X0 = 2.42;  // escape hatch panel in the canopy top
+HATCH_X1 = 3.22;
+HATCH_HW = 0.68;
+HEAD_CLR = 0.075;  // least helmet headroom allowed
+// Safety systems: the envelopes are space allowances, not designs
+BKHD_X0 = 2.32;  // fire and blast bulkhead between the plant and the cab
+BKHD_X1 = 2.34;
+BKHD_HW = 0.95;
+BKHD_Z0 = 1.02;
+BKHD_Z1 = 1.85;
+BKHD_TOP_HW = 0.72;  // its upper part, inside the canopy
+BKHD_TOP_Z1 = 2.03;
+CRUSH_X0 = 4.07;  // crash absorbers run from here to the headstock, at both ends
+CRUSH_Y0 = 0.45;
+CRUSH_Y1 = 0.65;
+CRUSH_Z0 = 1.02;
+CRUSH_Z1 = 1.22;
+FIRE_X0 = -2.88;  // fire suppression bottles and crew breathing air
+FIRE_X1 = -2.34;
+FIRE_HW = 0.50;
+FIRE_Z0 = 1.02;
+FIRE_Z1 = 1.30;
+CHUTE_X0 = -4.64;  // drag parachute canister at the tail
+CHUTE_X1 = -4.40;
+CHUTE_HW = 0.25;
+CHUTE_Z0 = 1.12;
+CHUTE_Z1 = 1.38;
+VENT_X0 = -0.10;  // boiler safety-valve vent through the roof, clear of the flue slots
+VENT_X1 = 0.10;
+VENT_HW = 0.08;
+VENT_Z0 = 1.68;
 // Mass-model constants
 G0 = 9.81;
 OPERATING_MASS = 20000.0;  // kg, ceiling
@@ -288,6 +381,7 @@ ADHESION_MU = 0.15;
 // ---- hull envelope: shell skin roof height and half width, piecewise linear in x ----
 ROOF_PTS = [[-HALF_L, ROOF_TAIL_Z], [X_TAIL_TAPER, ROOF_FULL_Z], [X_NOSE_TAPER, ROOF_FULL_Z], [HALF_L, ROOF_NOSE_Z]];
 HW_PTS   = [[-HALF_L, HW_TAIL], [X_TAIL_CH, HW_TAIL_CH], [X_TAIL_TAPER, HW_FULL], [X_NOSE_TAPER, HW_FULL], [X_NOSE_CH, HW_NOSE_CH], [HALF_L, HW_NOSE]];
+CAN_PTS  = [[CAN_X0, ROOF_FULL_Z], [CAN_X1, CAN_Z], [CAN_X2, CAN_Z], [CAN_X3, CAN_Z3]];
 
 function interp(p, x, i = 0) =
     x <= p[0][0] ? p[0][1] :
@@ -296,6 +390,9 @@ function interp(p, x, i = 0) =
     interp(p, x, i + 1);
 function roof_z(x) = interp(ROOF_PTS, x);
 function half_w(x) = interp(HW_PTS, x);
+function canopy_z(x) = (x >= CAN_X0 && x <= CAN_X3) ? interp(CAN_PTS, x) : 0;
+// skin height above a point at x whose widest edge is ym: the canopy only helps inside its own walls
+function top_z(x, ym) = ym <= CAN_HW - SHELL_T + 1e-6 ? max(roof_z(x), canopy_z(x)) : roof_z(x);
 
 // ---- CHECKED ENVELOPE TABLE: [name, group, tag, kind, v1..v6, inside]
 //   box: v = x0 x1 y0 y1 z0 z1        cyl (axis along y): v = xc zc R y0 y1 0
@@ -410,10 +507,24 @@ SOLIDS = [
   ["shaft_R1", "driveline", "shaft", "box", -(AXLE_IN-FD_HL), GBOX_CX-GBOX_L/2, -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
   ["shaft_F2", "driveline", "shaft", "box", AXLE_IN+FD_HL, AXLE_OUT-FD_HL, -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
   ["shaft_R2", "driveline", "shaft", "box", -(AXLE_OUT-FD_HL), -(AXLE_IN+FD_HL), -SHAFT_R, SHAFT_R, WHEEL_R-SHAFT_R, WHEEL_R+SHAFT_R, false],
-  ["boiler_1_P", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX-CLR/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
-  ["boiler_1_N", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX-CLR/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
-  ["boiler_2_P", "equip", "boiler", "box", BOIL_CX+CLR/2, BOIL_CX+BOIL_L/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
-  ["boiler_2_N", "equip", "boiler", "box", BOIL_CX+CLR/2, BOIL_CX+BOIL_L/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["boiler_P", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["boiler_N", "equip", "boiler", "box", BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ+BOIL_H/2, true],
+  ["fan_P", "equip", "fan", "box", FAN_X0, FAN_X1, FAN_Y0, FAN_Y1, FAN_Z0, FAN_Z1, true],
+  ["fan_N", "equip", "fan", "box", FAN_X0, FAN_X1, -(FAN_Y1), -(FAN_Y0), FAN_Z0, FAN_Z1, true],
+  ["airduct_P", "equip", "airduct", "box", AIRD_X0, FAN_X0, AIRD_Y0, AIRD_Y1, AIRD_Z0, AIRD_Z1, true],
+  ["airduct_N", "equip", "airduct", "box", AIRD_X0, FAN_X0, -(AIRD_Y1), -(AIRD_Y0), AIRD_Z0, AIRD_Z1, true],
+  ["flue_P", "equip", "flue", "box", BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["flue_N", "equip", "flue", "box", BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["vaporiser", "equip", "vaporiser", "box", VAP_X0, VAP_X1, -VAP_HW, VAP_HW, VAP_Z0, VAP_Z1, true],
+  ["relief_R_P", "equip", "relief", "box", BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D, BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D+FLAME_L, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["relief_R_N", "equip", "relief", "box", BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D, BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D+FLAME_L, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["relief_F_P", "equip", "relief", "box", BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D-FLAME_L, BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["relief_F_N", "equip", "relief", "box", BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D-FLAME_L, BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z, false],
+  ["gasvalves", "equip", "gasvalves", "box", GASV_X0, GASV_X1, -GASV_HW, GASV_HW, GASV_Z0, GASV_Z1, true],
+  ["gasline_P", "equip", "gasline", "box", GASL_X0, GASL_X1, GASL_Y0, GASL_Y1, GASL_Z0, GASL_Z1, true],
+  ["gasline_N", "equip", "gasline", "box", GASL_X0, GASL_X1, -(GASL_Y1), -(GASL_Y0), GASL_Z0, GASL_Z1, true],
+  ["gasstub_P", "equip", "gasstub", "box", GASL_X0, GSTUB_X1, GSTUB_Y0, GASL_Y0, GASL_Z0, GASL_Z1, true],
+  ["gasstub_N", "equip", "gasstub", "box", GASL_X0, GSTUB_X1, -(GASL_Y0), -(GSTUB_Y0), GASL_Z0, GASL_Z1, true],
   ["turbine", "equip", "turbine", "box", TURB_CX-TURB_L/2, TURB_CX+TURB_L/2, -TURB_W/2, TURB_W/2, TURB_CZ-TURB_H/2, TURB_CZ+TURB_H/2, true],
   ["clutch", "equip", "clutch", "box", CLUT_CX-CLUT_L/2, CLUT_CX+CLUT_L/2, -CLUT_W/2, CLUT_W/2, CLUT_CZ-CLUT_H/2, CLUT_CZ+CLUT_H/2, true],
   ["gearbox", "equip", "gearbox", "box", GBOX_CX-GBOX_L/2, GBOX_CX+GBOX_L/2, -GBOX_W/2, GBOX_W/2, GBOX_CZ-GBOX_H/2, GBOX_CZ+GBOX_H/2, true],
@@ -439,6 +550,15 @@ SOLIDS = [
   ["pump_P", "equip", "pump", "box", PUMP_X0, PUMP_X1, LANE_Y0, LANE_Y1, LANE_Z0, LANE_Z1, true],
   ["pump_N", "equip", "pump", "box", PUMP_X0, PUMP_X1, -(LANE_Y1), -(LANE_Y0), LANE_Z0, LANE_Z1, true],
   ["duct", "equip", "duct", "box", DUCT_X0, DUCT_X1, -DUCT_HW, DUCT_HW, DUCT_Z0, ROOF_FULL_Z, false],
+  ["crush_F_P", "equip", "crush", "box", CRUSH_X0, HALF_L-HS_T-CLR, CRUSH_Y0, CRUSH_Y1, CRUSH_Z0, CRUSH_Z1, true],
+  ["crush_F_N", "equip", "crush", "box", CRUSH_X0, HALF_L-HS_T-CLR, -(CRUSH_Y1), -(CRUSH_Y0), CRUSH_Z0, CRUSH_Z1, true],
+  ["crush_R_P", "equip", "crush", "box", -(HALF_L-HS_T-CLR), -CRUSH_X0, CRUSH_Y0, CRUSH_Y1, CRUSH_Z0, CRUSH_Z1, true],
+  ["crush_R_N", "equip", "crush", "box", -(HALF_L-HS_T-CLR), -CRUSH_X0, -(CRUSH_Y1), -(CRUSH_Y0), CRUSH_Z0, CRUSH_Z1, true],
+  ["bulkhead", "equip", "bulkhead", "box", BKHD_X0, BKHD_X1, -BKHD_HW, BKHD_HW, BKHD_Z0, BKHD_Z1, true],
+  ["bulkheadtop", "equip", "bulkhead", "box", BKHD_X0, BKHD_X1, -BKHD_TOP_HW, BKHD_TOP_HW, BKHD_Z1+CLR, BKHD_TOP_Z1, true],
+  ["firesys", "equip", "firesys", "box", FIRE_X0, FIRE_X1, -FIRE_HW, FIRE_HW, FIRE_Z0, FIRE_Z1, true],
+  ["chute", "equip", "chute", "box", CHUTE_X0, CHUTE_X1, -CHUTE_HW, CHUTE_HW, CHUTE_Z0, CHUTE_Z1, true],
+  ["vent", "equip", "vent", "box", VENT_X0, VENT_X1, -VENT_HW, VENT_HW, VENT_Z0, ROOF_FULL_Z, false],
   ["skirt_P", "skirt", "skirt", "box", -GIRD_X, GIRD_X, SKIRT_Y0, SKIRT_Y1, SKIRT_Z0, KEEP_Z, false],
   ["skirt_N", "skirt", "skirt", "box", -GIRD_X, GIRD_X, -(SKIRT_Y1), -(SKIRT_Y0), SKIRT_Z0, KEEP_Z, false],
   ["shellenv", "shell", "shellenv", "box", -HALF_L, HALF_L, -HW_FULL, HW_FULL, KEEP_Z, ROOF_FULL_Z, false],
@@ -577,6 +697,84 @@ DETAILS = [
   ["coupler_R", "buffers", "coupler", "polyy", [-(COUPLER_HW-0.020), COUPLER_HW-0.020, [[-(HALF_L+0), COUPLER_ZC+(-0.030)], [-(HALF_L+0.280), COUPLER_ZC+(-0.030)], [-(HALF_L+0.300), COUPLER_ZC+(-0.060)], [-(HALF_L+COUPLER_L), COUPLER_ZC+(-0.060)], [-(HALF_L+COUPLER_L), COUPLER_ZC+(0.060)], [-(HALF_L+COUPLER_L-0.040), COUPLER_ZC+(0.060)], [-(HALF_L+COUPLER_L-0.040), COUPLER_ZC+(0.000)], [-(HALF_L+COUPLER_L-0.090), COUPLER_ZC+(0.000)], [-(HALF_L+COUPLER_L-0.090), COUPLER_ZC+(0.030)], [-(HALF_L+0), COUPLER_ZC+(0.030)]]], ["coupler_R"]],
   ["deck_F", "chassis", "deck", "polyz", [KEEP_Z, DECK_Z1, [[DECK_X0, min(DECK_HW,half_w(DECK_X0)-DECK_EDGE)], [X_NOSE_TAPER, min(DECK_HW,half_w(X_NOSE_TAPER)-DECK_EDGE)], [X_NOSE_CH, min(DECK_HW,half_w(X_NOSE_CH)-DECK_EDGE)], [HALF_L-HS_T, min(DECK_HW,half_w(HALF_L-HS_T)-DECK_EDGE)], [HALF_L-HS_T, -(min(DECK_HW,half_w(HALF_L-HS_T)-DECK_EDGE))], [X_NOSE_CH, -(min(DECK_HW,half_w(X_NOSE_CH)-DECK_EDGE))], [X_NOSE_TAPER, -(min(DECK_HW,half_w(X_NOSE_TAPER)-DECK_EDGE))], [DECK_X0, -(min(DECK_HW,half_w(DECK_X0)-DECK_EDGE))]]], ["deck_F"]],
   ["deck_R", "chassis", "deck", "polyz", [KEEP_Z, DECK_Z1, [[-(HALF_L-HS_T), min(DECK_HW,half_w(-(HALF_L-HS_T))-DECK_EDGE)], [X_TAIL_CH, min(DECK_HW,half_w(X_TAIL_CH)-DECK_EDGE)], [X_TAIL_TAPER, min(DECK_HW,half_w(X_TAIL_TAPER)-DECK_EDGE)], [-(DECK_X0), min(DECK_HW,half_w(-(DECK_X0))-DECK_EDGE)], [-(DECK_X0), -(min(DECK_HW,half_w(-(DECK_X0))-DECK_EDGE))], [X_TAIL_TAPER, -(min(DECK_HW,half_w(X_TAIL_TAPER)-DECK_EDGE))], [X_TAIL_CH, -(min(DECK_HW,half_w(X_TAIL_CH)-DECK_EDGE))], [-(HALF_L-HS_T), -(min(DECK_HW,half_w(-(HALF_L-HS_T))-DECK_EDGE))]]], ["deck_R"]],
+  ["casing_floor_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, CLR/2, BOIL_W/2, BOIL_CZ-BOIL_H/2, BOIL_CZ-BOIL_H/2+BOIL_INS], ["boiler_P"]],
+  ["casing_floor_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, -(BOIL_W/2), -(CLR/2), BOIL_CZ-BOIL_H/2, BOIL_CZ-BOIL_H/2+BOIL_INS], ["boiler_N"]],
+  ["casing_roof_mid_in_P", "equip", "casing", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, CLR/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_mid_in_N", "equip", "casing", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["casing_roof_mid_out_P", "equip", "casing", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_mid_out_N", "equip", "casing", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX+OUTLET_L/2, -(BOIL_W/2), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["casing_side_in_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, CLR/2, CLR/2+BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["casing_side_in_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, -(CLR/2+BOIL_INS), -(CLR/2), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_side_out_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, BOIL_W/2-BOIL_INS, BOIL_W/2, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["casing_side_out_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX+BOIL_L/2, -(BOIL_W/2), -(BOIL_W/2-BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_end_R_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX-BOIL_L/2+BOIL_INS, CLR/2+BOIL_INS, BOIL_W/2-BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["casing_end_R_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2, BOIL_CX-BOIL_L/2+BOIL_INS, -(BOIL_W/2-BOIL_INS), -(CLR/2+BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_end_F_P", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-BOIL_INS, BOIL_CX+BOIL_L/2, CLR/2+BOIL_INS, BOIL_W/2-BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["casing_end_F_N", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-BOIL_INS, BOIL_CX+BOIL_L/2, -(BOIL_W/2-BOIL_INS), -(CLR/2+BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["burner_R_end_P", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_R_end_N", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["burner_R_floor_P", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D], ["boiler_P"]],
+  ["burner_R_floor_N", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D], ["boiler_N"]],
+  ["burner_R_in_P", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+BOIL_INS, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_R_in_N", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), -(CLR/2+BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_roof_R_edge_in_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_R_edge_in_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["burner_R_out_P", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_W/2-BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_R_out_N", "equip", "burner", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(BOIL_W/2-BOIL_INS), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_roof_R_edge_out_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_R_edge_out_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(BOIL_W/2), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["relpanel_R_P", "equip", "relpanel", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["relpanel_R_N", "equip", "relpanel", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["relhatch_R_P", "equip", "relhatch", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, ROOF_FULL_Z-SHELL_T, ROOF_FULL_Z], ["relief_R_P"]],
+  ["relhatch_R_N", "equip", "relhatch", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), ROOF_FULL_Z-SHELL_T, ROOF_FULL_Z], ["relief_R_N"]],
+  ["casing_roof_R_cap_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(0), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), CLR/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_R_cap_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(0), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D), -(BOIL_W/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["casing_roof_R_bank_P", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), BOIL_CX-BOIL_L/2+(BOIL_L/2-OUTLET_L/2), CLR/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_R_bank_N", "equip", "casing", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), BOIL_CX-BOIL_L/2+(BOIL_L/2-OUTLET_L/2), -(BOIL_W/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["coilsh_R_P", "equip", "coilsh", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coilsh_R_N", "equip", "coilsh", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["coilev_R_P", "equip", "coilev", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coilev_R_N", "equip", "coilev", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["coileco_R_P", "equip", "coileco", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29+BANK_L-0.36), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coileco_R_N", "equip", "coileco", "box", [BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), BOIL_CX-BOIL_L/2+(BOIL_INS+BURN_D+FLAME_L+0.07+0.29+BANK_L-0.36), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["burner_F_end_P", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), BOIL_CX+BOIL_L/2-(BOIL_INS), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_F_end_N", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), BOIL_CX+BOIL_L/2-(BOIL_INS), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["burner_F_floor_P", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D], ["boiler_P"]],
+  ["burner_F_floor_N", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D], ["boiler_N"]],
+  ["burner_F_in_P", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+BOIL_INS, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_F_in_N", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), -(CLR/2+BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_roof_F_edge_in_P", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_F_edge_in_N", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["burner_F_out_P", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_W/2-BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["burner_F_out_N", "equip", "burner", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(BOIL_W/2-BOIL_INS), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), BOIL_CZ-BOIL_H/2+BOIL_INS+BURN_D, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["casing_roof_F_edge_out_P", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_F_edge_out_N", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(BOIL_W/2), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["relpanel_F_P", "equip", "relpanel", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["relpanel_F_N", "equip", "relpanel", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["relhatch_F_P", "equip", "relhatch", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, ROOF_FULL_Z-SHELL_T, ROOF_FULL_Z], ["relief_F_P"]],
+  ["relhatch_F_N", "equip", "relhatch", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), ROOF_FULL_Z-SHELL_T, ROOF_FULL_Z], ["relief_F_N"]],
+  ["casing_roof_F_cap_P", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), BOIL_CX+BOIL_L/2-(0), CLR/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_F_cap_N", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D), BOIL_CX+BOIL_L/2-(0), -(BOIL_W/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["casing_roof_F_bank_P", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_L/2-OUTLET_L/2), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), CLR/2, BOIL_W/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["casing_roof_F_bank_N", "equip", "casing", "box", [BOIL_CX+BOIL_L/2-(BOIL_L/2-OUTLET_L/2), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), -(BOIL_W/2), -(CLR/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["coilsh_F_P", "equip", "coilsh", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coilsh_F_N", "equip", "coilsh", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["coilev_F_P", "equip", "coilev", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coilev_F_N", "equip", "coilev", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["coileco_F_P", "equip", "coileco", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29+BANK_L-0.36), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_P"]],
+  ["coileco_F_N", "equip", "coileco", "box", [BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29+BANK_L-0.36), BOIL_CX+BOIL_L/2-(BOIL_INS+BURN_D+FLAME_L+0.07+0.29), -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ-FACE_H/2, BOIL_CZ+FACE_H/2], ["boiler_N"]],
+  ["divider_P", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, CLR/2+BOIL_INS, BOIL_W/2-BOIL_INS, BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_P"]],
+  ["divider_N", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, -(BOIL_W/2-BOIL_INS), -(CLR/2+BOIL_INS), BOIL_CZ-BOIL_H/2+BOIL_INS, BOIL_CZ+BOIL_H/2-BOIL_INS], ["boiler_N"]],
+  ["divider_top_P", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_P"]],
+  ["divider_top_N", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2-BOIL_INS, BOIL_CZ+BOIL_H/2], ["boiler_N"]],
+  ["divider_flue_P", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_P"]],
+  ["divider_flue_N", "equip", "divider", "box", [BOIL_CX-DIV_T/2, BOIL_CX+DIV_T/2, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_N"]],
+  ["flue_aft_P", "equip", "flue", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX-DIV_T/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_P"]],
+  ["flue_aft_N", "equip", "flue", "box", [BOIL_CX-OUTLET_L/2, BOIL_CX-DIV_T/2, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_N"]],
+  ["flue_fore_P", "equip", "flue", "box", [BOIL_CX+DIV_T/2, BOIL_CX+OUTLET_L/2, CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2, CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2, BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_P"]],
+  ["flue_fore_N", "equip", "flue", "box", [BOIL_CX+DIV_T/2, BOIL_CX+OUTLET_L/2, -(CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2), -(CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2), BOIL_CZ+BOIL_H/2, ROOF_FULL_Z], ["flue_N"]],
+  ["fan_P", "equip", "fan", "cyl", [(FAN_X0+FAN_X1)/2, (FAN_Z0+FAN_Z1)/2, (FAN_Z1-FAN_Z0)/2, FAN_Y0, FAN_Y1], ["fan_P"]],
+  ["fan_N", "equip", "fan", "cyl", [(FAN_X0+FAN_X1)/2, (FAN_Z0+FAN_Z1)/2, (FAN_Z1-FAN_Z0)/2, -(FAN_Y1), -(FAN_Y0)], ["fan_N"]],
   ["tank_main_P", "equip", "tank", "box", [TANK_X0+TANK_RELIEF_D, TANK_X1, TUNNEL_W/2, TUNNEL_W/2+TANK_UNIT_W, TANK_Z0, TANK_Z1], ["tank_P"]],
   ["tank_main_N", "equip", "tank", "box", [TANK_X0+TANK_RELIEF_D, TANK_X1, -(TUNNEL_W/2+TANK_UNIT_W), -(TUNNEL_W/2), TANK_Z0, TANK_Z1], ["tank_N"]],
   ["tank_face_in_P", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, TUNNEL_W/2, (WHEEL_Y0-CLR), TANK_Z0, TANK_Z1], ["tank_P"]],
@@ -586,16 +784,16 @@ DETAILS = [
   ["tank_face_top_P", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, (WHEEL_Y0-CLR), (WHEEL_Y0+FLANGE_T+CLR), TANK_RELIEF_Z1, TANK_Z1], ["tank_P"]],
   ["tank_face_top_N", "equip", "tank", "box", [TANK_X0, TANK_X0+TANK_RELIEF_D, -((WHEEL_Y0+FLANGE_T+CLR)), -((WHEEL_Y0-CLR)), TANK_RELIEF_Z1, TANK_Z1], ["tank_N"]],
 ];
-REPLACED = ["wheel_F_in_P_tread", "wheel_F_in_P_flange", "wheel_F_in_N_tread", "wheel_F_in_N_flange", "axle_F_in", "axlebox_F_in_P", "axlebox_F_in_N", "pspring_F_in_P", "pspring_F_in_N", "pdamp_F_in_P", "pdamp_F_in_N", "fd_F_in", "disc_F_in_P", "disc_F_in_N", "calliper_F_in_P", "calliper_F_in_N", "wheel_F_out_P_tread", "wheel_F_out_P_flange", "wheel_F_out_N_tread", "wheel_F_out_N_flange", "axle_F_out", "axlebox_F_out_P", "axlebox_F_out_N", "pspring_F_out_P", "pspring_F_out_N", "pdamp_F_out_P", "pdamp_F_out_N", "fd_F_out", "disc_F_out_P", "disc_F_out_N", "calliper_F_out_P", "calliper_F_out_N", "sframe_F_P", "sframe_F_N", "bolster_F", "sec_F_1_P", "sec_F_1_N", "sec_F_2_P", "sec_F_2_N", "wheel_R_in_P_tread", "wheel_R_in_P_flange", "wheel_R_in_N_tread", "wheel_R_in_N_flange", "axle_R_in", "axlebox_R_in_P", "axlebox_R_in_N", "pspring_R_in_P", "pspring_R_in_N", "pdamp_R_in_P", "pdamp_R_in_N", "fd_R_in", "disc_R_in_P", "disc_R_in_N", "calliper_R_in_P", "calliper_R_in_N", "wheel_R_out_P_tread", "wheel_R_out_P_flange", "wheel_R_out_N_tread", "wheel_R_out_N_flange", "axle_R_out", "axlebox_R_out_P", "axlebox_R_out_N", "pspring_R_out_P", "pspring_R_out_N", "pdamp_R_out_P", "pdamp_R_out_N", "fd_R_out", "disc_R_out_P", "disc_R_out_N", "calliper_R_out_P", "calliper_R_out_N", "sframe_R_P", "sframe_R_N", "bolster_R", "sec_R_1_P", "sec_R_1_N", "sec_R_2_P", "sec_R_2_N", "shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2", "buf_F_P_casing", "buf_F_P_ram", "buf_F_P_head", "buf_F_N_casing", "buf_F_N_ram", "buf_F_N_head", "coupler_F", "buf_R_P_casing", "buf_R_P_ram", "buf_R_P_head", "buf_R_N_casing", "buf_R_N_ram", "buf_R_N_head", "coupler_R", "deck_F", "deck_R", "tank_P", "tank_N"];
+REPLACED = ["wheel_F_in_P_tread", "wheel_F_in_P_flange", "wheel_F_in_N_tread", "wheel_F_in_N_flange", "axle_F_in", "axlebox_F_in_P", "axlebox_F_in_N", "pspring_F_in_P", "pspring_F_in_N", "pdamp_F_in_P", "pdamp_F_in_N", "fd_F_in", "disc_F_in_P", "disc_F_in_N", "calliper_F_in_P", "calliper_F_in_N", "wheel_F_out_P_tread", "wheel_F_out_P_flange", "wheel_F_out_N_tread", "wheel_F_out_N_flange", "axle_F_out", "axlebox_F_out_P", "axlebox_F_out_N", "pspring_F_out_P", "pspring_F_out_N", "pdamp_F_out_P", "pdamp_F_out_N", "fd_F_out", "disc_F_out_P", "disc_F_out_N", "calliper_F_out_P", "calliper_F_out_N", "sframe_F_P", "sframe_F_N", "bolster_F", "sec_F_1_P", "sec_F_1_N", "sec_F_2_P", "sec_F_2_N", "wheel_R_in_P_tread", "wheel_R_in_P_flange", "wheel_R_in_N_tread", "wheel_R_in_N_flange", "axle_R_in", "axlebox_R_in_P", "axlebox_R_in_N", "pspring_R_in_P", "pspring_R_in_N", "pdamp_R_in_P", "pdamp_R_in_N", "fd_R_in", "disc_R_in_P", "disc_R_in_N", "calliper_R_in_P", "calliper_R_in_N", "wheel_R_out_P_tread", "wheel_R_out_P_flange", "wheel_R_out_N_tread", "wheel_R_out_N_flange", "axle_R_out", "axlebox_R_out_P", "axlebox_R_out_N", "pspring_R_out_P", "pspring_R_out_N", "pdamp_R_out_P", "pdamp_R_out_N", "fd_R_out", "disc_R_out_P", "disc_R_out_N", "calliper_R_out_P", "calliper_R_out_N", "sframe_R_P", "sframe_R_N", "bolster_R", "sec_R_1_P", "sec_R_1_N", "sec_R_2_P", "sec_R_2_N", "shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2", "buf_F_P_casing", "buf_F_P_ram", "buf_F_P_head", "buf_F_N_casing", "buf_F_N_ram", "buf_F_N_head", "coupler_F", "buf_R_P_casing", "buf_R_P_ram", "buf_R_P_head", "buf_R_N_casing", "buf_R_N_ram", "buf_R_N_head", "coupler_R", "deck_F", "deck_R", "boiler_P", "boiler_N", "relief_R_P", "relief_R_N", "relief_F_P", "relief_F_N", "flue_P", "flue_N", "fan_P", "fan_N", "tank_P", "tank_N"];
 
 GROUP_COLORS  = [["chassis", [0.35, 0.35, 0.4]], ["buffers", [0.75, 0.75, 0.78]], ["bogie", [0.15, 0.15, 0.17]], ["driveline", [0.6, 0.45, 0.15]], ["equip", [0.8, 0.35, 0.1]], ["skirt", [0.55, 0.6, 0.65]], ["shell", [0.85, 0.87, 0.9]], ["ref", [0.45, 0.45, 0.45]]];
-EQUIP_COLORS  = [["boiler", [0.85, 0.25, 0.1]], ["tank", [0.2, 0.45, 0.85]], ["ballast", [0.3, 0.3, 0.34]], ["turbine", [0.9, 0.7, 0.15]], ["gearbox", [0.55, 0.55, 0.2]], ["clutch", [0.55, 0.55, 0.2]], ["lpg", [0.25, 0.65, 0.25]], ["cab", [0.6, 0.8, 0.9]], ["crew", [0.95, 0.8, 0.65]]];
-DETAIL_COLORS = [["tank", [0.2, 0.45, 0.85]], ["wheel", [0.3, 0.3, 0.32]], ["axle", [0.55, 0.55, 0.58]], ["axlebox", [0.22, 0.22, 0.25]], ["spring", [0.85, 0.3, 0.08]], ["damper", [0.85, 0.7, 0.1]], ["fd", [0.45, 0.45, 0.2]], ["disc", [0.6, 0.6, 0.62]], ["calliper", [0.75, 0.12, 0.12]], ["frame", [0.15, 0.15, 0.17]], ["buf", [0.75, 0.75, 0.78]], ["coupler", [0.3, 0.3, 0.33]], ["shaft", [0.6, 0.45, 0.15]], ["deck", [0.35, 0.35, 0.4]]];
+EQUIP_COLORS  = [["boiler", [0.85, 0.25, 0.1]], ["tank", [0.2, 0.45, 0.85]], ["ballast", [0.3, 0.3, 0.34]], ["turbine", [0.9, 0.7, 0.15]], ["gearbox", [0.55, 0.55, 0.2]], ["clutch", [0.55, 0.55, 0.2]], ["lpg", [0.25, 0.65, 0.25]], ["cab", [0.6, 0.8, 0.9]], ["crew", [0.95, 0.8, 0.65]], ["crush", [0.95, 0.75, 0.05]], ["bulkhead", [0.55, 0.12, 0.1]], ["firesys", [0.85, 0.1, 0.1]], ["chute", [0.95, 0.45, 0.05]], ["vent", [0.45, 0.45, 0.48]], ["fan", [0.1, 0.55, 0.6]], ["airduct", [0.55, 0.75, 0.85]], ["flue", [0.4, 0.32, 0.3]], ["vaporiser", [0.45, 0.75, 0.3]], ["relief", [0.95, 0.5, 0.05]], ["gasvalves", [0.95, 0.85, 0.1]], ["gasline", [0.95, 0.85, 0.1]], ["gasstub", [0.95, 0.85, 0.1]]];
+DETAIL_COLORS = [["tank", [0.2, 0.45, 0.85]], ["wheel", [0.3, 0.3, 0.32]], ["axle", [0.55, 0.55, 0.58]], ["axlebox", [0.22, 0.22, 0.25]], ["spring", [0.85, 0.3, 0.08]], ["damper", [0.85, 0.7, 0.1]], ["fd", [0.45, 0.45, 0.2]], ["disc", [0.6, 0.6, 0.62]], ["calliper", [0.75, 0.12, 0.12]], ["frame", [0.15, 0.15, 0.17]], ["buf", [0.75, 0.75, 0.78]], ["coupler", [0.3, 0.3, 0.33]], ["shaft", [0.6, 0.45, 0.15]], ["deck", [0.35, 0.35, 0.4]], ["casing", [0.62, 0.42, 0.34]], ["burner", [0.15, 0.4, 0.95]], ["coilsh", [0.85, 0.12, 0.08]], ["coilev", [0.95, 0.45, 0.08]], ["coileco", [0.95, 0.78, 0.15]], ["fan", [0.1, 0.55, 0.6]], ["divider", [0.45, 0.08, 0.08]], ["flue", [0.4, 0.32, 0.3]], ["relpanel", [0.95, 0.5, 0.05]], ["relhatch", [0.95, 0.5, 0.05]]];
 
 SELF_EXEMPT  = ["chassis", "buffers", "bogie", "driveline", "shell", "ref"];
 RELIEF_TAGS  = [["tank", "flange"]];
 GROUP_EXEMPT = [["chassis", "buffers"], ["chassis", "skirt"], ["shell", "*"], ["ref", "*"]];
-BONDED_TAGS  = [["sec", "deck"], ["shaft", "fd"], ["shaft", "gearbox"], ["headstock", "buf"], ["headstock", "coupler"], ["crew", "cab"], ["crew", "crew"], ["instr", "cab"]];
+BONDED_TAGS  = [["sec", "deck"], ["shaft", "fd"], ["shaft", "gearbox"], ["headstock", "buf"], ["headstock", "coupler"], ["crew", "cab"], ["crew", "crew"], ["instr", "cab"], ["boiler", "flue"], ["boiler", "relief"], ["airduct", "fan"], ["gasline", "gasstub"]];
 NOT_BODY_MOUNTED = ["bogie", "driveline", "ref"];
 
 // ---- helpers ---------------------------------------------------------------
@@ -637,12 +835,14 @@ bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]))
             if (b[0] < xb + KEEP_HALF - EPS && b[1] > xb - KEEP_HALF + EPS && b[4] < KEEP_Z - EPS) s[0]];
 assert(len(bad_keep) == 0, str("BOGIE KEEP-OUT violated by: ", bad_keep));
 
-function xs_of(b) = [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]]))
-                     if (x >= b[0] && x <= b[1]) x];
+function xs_of(b) = concat(
+    [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]], [for (p = CAN_PTS) p[0]]))
+     if (x >= b[0] && x <= b[1]) x],
+    [for (i = [1 : 39]) b[0] + (b[1] - b[0]) * i / 40]);
 bad_hull = [for (s = SOLIDS) if (s[10])
-            let (b = aabb(s))
-            for (x = xs_of(b))
-            if (b[5] > roof_z(x) - SHELL_T + EPS || max(abs(b[2]), abs(b[3])) > half_w(x) - SHELL_T + EPS) s[0]];
+            let (b = aabb(s), ym = max(abs(b[2]), abs(b[3])))
+            if (len([for (x = xs_of(b))
+                     if (b[5] > top_z(x, ym) - SHELL_T + EPS || ym > half_w(x) - SHELL_T + EPS) x]) > 0) s[0]];
 assert(len(bad_hull) == 0, str("OUTSIDE SHELL ENVELOPE: ", bad_hull));
 
 // detail shapes: bounding box of each shape inside the union box of its parent envelopes
@@ -741,10 +941,10 @@ module prism(inner) {
 }
 
 module windscreen_prism() {
-    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0);
+    m = (canopy_z(WS_X1) - canopy_z(WS_X0)) / (WS_X1 - WS_X0);
     nl = sqrt(m*m + 1);
     ix = m / nl * GLASS_T;  iz = -1 / nl * GLASS_T;
-    p0 = [WS_X0, roof_z(WS_X0)];  p1 = [WS_X1, roof_z(WS_X1)];
+    p0 = [WS_X0, canopy_z(WS_X0)];  p1 = [WS_X1, canopy_z(WS_X1)];
     rotate([90, 0, 0]) linear_extrude(height = 2*WS_HW, center = true)
         polygon([p0, p1, [p1[0]+ix, p1[1]+iz], [p0[0]+ix, p0[1]+iz]]);
 }
@@ -754,13 +954,40 @@ module side_window(sy) {
     translate([SW_X0, ya, SW_Z0]) cube([SW_X1-SW_X0, GLASS_T, SW_Z1-SW_Z0]);
 }
 
+module canopy(inner) {                  // side profile extruded across the canopy half width
+    t = inner ? SHELL_T : 0;
+    zb = inner ? KEEP_Z - 0.1 : KEEP_Z;
+    rotate([90, 0, 0]) linear_extrude(height = 2*(CAN_HW - t), center = true)
+        polygon([[CAN_X0, zb], [CAN_X0, ROOF_FULL_Z - t], [CAN_X1, CAN_Z - t], [CAN_X2, CAN_Z - t],
+                 [CAN_X3, CAN_Z3 - t], [CAN_X3, zb]]);
+}
+
+module canopy_window(sy) {
+    ya = sy > 0 ? CAN_HW - GLASS_T : -CAN_HW;
+    translate([CSW_X0, ya, CSW_Z0]) cube([CSW_X1-CSW_X0, GLASS_T, CSW_Z1-CSW_Z0]);
+}
+
+module hatch() translate([HATCH_X0, -HATCH_HW, CAN_Z - GLASS_T]) cube([HATCH_X1-HATCH_X0, 2*HATCH_HW, GLASS_T]);
+
+module grille(sy) {                     // combustion air intake, flush in the body side
+    ya = sy > 0 ? HW_FULL - GLASS_T : -HW_FULL;
+    translate([GRILLE_X0, ya, GRILLE_Z0]) cube([GRILLE_X1-GRILLE_X0, GLASS_T, GRILLE_Z1-GRILLE_Z0]);
+}
+
+module glazing() {
+    windscreen_prism(); side_window(1); side_window(-1); canopy_window(1); canopy_window(-1);
+}
+
 module shell() {
     color([0.85, 0.87, 0.90, 0.55])
     difference() {
-        difference() { prism(false); prism(true); }
-        windscreen_prism(); side_window(1); side_window(-1);
+        difference() { union() { prism(false); canopy(false); } union() { prism(true); canopy(true); } }
+        glazing(); hatch(); grille(1); grille(-1);
+        for (d = DETAILS) if (d[2] == "relhatch") detail(d);       // explosion relief hatches
     }
-    color([0.1, 0.15, 0.25, 0.8]) { windscreen_prism(); side_window(1); side_window(-1); }
+    color([0.1, 0.15, 0.25, 0.8]) glazing();
+    color([0.85, 0.20, 0.15]) hatch();
+    color([0.12, 0.12, 0.13]) { grille(1); grille(-1); }
 }
 
 function solid_color(s) = s[1] == "equip" ? lookup(EQUIP_COLORS, s[2], lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]))
