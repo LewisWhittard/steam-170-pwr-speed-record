@@ -27,6 +27,19 @@ import stoke_bank_sim as S  # noqa: E402
 N_BOILERS = 4
 RHO_STEEL = 7900.0                 # kg/m3, austenitic stainless
 K_WALL, K_FIN = 19.0, 22.0         # W/mK, tube wall and (ferritic stainless) fin at temperature
+# furnace and burner space: assumptions unless said.  A casing holds two boilers, a burner at each end firing toward
+# the middle, kept apart by a gas-tight dividing wall, each with its own gas outlet (steam170_cad.py draws this).
+CASING_W, CASING_H = 0.89, 0.64    # m, one casing outside: along the tubes, and height
+WALL = 0.05                        # m, casing and insulation
+BURNER_BOX = 0.06                  # m, air-and-gas box behind a burner face
+FLAME_L = 0.40                     # m, flame space between the end burner and the first tube row
+OUTLET_L = 0.12                    # m, the two gas outlets of a casing and the dividing wall between them
+DIV_T = 0.02                       # m, the dividing wall
+FIRST_OUTSIDE = (0.79, 0.89, 0.64)  # m, the first drawing: one casing per boiler, gas along the 0.89 m side
+BURNER_DUCT_DP = 2000.0            # Pa, burner, air intake and flue ducts together
+FLUE_V = 40.0                      # m/s, the flue speed the roof outlet is checked against
+LPG_BOIL_KJ = 370.0                # kJ/kg to turn the liquid fuel into gas (textbook value from memory)
+CAR_MW, CAR_BOILERS = 3.0, 12      # the 2009 steam car: heat input and number of boilers (reported)
 
 
 @dataclass(frozen=True)
@@ -58,8 +71,10 @@ class Design:
     area_margin: float = 1.15      # surface added on top of the calculated area
     bend_mass: float = 1.08        # return bends: mass with no surface counted
     # everything in a boiler that is not coil (kg, one boiler): judgement values.  Burners are a separate ledger item.
-    casing_kg: float = 70.0
-    insulation_kg: float = 25.0
+    # Casing and insulation were judged at 70 and 25 kg for the first drawing's casing (3.56 m2); the redrawn casing is
+    # 4.15 m2 a boiler (two boilers share it), so both are scaled by that ratio.
+    casing_kg: float = 82.0
+    insulation_kg: float = 29.0
     supports_kg: float = 25.0
     fittings_kg: float = 30.0
 
@@ -192,8 +207,94 @@ def size(d: Design, c: S.Cycle = S.Cycle()) -> dict:
     other = d.casing_kg + d.insulation_kg + d.supports_kg + d.fittings_kg
     return dict(zones=zones, total=total, q_rad=q_rad, t_fe=t_fe, t_flame=gas_t(h_flame), t_stack=tg[3],
                 q_fuel=q_fuel, mg=mg, duty=duty, other=other, boiler_kg=total["mass"] + other,
-                all_kg=N_BOILERS * (total["mass"] + other),
-                fan_kw=mg / gas_props(600.0)[3] * total["dp_g"] / 0.6 / 1000.0)
+                all_kg=N_BOILERS * (total["mass"] + other))
+
+
+def surface(l: float, w: float, h: float) -> float:
+    return 2.0 * (l * w + l * h + w * h)
+
+
+def casing_length(depth: float) -> float:
+    """Outside length of one casing: two boilers back to back, either side of the dividing wall."""
+    return 2.0 * (WALL + BURNER_BOX + FLAME_L + depth) + OUTLET_L
+
+
+def furnace(d: Design, r: dict, c: S.Cycle = S.Cycle()) -> dict:
+    """Room and services for the burners: the casing as redrawn and, for comparison, as first drawn."""
+    depth = r["total"]["depth"]
+    q = r["q_fuel"] / 1000.0                                           # MW, one boiler
+    # first drawing: gas along the 0.89 m side, so the banks used most of it
+    fw, fl, fh = (s - 2 * WALL for s in FIRST_OUTSIDE)
+    left = fl - depth
+    # redrawn
+    flame_h = CASING_H - 2 * WALL - BURNER_BOX                         # burner below; relief panel above
+    lined = d.face_w * flame_h + d.face_w * FLAME_L + 2 * flame_h * FLAME_L     # end, floor and both sides
+    volume = d.face_w * flame_h * FLAME_L
+    relief = d.face_w * FLAME_L                                        # panel in the flame space roof
+    fuel = S.cycle_properties(c)["fuel_kg_s"]                          # kg/s, all four
+    air = fuel * 15.6 * d.excess_air
+    gas = N_BOILERS * r["mg"]
+    air_m3 = air / gas_props(293.15)[3]
+    flue_m3 = gas / gas_props(r["t_stack"])[3]
+    p, v = S.Params(), 170.0 * S.MPH
+    ram = air * v                                                      # N: momentum of the air taken aboard
+    return dict(left=left, first_mw_m3=q / (fw * fh * left), first_end=q / (fw * fh),
+                first_bank=q / (d.face_w * d.face_h), length=casing_length(depth), flame_h=flame_h, lined_m2=lined,
+                load=q / lined, mw_m3=q / volume, relief_m2=relief,
+                stay_ms=1000.0 * volume / (r["mg"] / gas_props(r["t_flame"])[3]),
+                casing_m2=surface(casing_length(depth), CASING_W, CASING_H) / 2,
+                first_casing_m2=surface(*FIRST_OUTSIDE), mw=q, air=air, air_m3=air_m3, gas=gas, flue_m3=flue_m3,
+                flue_m2=flue_m3 / FLUE_V, slot_m2=4 * (OUTLET_L - DIV_T) / 2 * d.face_w,
+                fan_kw=air_m3 * (r["total"]["dp_g"] + BURNER_DUCT_DP) / 0.6 / 1000.0, ram_n=ram,
+                dcd=ram / (0.5 * p.rho * v * v * p.area), lpg_kw=fuel * LPG_BOIL_KJ)
+
+
+def report_furnace(d: Design, r: dict) -> None:
+    f, t = furnace(d, r), r["total"]
+    w, l, h = FIRST_OUTSIDE
+    print("\nFURNACE AND BURNER SPACE (one boiler unless said)")
+    print(f"  AS FIRST DRAWN, a {w} x {l} x {h} m casing per boiler: tube banks {t['depth']:.2f} m deep along the "
+          f"{l - 2 * WALL:.2f} m inside,")
+    print(f"    leaving {f['left']:.2f} m for burner, flame and flue: {f['first_mw_m3']:.0f} MW/m3; a flat burner would "
+          f"need {f['first_end']:.1f} MW/m2 over the whole end,")
+    print(f"    {f['first_bank']:.1f} MW/m2 over the face of the banks.  No burner fits.")
+    print(f"  AS REDRAWN, two boilers to a {f['length']:.2f} x {CASING_W} x {CASING_H} m casing, a burner at each end, "
+          f"a dividing wall and a gas outlet each:")
+    print(f"    flame space {FLAME_L:.2f} m long and {f['flame_h']:.2f} m high; burner on its end, floor and both sides "
+          f"{f['lined_m2']:.2f} m2 = {f['load']:.1f} MW/m2;")
+    print(f"    roof of the flame space: explosion relief panel {f['relief_m2']:.2f} m2 (NOT sized against any standard); "
+          f"heat release in the flame space {f['mw_m3']:.0f} MW/m3;")
+    print(f"    gas spends about {f['stay_ms']:.0f} ms there before the first tubes")
+    print(f"    casing {f['casing_m2']:.2f} m2 a boiler ({f['first_casing_m2']:.2f} as first drawn): casing and "
+          f"insulation {d.casing_kg + d.insulation_kg:.0f} kg (95)")
+    print(f"  heat input {f['mw']:.2f} MW: {f['mw'] / (CAR_MW / CAR_BOILERS):.1f} times one boiler of the 2009 steam car "
+          f"({CAR_MW:g} MW over {CAR_BOILERS}, reported)")
+    print(f"  combustion air, four boilers: {f['air']:.2f} kg/s ({f['air_m3']:.2f} m3/s)")
+    print(f"  fans: {t['dp_g'] / 1000:.1f} kPa across the tubes + {BURNER_DUCT_DP / 1000:.1f} kPa burner and ducts "
+          f"(assumed) = about {f['fan_kw']:.0f} kW for four")
+    print(f"  flue, four boilers: {f['gas']:.2f} kg/s at {r['t_stack'] - 273.15:.0f} C = {f['flue_m3']:.1f} m3/s; needs "
+          f"{f['flue_m2']:.2f} m2 at {FLUE_V:g} m/s, the four roof passages give {f['slot_m2']:.2f} m2")
+    print(f"  drag of taking that air aboard at 170 mph: {f['ram_n']:.0f} N, +{f['dcd']:.3f} on Cd")
+    print(f"  heat to turn the LPG into gas: about {f['lpg_kw']:.0f} kW")
+    report_intake()
+
+
+def report_intake() -> None:
+    """What the intake drag costs: the simulator includes it, so compare with it switched off."""
+    p = S.finalise(S.Params())
+    q = replace(p, air_per_fuel=0.0)
+    v = 170.0 * S.MPH
+    print("  the simulator (stoke_bank_sim.py) includes that drag.  The current design with it left out:")
+    for course, extra in (("down the bank", {}), ("on level track", dict(grade=0.0))):
+        a, b = (S.run_accel(replace(pp, **extra))["ev"]["170"] for pp in (q, p))
+        print(f"    170 mph {course:14s}: {a['t']:.1f} s, {a['x'] / 1000:.2f} km without it; "
+              f"{b['t']:.1f} s, {b['x'] / 1000:.2f} km with it")
+    spare = []
+    for pp in (q, p):
+        f_av = min(S.drive_full(v, pp)[0], S.f_adh(v, pp))
+        rr = S.resist_mech(v, pp) + S.resist_aero(v, pp) + S.intake_drag(v, pp)
+        spare.append((f_av - rr) / rr * 100.0)
+    print(f"    spare thrust at 170 mph on the level: {spare[0]:.0f} % without it, {spare[1]:.0f} % with it")
 
 
 def lightest(base: Design) -> tuple[float, Design]:
@@ -229,14 +330,10 @@ def main() -> int:
           f"water held in the tube about {t['holdup']:.0f} kg")
     print(f"  feed end of the coil is at about {S.Cycle().p1_mpa*10 + t['dp_w']/1e5:.0f} bar; economiser fin tips "
           f"about {r['zones']['eco']['t_tip']:.0f} C")
-    print(f"  gas-side drop {t['dp_g']/1000:.1f} kPa, fan about {r['fan_kw']:.1f} kW per boiler")
+    print(f"  gas-side drop across the tube banks {t['dp_g']/1000:.1f} kPa")
     print(f"  casing, insulation, supports, fittings: {r['other']:.0f} kg (judgement)")
     print(f"  ONE BOILER {r['boiler_kg']:.0f} kg; FOUR {r['all_kg']:,.0f} kg  (spec allowance was 1,160 kg)")
-    inside = (0.69, 0.79, 0.54)            # 0.79 x 0.89 x 0.64 m unit less 50 mm insulation all round
-    v_in = inside[0] * inside[1] * inside[2]
-    v_furn = v_in - t["volume"]
-    print(f"  space: tube banks {t['depth']:.2f} m deep, {t['volume']:.3f} m3 of {v_in:.3f} m3 inside the casing; "
-          f"left for the furnace {v_furn:.3f} m3 = {r['q_fuel']/1000/v_furn:.0f} MW/m3 of heat release")
+    report_furnace(d, r)
     print("\nSENSITIVITY (four boilers, kg)")
     cases = (("as above", d), ("gas-side coefficient -25 %", replace(d, gas_h_factor=0.75)),
              ("gas-side coefficient +25 %", replace(d, gas_h_factor=1.25)),

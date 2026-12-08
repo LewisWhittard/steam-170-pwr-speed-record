@@ -5,6 +5,8 @@ steam170_cad.py  --  Steam 170-PWR (Power-to-Weight Ratio) parametric CAD (CadQu
 Preliminary open-source concept study.  NOT a certified design.  No affiliation
 with, or endorsement by, any railway operator, manufacturer or heritage body.
 The body shape is original (wedge nose, tapered tail).
+Cab variant: raised cockpit canopy, longer ends with crush zones and space allowances for safety systems
+(see CAB_VARIANT.md).
 
 Run:
     python steam170_cad.py                 # checks, mass/CoG report, build, export
@@ -29,8 +31,9 @@ Checks that fail loudly (exit code 2, nothing is built):
     (zero-clearance contact counts as a failure);
   * wheel/disc cylinders vs body solids (true circle distance, not just AABB);
   * placed equipment inside the shell envelope;
-  * both crew boxes clear of the floor, roof, side walls and cab rear bulkhead, with a 1.88 m
-    semi-reclined figure inside them;
+  * both crew boxes clear of the floor, canopy, side walls and fire bulkhead, with a 1.88 m seated
+    figure inside them and helmet headroom;
+  * nothing but structure, crash absorbers and the parachute canister inside the end crush zones;
   * the water tank (less its flange pockets) holds the water, and the ballast pocket holds the
     lead at 92 % fill;
   * every mass item's centre of gravity inside its host solids;
@@ -51,13 +54,13 @@ from dataclasses import dataclass
 GAUGE = 1.435            # standard gauge, m
 RAIL_HEAD_W = 0.070      # m
 RAIL_H = 0.150           # m (shown below railhead)
-RAIL_LEN = 11.0          # m, reference length
+RAIL_LEN = 12.0          # m, reference length
 # Vehicle envelope
-BODY_L = 8.55            # shell length, m
+BODY_L = 9.50            # shell length, m (cab variant: 0.475 m added at each end for crush zones)
 BODY_W = 2.28            # overall width, m
-BODY_H = 1.88            # height above rail, m
-LOA = 9.75               # length over buffers, m
-HALF_L = BODY_L / 2      # body end, x = +/-4.275
+BODY_H = 2.10            # height above rail at the top of the cockpit canopy, m
+LOA = 10.70              # length over buffers, m
+HALF_L = BODY_L / 2      # body end, x = +/-4.75
 # Bogies and wheels
 BOGIE_X = 2.8            # bogie centres at x = +/-BOGIE_X
 WB = 2.2                 # bogie wheelbase
@@ -181,13 +184,62 @@ COUPLER_HW = 0.060
 COUPLER_Z0 = 1.000
 COUPLER_Z1 = 1.120
 COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2
-# Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.65, 1.34); spec x = -0.90, moved forward with the thermal shield
-# to balance the heavier boilers (mass from boiler_sizing.py)
-BOIL_CX = -0.65
+# Boilers: two casings side by side, 2.34 x 0.89 x 0.64 each, holding two once-through coils apiece (spec: four units in
+# a 1.6 x 1.8 x 0.64 block at x = -0.90, which leaves no room for a burner).  A gas-tight dividing wall across the middle
+# of each casing gives every boiler its own sealed chamber, so a burner that goes out cannot fill a space that its
+# neighbour is firing into.  Along x from each end: insulation, burner box, flame space, tube banks, its own gas outlet,
+# then the dividing wall.  Each burner covers the end, floor and both sides of its flame space; the roof of that space
+# is an explosion relief panel venting through the body roof.
+BOIL_CX = -0.51
 BOIL_CZ = 1.34
-BOIL_L = 1.6
 BOIL_W = 1.8
 BOIL_H = 0.64
+BOIL_INS = 0.05          # casing and insulation thickness
+BURN_D = 0.06            # air-and-gas box behind each burner face
+FLAME_L = 0.40           # flame space between the end burner and the first tube row
+BANK_L = 0.60            # tube bank depth along the gas flow (boiler_sizing.py)
+OUTLET_L = 0.12          # the two gas outlets of a casing together with the dividing wall between them
+DIV_T = 0.02             # dividing wall: double skin with insulation
+BOIL_L = 2.34            # = 2 x (BOIL_INS + BURN_D + FLAME_L + BANK_L) + OUTLET_L
+FACE_W = 0.65            # tube bank width (along the tubes, across the vehicle) and height
+FACE_H = 0.40
+# Combustion air: a fan each side beside the turbine draws through a side grille and feeds a duct running back past
+# both burners of that casing.  Flue: its own passage through the roof for each boiler.  LPG vaporiser behind the shield.
+FAN_X0 = 1.15
+FAN_X1 = 1.65
+FAN_Y0 = 0.55
+FAN_Y1 = 1.08
+FAN_Z0 = 1.10
+FAN_Z1 = 1.55
+AIRD_X0 = -1.66
+AIRD_Y0 = 0.92
+AIRD_Y1 = 1.08
+AIRD_Z0 = 1.30           # high enough to leave room below for the gas pipe sleeve
+AIRD_Z1 = 1.64
+GRILLE_X0 = 1.17         # air intake grille, flush in the body side
+GRILLE_X1 = 1.63
+GRILLE_Z0 = 1.14
+GRILLE_Z1 = 1.52
+VAP_X0 = -2.22
+VAP_X1 = -1.94
+VAP_HW = 0.35
+VAP_Z0 = 1.05
+VAP_Z1 = 1.40
+# Gas safety: a valve unit above the vaporiser (for each burner two shut-off valves in series with a vent between, plus
+# the controls and detectors) and a ventilated sleeve carrying the gas pipes along the cool outer side, under the air duct.
+GASV_X0 = -2.22
+GASV_X1 = -1.94
+GASV_HW = 0.35
+GASV_Z0 = 1.43
+GASV_Z1 = 1.62
+GASL_X0 = -1.98          # sleeve from beside the valve unit forward to the front burner
+GASL_X1 = 0.62
+GASL_Y0 = 0.95
+GASL_Y1 = 1.01
+GASL_Z0 = 1.23
+GASL_Z1 = 1.27
+GSTUB_X1 = -1.92         # cross-piece from beside the vaporiser out to the sleeve
+GSTUB_Y0 = 0.38
 # Turbine 0.8 x 0.5 x 0.5 at (+1.45, 1.30)
 TURB_CX = 1.45
 TURB_CZ = 1.30
@@ -218,8 +270,9 @@ TANK_UNIT_W = 0.80       # spec 0.75; widened so the split tank holds 1,200 kg (
 # thickness plus 2 x CLR, centred on the flange.
 TANK_RELIEF_D = 0.030
 TANK_RELIEF_Z1 = 0.62
-# LPG tanks 0.9 x 1.6 x 0.34 at (-3.55, 1.20); spec x = -3.70, moved forward to balance the longer cab
-LPG_CX = -3.55
+# LPG tanks 0.9 x 1.6 x 0.34 at (-3.40, 1.20); spec x = -3.70, moved forward to balance the cab end, which also
+# puts more structure between them and the tail
+LPG_CX = -3.40
 LPG_CZ = 1.20
 LPG_L = 0.9
 LPG_W = 1.6
@@ -230,41 +283,41 @@ ABRK_CZ = 1.25
 ABRK_L = 0.4
 ABRK_W = 1.8
 ABRK_H = 0.4
-# Front ballast pocket (lead): x 0.60..1.20, z 0.225..0.375
-BAL_X0 = 0.60
+# Front ballast pocket (lead): x 1.04..1.20, z 0.225..0.375 (short: the safety systems took most of the ballast)
+BAL_X0 = 1.04
 BAL_X1 = 1.20
 BAL_W = 2.0              # spec 1.8; widened so the lead fits at 92 % fill (40 mm to the girders)
 BAL_Z0 = 0.225
 BAL_Z1 = 0.375
-# Instrumentation: two racks in the cab, outboard of the crew
+# Instrumentation, train protection and event recorder: two racks in the cab, outboard of the crew
 INS_X0 = 2.42
 INS_X1 = 3.32
 INS_Y0 = 0.67
 INS_Y1 = 0.97
 INS_Z0 = 1.02
-INS_Z1 = 1.32
-# Cab: raised floor (floor top 1.00 m), crew semi-reclined with their feet forward in the nose
-CAB_X0 = 2.33            # rear bulkhead, 30 mm ahead of the air brake equipment
-CAB_X1 = 3.85
+INS_Z1 = 1.42
+# Cab: raised floor (floor top 1.00 m), crew in reclined bucket seats under a raised canopy
+CAB_X0 = 2.36            # cab face of the fire bulkhead
+CAB_X1 = 4.00            # front of the survival cell (footwell)
 CAB_HW = 1.00
 CAB_Z0 = 1.02
-CAB_Z1 = 1.50
+CAB_Z1 = 1.46
 # Crew boxes, one set each side, back to front: trunk and head, thigh, shank, foot
 CREW_Y0 = 0.08
 CREW_Y1 = 0.64
 CREW_Z0 = 1.04           # seat surface
-CREW_B_X0 = 2.37
-CREW_B_X1 = 3.20
-CREW_B_Z1 = 1.76
-CREW_T_X1 = 3.60
-CREW_T_Z1 = 1.40
-CREW_S_X1 = 4.00
-CREW_S_Z1 = 1.36
-CREW_F_X1 = 4.17
-CREW_F_Z1 = 1.31
+CREW_B_X0 = 2.39
+CREW_B_X1 = 3.15
+CREW_B_Z1 = 2.02
+CREW_T_X1 = 3.52
+CREW_T_Z1 = 1.49
+CREW_S_X1 = 3.84
+CREW_S_Z1 = 1.43
+CREW_F_X1 = 3.99
+CREW_F_Z1 = 1.33
 # Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
-SHLD_X0 = -1.67
-SHLD_X1 = -1.47
+SHLD_X0 = -1.90
+SHLD_X1 = -1.70
 SHLD_HW = 0.92
 SHLD_Z0 = 1.02
 SHLD_Z1 = 1.66
@@ -274,20 +327,20 @@ LANE_Z0 = 1.02
 LANE_Z1 = 1.20
 BATT_X0 = -2.20
 BATT_X1 = -1.60
-PUMP_X0 = -1.58
-PUMP_X1 = -1.22
+PUMP_X0 = -0.97
+PUMP_X1 = -0.61
 # Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030          # wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88
 ROOF_TAIL_Z = 1.50       # roof height at the tail end
 ROOF_NOSE_Z = 1.30       # roof height at the nose tip
 X_TAIL_TAPER = -3.00     # tail roof/plan taper starts here
-X_NOSE_TAPER = 3.30      # nose roof/plan taper starts here
+X_NOSE_TAPER = 3.00      # nose roof/plan taper starts here (a longer, shallower nose)
 HW_FULL = 1.14           # half width, BODY_W/2
 X_TAIL_CH = -3.60        # tail plan chamfer starts here (after the gentle taper)
 HW_TAIL_CH = 1.10        # half width where the tail chamfer starts
 HW_TAIL = 0.90           # half width at the tail end face
-X_NOSE_CH = 3.95         # nose plan chamfer starts here (clear of the cab front, x 3.85)
+X_NOSE_CH = 4.30         # nose plan chamfer starts here (clear of the cab front, x 4.00)
 HW_NOSE_CH = 1.04        # half width where the nose chamfer starts
 HW_NOSE = 0.70           # half width at the nose end face (about 46 degree corner chamfer)
 DECK_EDGE = 0.010        # deck outline inset from the shell skin
@@ -299,13 +352,56 @@ DUCT_X1 = 1.55
 DUCT_HW = 0.10
 DUCT_Z0 = 1.57
 GLASS_T = 0.008
-WS_X0 = 3.45             # windscreen strip along the nose slope
-WS_X1 = 3.95
-WS_HW = 0.65
-SW_X0 = 2.45             # side windows, beside the crew's heads
-SW_X1 = 3.05
-SW_Z0 = 1.50
-SW_Z1 = 1.74
+WS_X0 = 3.34             # windscreen on the sloping front of the cockpit canopy
+WS_X1 = 4.00
+WS_HW = 0.62
+SW_X0 = 2.45             # lower side windows in the body side
+SW_X1 = 3.10
+SW_Z0 = 1.48
+SW_Z1 = 1.72
+# Cockpit canopy: a narrow raised roof over the two crew, faired into the body roof
+CAN_HW = 0.80            # half width
+CAN_Z = 2.10             # top
+CAN_X0 = 1.75            # rear fairing leaves the body roof here
+CAN_X1 = 2.35            # full height from here
+CAN_X2 = 3.30            # front face starts here
+CAN_X3 = 4.15            # front face runs down into the nose roof
+CAN_Z3 = 1.45
+CSW_X0 = 2.50            # canopy side windows
+CSW_X1 = 3.25
+CSW_Z0 = 1.91
+CSW_Z1 = 2.03
+HATCH_X0 = 2.42          # escape hatch panel in the canopy top
+HATCH_X1 = 3.22
+HATCH_HW = 0.68
+HEAD_CLR = 0.075         # least helmet headroom allowed
+# Safety systems: the envelopes are space allowances, not designs
+BKHD_X0 = 2.32           # fire and blast bulkhead between the plant and the cab
+BKHD_X1 = 2.34
+BKHD_HW = 0.95
+BKHD_Z0 = 1.02
+BKHD_Z1 = 1.85
+BKHD_TOP_HW = 0.72       # its upper part, inside the canopy
+BKHD_TOP_Z1 = 2.03
+CRUSH_X0 = 4.07          # crash absorbers run from here to the headstock, at both ends
+CRUSH_Y0 = 0.45
+CRUSH_Y1 = 0.65
+CRUSH_Z0 = 1.02
+CRUSH_Z1 = 1.22
+FIRE_X0 = -2.88          # fire suppression bottles and crew breathing air
+FIRE_X1 = -2.34
+FIRE_HW = 0.50
+FIRE_Z0 = 1.02
+FIRE_Z1 = 1.30
+CHUTE_X0 = -4.64         # drag parachute canister at the tail
+CHUTE_X1 = -4.40
+CHUTE_HW = 0.25
+CHUTE_Z0 = 1.12
+CHUTE_Z1 = 1.38
+VENT_X0 = -0.10          # boiler safety-valve vent through the roof, clear of the flue slots
+VENT_X1 = 0.10
+VENT_HW = 0.08
+VENT_Z0 = 1.68
 # Mass-model constants
 G0 = 9.81
 OPERATING_MASS = 20000.0   # kg, ceiling
@@ -357,6 +453,22 @@ def roof_z(x):
 
 def half_w(x):
     return _interp(HW_PTS, x)
+
+
+# Cockpit canopy: a narrower raised roof over the crew (side-view profile; plan half width CAN_HW).
+CAN_PTS_X = (("CAN_X0", "ROOF_FULL_Z"), ("CAN_X1", "CAN_Z"), ("CAN_X2", "CAN_Z"), ("CAN_X3", "CAN_Z3"))
+CAN_PTS = [(_ev_plain(x), _ev_plain(z)) for x, z in CAN_PTS_X]
+
+
+def canopy_z(x):
+    return _interp(CAN_PTS, x) if CAN_PTS[0][0] <= x <= CAN_PTS[-1][0] else 0.0
+
+
+def top_z(x, y_abs):
+    """Skin height above a point at x whose widest edge is y_abs: the canopy only helps inside its own walls."""
+    if y_abs <= CAN_HW - SHELL_T + 1e-9:
+        return max(roof_z(x), canopy_z(x))
+    return roof_z(x)
 
 
 def plan_half(t):
@@ -516,10 +628,21 @@ box("shaft_F2", "driveline", "AXLE_IN+FD_HL", "AXLE_OUT-FD_HL", "-SHAFT_R", "SHA
 box("shaft_R2", "driveline", "-(AXLE_OUT-FD_HL)", "-(AXLE_IN+FD_HL)", "-SHAFT_R", "SHAFT_R", _SH_Z0, _SH_Z1)
 
 # ---- equipment (section 5.1 bounding boxes) -------------------------------
-_BU_L, _BU_W = "(BOIL_L-CLR)/2", "(BOIL_W-CLR)/2"
-for _bx_i, (bx0, bx1) in enumerate((("BOIL_CX-BOIL_L/2", "BOIL_CX-CLR/2"), ("BOIL_CX+CLR/2", "BOIL_CX+BOIL_L/2"))):
-    box_y(f"boiler_{_bx_i + 1}", "equip", bx0, bx1, "CLR/2", "BOIL_W/2", "BOIL_CZ-BOIL_H/2", "BOIL_CZ+BOIL_H/2",
-          inside=True, tag="boiler")
+box_y("boiler", "equip", "BOIL_CX-BOIL_L/2", "BOIL_CX+BOIL_L/2", "CLR/2", "BOIL_W/2", "BOIL_CZ-BOIL_H/2",
+      "BOIL_CZ+BOIL_H/2", inside=True)
+box_y("fan", "equip", "FAN_X0", "FAN_X1", "FAN_Y0", "FAN_Y1", "FAN_Z0", "FAN_Z1", inside=True)
+box_y("airduct", "equip", "AIRD_X0", "FAN_X0", "AIRD_Y0", "AIRD_Y1", "AIRD_Z0", "AIRD_Z1", inside=True)
+box_y("flue", "equip", "BOIL_CX-OUTLET_L/2", "BOIL_CX+OUTLET_L/2", "CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2",
+      "CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2", "BOIL_CZ+BOIL_H/2", "ROOF_FULL_Z")                          # pierces roof
+box("vaporiser", "equip", "VAP_X0", "VAP_X1", "-VAP_HW", "VAP_HW", "VAP_Z0", "VAP_Z1", inside=True)
+# explosion relief: the space above each flame space, from the casing roof out through the body roof
+for _end, _x0, _x1 in (("R", "BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D", "BOIL_CX-BOIL_L/2+BOIL_INS+BURN_D+FLAME_L"),
+                       ("F", "BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D-FLAME_L", "BOIL_CX+BOIL_L/2-BOIL_INS-BURN_D")):
+    box_y(f"relief_{_end}", "equip", _x0, _x1, "CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2",
+          "CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2", "BOIL_CZ+BOIL_H/2", "ROOF_FULL_Z")                      # pierces roof
+box("gasvalves", "equip", "GASV_X0", "GASV_X1", "-GASV_HW", "GASV_HW", "GASV_Z0", "GASV_Z1", inside=True)
+box_y("gasline", "equip", "GASL_X0", "GASL_X1", "GASL_Y0", "GASL_Y1", "GASL_Z0", "GASL_Z1", inside=True)
+box_y("gasstub", "equip", "GASL_X0", "GSTUB_X1", "GSTUB_Y0", "GASL_Y0", "GASL_Z0", "GASL_Z1", inside=True)
 box("turbine", "equip", "TURB_CX-TURB_L/2", "TURB_CX+TURB_L/2", "-TURB_W/2", "TURB_W/2",
     "TURB_CZ-TURB_H/2", "TURB_CZ+TURB_H/2", inside=True)
 box("clutch", "equip", "CLUT_CX-CLUT_L/2", "CLUT_CX+CLUT_L/2", "-CLUT_W/2", "CLUT_W/2",
@@ -545,6 +668,18 @@ box_y("batt", "equip", "BATT_X0", "BATT_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "L
 box_y("pump", "equip", "PUMP_X0", "PUMP_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "LANE_Z1", inside=True)
 box("duct", "equip", "DUCT_X0", "DUCT_X1", "-DUCT_HW", "DUCT_HW", "DUCT_Z0", "ROOF_FULL_Z")   # pierces roof
 
+# ---- safety systems (cab variant): space and mass allowances, not designs ---
+box_y("crush_F", "equip", "CRUSH_X0", "HALF_L-HS_T-CLR", "CRUSH_Y0", "CRUSH_Y1", "CRUSH_Z0", "CRUSH_Z1",
+      inside=True, tag="crush")
+box_y("crush_R", "equip", "-(HALF_L-HS_T-CLR)", "-CRUSH_X0", "CRUSH_Y0", "CRUSH_Y1", "CRUSH_Z0", "CRUSH_Z1",
+      inside=True, tag="crush")
+box("bulkhead", "equip", "BKHD_X0", "BKHD_X1", "-BKHD_HW", "BKHD_HW", "BKHD_Z0", "BKHD_Z1", inside=True)
+box("bulkheadtop", "equip", "BKHD_X0", "BKHD_X1", "-BKHD_TOP_HW", "BKHD_TOP_HW", "BKHD_Z1+CLR", "BKHD_TOP_Z1",
+    inside=True, tag="bulkhead")
+box("firesys", "equip", "FIRE_X0", "FIRE_X1", "-FIRE_HW", "FIRE_HW", "FIRE_Z0", "FIRE_Z1", inside=True)
+box("chute", "equip", "CHUTE_X0", "CHUTE_X1", "-CHUTE_HW", "CHUTE_HW", "CHUTE_Z0", "CHUTE_Z1", inside=True)
+box("vent", "equip", "VENT_X0", "VENT_X1", "-VENT_HW", "VENT_HW", "VENT_Z0", "ROOF_FULL_Z")   # pierces roof
+
 # ---- shell parts (skirts only inside the well; the shell envelope box is keep-out checked only)
 box_y("skirt", "skirt", "-GIRD_X", "GIRD_X", "SKIRT_Y0", "SKIRT_Y1", "SKIRT_Z0", "KEEP_Z")
 box("shellenv", "shell", "-HALF_L", "HALF_L", "-HW_FULL", "HW_FULL", "KEEP_Z", "ROOF_FULL_Z")
@@ -553,7 +688,8 @@ box("shellenv", "shell", "-HALF_L", "HALF_L", "-HW_FULL", "HW_FULL", "KEEP_Z", "
 SELF_EXEMPT = ("chassis", "buffers", "bogie", "driveline", "shell", "ref")
 GROUP_EXEMPT = (("chassis", "buffers"), ("chassis", "skirt"), ("shell", "*"), ("ref", "*"))
 BONDED_TAGS = (("sec", "deck"), ("shaft", "fd"), ("shaft", "gearbox"), ("headstock", "buf"),
-               ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"))
+               ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"),
+               ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"))
 NOT_BODY_MOUNTED = ("bogie", "driveline", "ref")      # exempt from the bogie keep-out
 # The spec keep-out (1.557 m) uses the TREAD radius.  The flange tip is FLANGE_H further out and
 # reaches x = +/-1.215 m, which the spec's tank face (x = -1.22 m) would touch.  For these tag pairs the
@@ -861,6 +997,70 @@ det("deck_R", "chassis", "deck", "polyz", ("KEEP_Z", "DECK_Z1",
     _deck_outline(("-(HALF_L-HS_T)", "X_TAIL_CH", "X_TAIL_TAPER", "-(DECK_X0)"))), ["deck_R"])
 
 
+# ---- boilers: each casing drawn as its walls and a gas-tight dividing wall, so that each end is a sealed boiler with a
+#      burner (end face, floor and both sides of the flame space), an explosion relief panel over the flame space, a tube
+#      bank in three zones (superheater, evaporator, economiser, in the order the gas meets them) and its own gas outlet
+#      and flue.  Shapes, not designs: no tubes, headers, seals, panel fixings or controls.
+_BX0, _BX1 = "BOIL_CX-BOIL_L/2", "BOIL_CX+BOIL_L/2"
+_BY0, _BY1 = "CLR/2", "BOIL_W/2"
+_BZ0, _BZ1 = "BOIL_CZ-BOIL_H/2", "BOIL_CZ+BOIL_H/2"
+_BYI0, _BYI1 = "CLR/2+BOIL_INS", "BOIL_W/2-BOIL_INS"
+_BFY0, _BFY1 = "CLR/2+(BOIL_W/2-CLR/2-FACE_W)/2", "CLR/2+(BOIL_W/2-CLR/2+FACE_W)/2"
+det_y("casing_floor", "equip", "casing", "box", (_BX0, _BX1, _BY0, _BY1, _BZ0, _BZ0 + "+BOIL_INS"), ["boiler_{y}"])
+for _side, _y0, _y1 in (("in", _BY0, _BFY0), ("out", _BFY1, _BY1)):          # roof strips beside the two flue openings
+    det_y(f"casing_roof_mid_{_side}", "equip", "casing", "box",
+          ("BOIL_CX-OUTLET_L/2", "BOIL_CX+OUTLET_L/2", _y0, _y1, _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
+det_y("casing_side_in", "equip", "casing", "box", (_BX0, _BX1, _BY0, _BYI0, _BZ0 + "+BOIL_INS", _BZ1 + "-BOIL_INS"),
+      ["boiler_{y}"])
+det_y("casing_side_out", "equip", "casing", "box", (_BX0, _BX1, _BYI1, _BY1, _BZ0 + "+BOIL_INS", _BZ1 + "-BOIL_INS"),
+      ["boiler_{y}"])
+for _end, _ex0, _ex1 in (("R", _BX0, _BX0 + "+BOIL_INS"), ("F", _BX1 + "-BOIL_INS", _BX1)):
+    det_y(f"casing_end_{_end}", "equip", "casing", "box",
+          (_ex0, _ex1, _BYI0, _BYI1, _BZ0 + "+BOIL_INS", _BZ1 + "-BOIL_INS"), ["boiler_{y}"])
+for _end, _sign, _x in (("R", "+", _BX0), ("F", "-", _BX1)):
+    def _along(a, b, sign=_sign, x=_x):
+        """x range from distance a to distance b measured inward from this end of the casing."""
+        p, q = f"{x}{sign}({a})", f"{x}{sign}({b})"
+        return (p, q) if sign == "+" else (q, p)
+    _p0, _p1 = _along("BOIL_INS", "BOIL_INS+BURN_D")
+    det_y(f"burner_{_end}_end", "equip", "burner", "box",
+          (_p0, _p1, _BFY0, _BFY1, _BZ0 + "+BOIL_INS+BURN_D", _BZ1 + "-BOIL_INS"), ["boiler_{y}"])
+    _q0, _q1 = _along("BOIL_INS+BURN_D", "BOIL_INS+BURN_D+FLAME_L")
+    det_y(f"burner_{_end}_floor", "equip", "burner", "box",
+          (_q0, _q1, _BFY0, _BFY1, _BZ0 + "+BOIL_INS", _BZ0 + "+BOIL_INS+BURN_D"), ["boiler_{y}"])
+    for _side, _y0, _y1 in (("in", _BYI0, _BFY0), ("out", _BFY1, _BYI1)):
+        det_y(f"burner_{_end}_{_side}", "equip", "burner", "box",
+              (_q0, _q1, _y0, _y1, _BZ0 + "+BOIL_INS+BURN_D", _BZ1 + "-BOIL_INS"), ["boiler_{y}"])
+        det_y(f"casing_roof_{_end}_edge_{_side}", "equip", "casing", "box",
+              (_q0, _q1, _BY0 if _side == "in" else _BFY1, _BFY0 if _side == "in" else _BY1,
+               _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
+    det_y(f"relpanel_{_end}", "equip", "relpanel", "box",                    # explosion relief panel in the casing roof
+          (_q0, _q1, _BFY0, _BFY1, _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
+    det_y(f"relhatch_{_end}", "equip", "relhatch", "box",                    # the matching hatch in the body roof
+          (_q0, _q1, _BFY0, _BFY1, "ROOF_FULL_Z-SHELL_T", "ROOF_FULL_Z"), [f"relief_{_end}_{{y}}"])
+    for _piece, _a, _b in (("cap", "0", "BOIL_INS+BURN_D"), ("bank", "BOIL_INS+BURN_D+FLAME_L", "BOIL_L/2-OUTLET_L/2")):
+        _r0, _r1 = _along(_a, _b)
+        det_y(f"casing_roof_{_end}_{_piece}", "equip", "casing", "box",
+              (_r0, _r1, _BY0, _BY1, _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
+    _start = "BOIL_INS+BURN_D+FLAME_L"
+    for _zone, _depth in (("coilsh", "0.07"), ("coilev", "0.29"), ("coileco", "BANK_L-0.36")):
+        _b0, _b1 = _along(_start, _start + "+" + _depth)
+        det_y(f"{_zone}_{_end}", "equip", _zone, "box",
+              (_b0, _b1, _BFY0, _BFY1, "BOIL_CZ-FACE_H/2", "BOIL_CZ+FACE_H/2"), ["boiler_{y}"])
+        _start = _start + "+" + _depth
+# ---- the gas-tight dividing wall, carried up between the two flue passages to the roof
+_DX0, _DX1 = "BOIL_CX-DIV_T/2", "BOIL_CX+DIV_T/2"
+det_y("divider", "equip", "divider", "box", (_DX0, _DX1, _BYI0, _BYI1, _BZ0 + "+BOIL_INS", _BZ1 + "-BOIL_INS"),
+      ["boiler_{y}"])
+det_y("divider_top", "equip", "divider", "box", (_DX0, _DX1, _BFY0, _BFY1, _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
+det_y("divider_flue", "equip", "divider", "box", (_DX0, _DX1, _BFY0, _BFY1, _BZ1, "ROOF_FULL_Z"), ["flue_{y}"])
+det_y("flue_aft", "equip", "flue", "box", ("BOIL_CX-OUTLET_L/2", _DX0, _BFY0, _BFY1, _BZ1, "ROOF_FULL_Z"), ["flue_{y}"])
+det_y("flue_fore", "equip", "flue", "box", (_DX1, "BOIL_CX+OUTLET_L/2", _BFY0, _BFY1, _BZ1, "ROOF_FULL_Z"),
+      ["flue_{y}"])
+# ---- combustion air fans: round housings drawing through the side grilles
+det_y("fan", "equip", "fan", "cyl", ("(FAN_X0+FAN_X1)/2", "(FAN_Z0+FAN_Z1)/2", "(FAN_Z1-FAN_Z0)/2",
+                                     "FAN_Y0", "FAN_Y1"), ["fan_{y}"])
+
 # ---- tank wheel-flange relief: the tank is drawn as a main block plus a face strip that is notched where the flange
 #      of the inner wheel passes (flange y band +/- CLR, z up to TANK_RELIEF_Z1).  All pieces lie inside the tank envelope.
 _RY0, _RY1 = "(WHEEL_Y0-CLR)", "(WHEEL_Y0+FLANGE_T+CLR)"
@@ -978,11 +1178,12 @@ def check_details() -> list[str]:
     return fails
 
 
-# Crew figure used to size the crew boxes: a 1.88 m adult, semi-reclined.  Thigh and foot length as fractions of
-# stature follow a published table; the shank, trunk, head and segment mass fractions were not checked against a source,
-# and the angles, radii and eye offset are choices.  All are assumptions.  This is a space check, not an ergonomic
-# design: no seat, controls, helmet, access, escape or crash structure.
-POSTURE = dict(stature=1.88, trunk_deg=40.0, thigh_deg=20.0, foot_deg=40.0, hip_x=3.086, hip_z=1.14, ankle_z=1.13,
+# Crew figure used to size the crew boxes: a 1.88 m adult in a reclined bucket seat (trunk 55 degrees above
+# horizontal, nearer a sports car than a rail cab), feet on a footrest with the ankles about square.  Thigh and foot
+# length as fractions of stature follow a published table; the shank, trunk, head and segment mass fractions were not
+# checked against a source, and the angles, radii and eye offset are choices.  All are assumptions.  This is a space
+# check with seat and safety allowances, not an ergonomic design.
+POSTURE = dict(stature=1.88, trunk_deg=55.0, thigh_deg=18.0, foot_deg=55.0, hip_x=2.98, hip_z=1.22, ankle_z=1.10,
                toe=0.23, r_head=0.14, r_trunk=0.16, r_thigh=0.095, r_shank=0.07, r_foot=0.06, shoulder_w=0.53)
 
 
@@ -1016,16 +1217,22 @@ def crew_posture() -> dict:
     return dict(hip=hip, shoulder=sho, head=head, knee=knee, ankle=ankle, toe=toe, capsules=capsules, cg=cg, eye=eye)
 
 
+def _hull_xs(x0, x1, n=40):
+    """x stations for a hull check over [x0, x1]: the ends, every profile breakpoint and n even steps."""
+    return ([x0, x1] + [x for x, _ in ROOF_PTS + HW_PTS + CAN_PTS if x0 < x < x1]
+            + [x0 + (x1 - x0) * i / n for i in range(1, n)])
+
+
 def check_crew(eps: float = 1e-9) -> tuple[list[str], dict]:
     fails: list[str] = []
     boxes = [s for s in SOLIDS if s.tag == "crew"]
-    # a. each crew box clear of the floor, roof, side walls and cab rear bulkhead.  The legs run past the cab box into
-    #    the nose footwell, so the shell itself is the reference.
+    # a. each crew box clear of the floor, roof or canopy, side walls and fire bulkhead (the shell is the reference)
     roof_gap = []
     for s in boxes:
         x0, x1, y0, y1, z0, z1 = s.aabb
-        xs = [x0, x1] + [x for x, _ in ROOF_PTS + HW_PTS if x0 < x < x1]
-        gaps = (("floor", z0 - DECK_Z1), ("roof", min(roof_z(x) - SHELL_T - z1 for x in xs)),
+        xs = _hull_xs(x0, x1)
+        gaps = (("floor", z0 - DECK_Z1),
+                ("roof", min(top_z(x, max(abs(y0), abs(y1))) - SHELL_T - z1 for x in xs)),
                 ("side wall", min(half_w(x) - SHELL_T - max(abs(y0), abs(y1)) for x in xs)),
                 ("cab rear bulkhead", x0 - CAB_X0))
         roof_gap.append(gaps[1][1])
@@ -1053,11 +1260,17 @@ def check_crew(eps: float = 1e-9) -> tuple[list[str], dict]:
     err = math.hypot(crew_item.x - post["cg"][0], crew_item.z - post["cg"][1])
     if err > 0.025:
         fails.append(f"CAB: the crew mass item is {err*1000:.0f} mm from the figure's centre of gravity")
+    # d. helmet headroom under the canopy (the head circle stands in for head plus helmet)
+    hx, hz = post["head"]
+    r = POSTURE["r_head"]
+    headroom = min(top_z(hx + d, CREW_Y1) for d in (-r, 0.0, r)) - SHELL_T - (hz + r)
+    if headroom < HEAD_CLR - eps:
+        fails.append(f"CAB: only {headroom*1000:.0f} mm of helmet headroom (< {HEAD_CLR*1000:.0f} mm)")
     # reported only: forward view from the eye point through the windscreen opening (no sightline standard checked)
     ex, ez = post["eye"]
-    down = math.degrees(math.atan2(ez - roof_z(WS_X1), WS_X1 - ex))
-    up = math.degrees(math.atan2(roof_z(WS_X0) - SHELL_T - ez, WS_X0 - ex))
-    return fails, dict(posture=post, roof_gap=min(roof_gap), view_down=down, view_up=up)
+    down = math.degrees(math.atan2(ez - canopy_z(WS_X1), WS_X1 - ex))
+    up = math.degrees(math.atan2(canopy_z(WS_X0) - SHELL_T - ez, WS_X0 - ex))
+    return fails, dict(posture=post, roof_gap=min(roof_gap), view_down=down, view_up=up, headroom=headroom)
 
 
 def run_checks(verbose: bool = True) -> dict:
@@ -1099,32 +1312,43 @@ def run_checks(verbose: bool = True) -> dict:
                         pockets.append((a.name, b.name, true_c, pc))
                     else:
                         reliefs.append((a.name, b.name, true_c, CLR - true_c))
-    # 3. inside the shell envelope
+    # 3. inside the shell envelope (the canopy raises the roof only inside its own walls)
     for s in SOLIDS:
         if not s.inside:
             continue
         x0, x1, y0, y1, z0, z1 = s.aabb
-        xs = [x0, x1] + [x for x, _ in ROOF_PTS + HW_PTS if x0 < x < x1]
-        for x in xs:
-            if z1 > roof_z(x) - SHELL_T + eps:
-                fails.append(f"HULL: {s.name} top z={z1:.3f} pokes through the roof at x={x:.2f} "
-                             f"(inner roof {roof_z(x)-SHELL_T:.3f})")
-            if max(abs(y0), abs(y1)) > half_w(x) - SHELL_T + eps:
-                fails.append(f"HULL: {s.name} |y|={max(abs(y0), abs(y1)):.3f} pokes through the side at "
-                             f"x={x:.2f} (inner half-width {half_w(x)-SHELL_T:.3f})")
+        ym = max(abs(y0), abs(y1))
+        xs = _hull_xs(x0, x1)
+        over = [x for x in xs if z1 > top_z(x, ym) - SHELL_T + eps]
+        wide = [x for x in xs if ym > half_w(x) - SHELL_T + eps]
+        if over:
+            x = min(over, key=lambda v: top_z(v, ym))
+            fails.append(f"HULL: {s.name} top z={z1:.3f} pokes through the roof at x={x:.2f} "
+                         f"(inner roof {top_z(x, ym)-SHELL_T:.3f})")
+        if wide:
+            x = min(wide, key=half_w)
+            fails.append(f"HULL: {s.name} |y|={ym:.3f} pokes through the side at "
+                         f"x={x:.2f} (inner half-width {half_w(x)-SHELL_T:.3f})")
     # 4. crew: clearances and the posture figure
     crew_fails, crew = check_crew()
     fails.extend(crew_fails)
-    # 5. cab floor and clear height
-    cab_floor, cab_roof_min = DECK_Z1, min(roof_z(CAB_X0), roof_z(CAB_X1)) - SHELL_T
-    clear_rear = roof_z(CAB_X0) - SHELL_T - cab_floor
-    clear_front = roof_z(CAB_X1) - SHELL_T - cab_floor
-    if not (clear_rear < 0.90):
-        fails.append(f"CAB: clear height at the rear of the cab is {clear_rear:.2f} m (spec: under 0.9 m)")
+    # 5. cockpit height.  This variant deliberately drops the rev E rule that cab clear height is under 0.9 m.
+    cab_floor = DECK_Z1
+    clear_height = top_z(crew["posture"]["head"][0], CREW_Y1) - SHELL_T - cab_floor
+    if clear_height < 1.00 - eps:
+        fails.append(f"CAB: clear height over the seats is only {clear_height:.2f} m (< 1.00 m)")
+    # 5b. crush zones: beyond |x| = CRUSH_X0 - CLR only structure, crash absorbers and the parachute canister
+    zone = CRUSH_X0 - CLR
+    for s in SOLIDS:
+        if s.grp != "equip" or s.tag in ("crush", "chute"):
+            continue
+        x0, x1 = s.aabb[0], s.aabb[1]
+        if x1 > zone + eps or x0 < -zone - eps:
+            fails.append(f"CRUSH ZONE: {s.name} (x {x0:.3f}..{x1:.3f}) reaches past |x| = {zone:.2f} m")
     # 6. detail shapes inside their envelopes
     fails.extend(check_details())
     info = dict(n_solids=len(SOLIDS), n_pairs=npairs, tightest=tight[:8], fails=fails, reliefs=reliefs, pockets=pockets,
-                cab_clear_rear=clear_rear, cab_clear_front=clear_front, crew=crew)
+                cab_clear_height=clear_height, crew=crew)
     if verbose:
         print(f"Interference check: {len(SOLIDS)} placed solids, {npairs} non-bonded pairs tested "
               f"(clearance >= {CLR*1000:.0f} mm, circle-true for wheels/discs), "
@@ -1142,8 +1366,9 @@ def run_checks(verbose: bool = True) -> dict:
             print(f"  RELIEF REQUIRED: {nm} vs flange {wn}: true flange clearance {tc*1000:.1f} mm; "
                   f"cut a pocket >= {depth*1000:.0f} mm deep and "
                   f"{(FLANGE_T + 2*CLR)*1000:.0f} mm wide in the wheel-side face (tread-radius check passes)")
-        print(f"  Cab floor top z = {cab_floor:.2f} m; clear height {clear_rear:.2f} m at the rear of the "
-              f"cab falling to {clear_front:.2f} m at the windscreen (spec: under 0.9 m)")
+        print(f"  Cab floor top z = {cab_floor:.2f} m; clear height {clear_height:.2f} m over the seats "
+              f"(cockpit canopy); helmet headroom {crew['headroom']*1000:.0f} mm; end crush zones from "
+              f"|x| = {zone:.2f} m to the headstocks ({HALF_L - HS_T - zone:.2f} m)")
         post = crew["posture"]
         print(f"  Crew: two {POSTURE['stature']:.2f} m figures from x = {post['head'][0] - POSTURE['r_head']:.2f} m "
               f"(back of head) to {post['toe'][0] + POSTURE['r_foot']:.2f} m (toes); tightest crew box to roof "
@@ -1173,7 +1398,7 @@ class Item:
 
 
 ITEMS = [
-    Item("Chassis (stepped deck)", 3300, 0.0, 0.95, "structure and couplings",
+    Item("Chassis (stepped deck, longer ends)", 3500, 0.0, 0.95, "structure and couplings",
          ("headstock_*", "step_*", "deck_*", "girder_*", "rung_*")),
     Item("Buffers and drawgear", 330, 0.0, 1.00, "structure and couplings", ("buf_*", "coupler_*")),
     Item("Bogie frames, brakes, suspension, front", 1750, 2.8, 0.52, "bogies, wheelsets and axleboxes",
@@ -1184,25 +1409,44 @@ ITEMS = [
     Item("Axleboxes and final drives", 640, 0.0, 0.457, "bogies, wheelsets and axleboxes",
          ("axlebox_*", "fd_*"), load="split"),
     Item("Cardan shafts", 200, 0.0, 0.50, "drive", ("shaft_*",)),
-    Item("Boilers x4 (2x2 block)", 1450, -0.65, 1.34, "steam plant", ("boiler_*",), mode="box"),
-    Item("Burners and controls", 230, -0.65, 1.30, "steam plant", ("boiler_*",)),
-    Item("Boiler water inventory", 170, -0.65, 1.34, "fluids", ("boiler_*",)),
+    Item("Boilers x4 (two to a casing)", 1514, -0.51, 1.34, "steam plant", ("boiler_*",), mode="box"),
+    Item("Burners and controls", 230, -0.51, 1.34, "steam plant", ("boiler_*",)),
+    Item("Boiler water inventory", 170, -0.51, 1.34, "fluids", ("boiler_*",)),
+    Item("Combustion air fans and motors", 40, 1.40, 1.325, "steam plant", ("fan_*",), mode="box"),
+    Item("Air ducts, intakes and flue outlets", 45, -0.51, 1.43, "steam plant", ("airduct_*", "flue_*")),
+    Item("LPG vaporiser and gas pipework", 20, -2.08, 1.225, "steam plant", ("vaporiser",), mode="box"),
     Item("Turbine", 260, 1.45, 1.30, "drive", ("turbine",), mode="box"),
     Item("Clutch and F/R box", 210, 0.97, 0.78, "drive", ("clutch",), mode="box"),
     Item("Reduction gearbox", 520, 0.37, 0.70, "drive", ("gearbox",), mode="box"),
-    Item("Carbon shell", 780, 0.0, 1.25, "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
-    Item("Thermal shielding", 170, -1.55, 1.20, "body, shielding and cab", ("shield",)),
+    Item("Carbon shell and cockpit canopy", 900, 0.10, 1.30, "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
+    Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
     Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
-    Item("Pumps, piping, ducting", 300, -1.40, 1.10, "steam plant", ("pump_*",)),
-    Item("LPG tanks (190) plus fuel (130)", 320, -3.55, 1.20, "fluids", ("lpg",), mode="box"),
+    Item("Pumps, piping, ducting", 300, -0.79, 1.10, "steam plant", ("pump_*",)),
+    Item("LPG tanks (190) plus fuel (130)", 320, -3.40, 1.20, "fluids", ("lpg",), mode="box"),
     Item("Air brake equipment", 300, 2.10, 1.25, "brakes and systems", ("airbrake",), mode="box"),
-    Item("Instrumentation", 140, 2.87, 1.17, "brakes and systems", ("instr_*",), mode="box"),
+    Item("Instrumentation and train protection", 220, 2.87, 1.22, "brakes and systems", ("instr_*",), mode="box"),
     Item("Battery and wiring", 240, -1.90, 1.10, "brakes and systems", ("batt_*",)),
-    Item("Cab structure", 230, 3.09, 1.25, "body, shielding and cab", ("cab",)),
-    Item("Crew x2", 190, 3.05, 1.30, "crew", ("crew_*",)),
+    Item("Cab structure and survival cell", 380, 3.00, 1.30, "body, shielding and cab", ("cab",)),
+    Item("Crew x2", 190, 2.98, 1.41, "crew", ("crew_*",)),
+    # safety systems: mass allowances (judgement); none of them is designed
+    Item("Crash absorbers and anti-climbers, front", 100, 4.36, 1.12, "safety systems", ("crush_F_*",), mode="box"),
+    Item("Crash absorbers and anti-climbers, rear", 100, -4.36, 1.12, "safety systems", ("crush_R_*",), mode="box"),
+    Item("Fire and blast bulkhead", 50, 2.33, 1.45, "safety systems", ("bulkhead*",)),
+    Item("Fire detection, suppression and breathing air", 60, -2.61, 1.16, "safety systems", ("firesys",),
+         mode="box"),
+    Item("Seats and harnesses", 40, 2.75, 1.25, "safety systems", ("crew_*",)),
+    Item("Turbine and clutch burst shields", 120, 1.33, 1.17, "safety systems", ("turbine", "clutch")),
+    Item("Boiler relief valves, vent and trips", 30, 0.0, 1.73, "safety systems", ("boiler_*", "vent")),
+    Item("Drag parachute and release", 20, -4.52, 1.25, "safety systems", ("chute",), mode="box"),
+    # gas side: allowances for the arrangement that keeps the two boilers of a casing apart
+    Item("Boiler dividing walls, explosion relief panels and ducts", 38, -0.51, 1.54, "safety systems",
+         ("boiler_*", "relief_*")),
+    Item("Gas shut-off valves, flame and gas detectors", 32, -2.08, 1.525, "safety systems", ("gasvalves",),
+         mode="box"),
+    Item("Sleeved gas pipes to the four burners", 10, -0.68, 1.25, "safety systems", ("gasline_*", "gasstub_*")),
 ]
 GROUP_ORDER = ["structure and couplings", "bogies, wheelsets and axleboxes", "drive", "steam plant",
-               "body, shielding and cab", "fluids", "brakes and systems", "crew"]
+               "body, shielding and cab", "fluids", "brakes and systems", "safety systems", "crew"]
 BALLAST_HOSTS = ("ballast",)
 
 
@@ -1221,7 +1465,9 @@ def _bbox(solids):
 
 def check_item_hosts() -> list[str]:
     fails = []
-    for it in ITEMS + [Item("Ballast", 0, 0.90, 0.30, "ballast", BALLAST_HOSTS, mode="box")]:
+    ballast = Item("Ballast", 0, (BAL_X0 + BAL_X1) / 2, (BAL_Z0 + BAL_Z1) / 2, "ballast", BALLAST_HOSTS,
+                   mode="box")
+    for it in ITEMS + [ballast]:
         bb = _bbox(hosts_of(it.hosts))
         cx, cz = (bb[0] + bb[1]) / 2, (bb[4] + bb[5]) / 2
         if it.mode == "box":
@@ -1305,16 +1551,17 @@ def mass_report(verbose: bool = True) -> dict:
     r = ledger()
     ok_x = abs(r["x_cg"]) <= 0.0015
     ok_bog = abs(r["front"] - 10000) <= 25 and abs(r["rear"] - 10000) <= 25
-    ok_sum = abs(r["sub_kg"] - 16830) < 1e-6 and abs(r["cont"] - 1683) < 1e-6 and abs(r["ballast"] - 1487) < 1e-6
+    ok_sum = (abs(r["sub_kg"] - 18149) < 1e-6 and abs(r["cont"] - 1814.9) < 1e-6
+              and abs(r["ballast"] - 36.1) < 1e-6)
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
         fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of 10,000 kg")
     if not ok_sum:
-        fails.append("MASS: subtotal / contingency / ballast differ from the section 5 baseline "
-                     "(16,830 / 1,683 / 1,487 kg)")
-    if not (0.76 <= r["z_cg"] <= 0.80):
-        fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.80 m")
+        fails.append("MASS: subtotal / contingency / ballast differ from the current-design figures "
+                     "(18,149 / 1,814.9 / 36.1 kg)")
+    if not (0.76 <= r["z_cg"] <= 0.87):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast
+        fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.87 m")
     b = ballast_check(r["ballast"])
     t = tank_check()
     if b["short_92"] > 0:
@@ -1350,14 +1597,22 @@ COLORS = {"chassis": (0.35, 0.35, 0.40), "buffers": (0.75, 0.75, 0.78), "bogie":
           "shell": (0.85, 0.87, 0.90), "ref": (0.45, 0.45, 0.45)}
 EQUIP_COLORS = {"boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "ballast": (0.30, 0.30, 0.34),
                 "turbine": (0.90, 0.70, 0.15), "gearbox": (0.55, 0.55, 0.20), "clutch": (0.55, 0.55, 0.20),
-                "lpg": (0.25, 0.65, 0.25), "cab": (0.60, 0.80, 0.90), "crew": (0.95, 0.80, 0.65)}
+                "lpg": (0.25, 0.65, 0.25), "cab": (0.60, 0.80, 0.90), "crew": (0.95, 0.80, 0.65),
+                "crush": (0.95, 0.75, 0.05), "bulkhead": (0.55, 0.12, 0.10), "firesys": (0.85, 0.10, 0.10),
+                "chute": (0.95, 0.45, 0.05), "vent": (0.45, 0.45, 0.48), "fan": (0.10, 0.55, 0.60),
+                "airduct": (0.55, 0.75, 0.85), "flue": (0.40, 0.32, 0.30), "vaporiser": (0.45, 0.75, 0.30),
+                "relief": (0.95, 0.50, 0.05), "gasvalves": (0.95, 0.85, 0.10), "gasline": (0.95, 0.85, 0.10),
+                "gasstub": (0.95, 0.85, 0.10)}
 
 
 DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle": (0.55, 0.55, 0.58), "axlebox": (0.22, 0.22, 0.25),
                  "spring": (0.85, 0.30, 0.08), "damper": (0.85, 0.70, 0.10), "fd": (0.45, 0.45, 0.20),
                  "disc": (0.60, 0.60, 0.62), "calliper": (0.75, 0.12, 0.12), "frame": (0.15, 0.15, 0.17),
                  "buf": (0.75, 0.75, 0.78), "coupler": (0.30, 0.30, 0.33), "shaft": (0.60, 0.45, 0.15),
-                 "deck": (0.35, 0.35, 0.40)}
+                 "deck": (0.35, 0.35, 0.40), "casing": (0.62, 0.42, 0.34), "burner": (0.15, 0.40, 0.95),
+                 "coilsh": (0.85, 0.12, 0.08), "coilev": (0.95, 0.45, 0.08), "coileco": (0.95, 0.78, 0.15),
+                 "fan": (0.10, 0.55, 0.60), "divider": (0.45, 0.08, 0.08), "flue": (0.40, 0.32, 0.30),
+                 "relpanel": (0.95, 0.50, 0.05), "relhatch": (0.95, 0.50, 0.05)}
 
 
 def _mm(x):
@@ -1473,14 +1728,22 @@ def build_geometry():
                 .close().extrude(_mm(ROOF_FULL_Z + 0.5)))
         return side.intersect(plan)
 
-    hull = prism(False).cut(prism(True))
+    def canopy(inner: bool):
+        t = SHELL_T if inner else 0.0
+        zb = KEEP_Z - 0.1 if inner else KEEP_Z
+        pts = [(CAN_X0, zb), (CAN_X0, ROOF_FULL_Z - t), (CAN_X1, CAN_Z - t), (CAN_X2, CAN_Z - t),
+               (CAN_X3, CAN_Z3 - t), (CAN_X3, zb)]
+        return (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in pts]).close()
+                .extrude(_mm(CAN_HW - t), both=True))
 
-    # ---- recessed flush glazing: windscreen strip on the nose slope and side windows
-    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0)
+    hull = prism(False).union(canopy(False)).cut(prism(True).union(canopy(True)))
+
+    # ---- recessed flush glazing: windscreen on the canopy front, canopy and body side windows
+    m = (canopy_z(WS_X1) - canopy_z(WS_X0)) / (WS_X1 - WS_X0)
     n = (m, -1.0)                                        # inward normal direction (unnormalised)
     nl = math.hypot(*n)
     inward = (n[0] / nl * GLASS_T, n[1] / nl * GLASS_T)
-    p0, p1 = (WS_X0, roof_z(WS_X0)), (WS_X1, roof_z(WS_X1))
+    p0, p1 = (WS_X0, canopy_z(WS_X0)), (WS_X1, canopy_z(WS_X1))
     ws_pts = [p0, p1, (p1[0] + inward[0], p1[1] + inward[1]), (p0[0] + inward[0], p0[1] + inward[1])]
     glass = []
     ws = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in ws_pts]).close().extrude(_mm(WS_HW), both=True))
@@ -1489,16 +1752,42 @@ def build_geometry():
         sw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(SW_X1 - SW_X0), _mm(yb - ya), _mm(SW_Z1 - SW_Z0),
                                                     cq.Vector(_mm(SW_X0), _mm(ya), _mm(SW_Z0))))
         glass.append((f"glazing_side_{sy}", sw))
-    for _, g in glass:
+    for sy, ya in (("P", CAN_HW - GLASS_T), ("N", -CAN_HW)):
+        cw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(CSW_X1 - CSW_X0), _mm(GLASS_T), _mm(CSW_Z1 - CSW_Z0),
+                                                    cq.Vector(_mm(CSW_X0), _mm(ya), _mm(CSW_Z0))))
+        glass.append((f"glazing_canopy_{sy}", cw))
+    hatch = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(HATCH_X1 - HATCH_X0), _mm(2 * HATCH_HW), _mm(GLASS_T),
+                                                   cq.Vector(_mm(HATCH_X0), _mm(-HATCH_HW), _mm(CAN_Z - GLASS_T))))
+    grilles = []                                          # combustion air intakes, flush in the body sides
+    for sy, ya in (("P", HW_FULL - GLASS_T), ("N", -HW_FULL)):
+        gr = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(GRILLE_X1 - GRILLE_X0), _mm(GLASS_T), _mm(GRILLE_Z1 - GRILLE_Z0),
+                                                    cq.Vector(_mm(GRILLE_X0), _mm(ya), _mm(GRILLE_Z0))))
+        grilles.append((f"grille_{sy}", gr))
+    for _, g in glass + grilles:
         hull = hull.cut(g)
+    hull = hull.cut(hatch)
+    for d in DETAILS:                                    # openings for the explosion relief hatches (drawn as details)
+        if d.tag == "relhatch":
+            x0, x1, y0, y1, z0, z1 = d.aabb
+            hull = hull.cut(cq.Workplane("XY").add(cq.Solid.makeBox(
+                _mm(x1 - x0), _mm(y1 - y0), _mm(z1 - z0), cq.Vector(_mm(x0), _mm(y0), _mm(z0)))))
+    if hull.solids().size() != 1:
+        problems.append(f"shell: expected one solid, got {hull.solids().size()}")
     add(hull.val(), "shell_carbon", (0.85, 0.87, 0.90), 0.55)
+    add(hatch.val(), "hatch_canopy", (0.85, 0.20, 0.15))
     for name, g in glass:
         add(g.val(), name, (0.1, 0.15, 0.25), 0.8)
+    for name, g in grilles:
+        add(g.val(), name, (0.12, 0.12, 0.13))
     compound = assy.toCompound()
-    notes = ["hollow carbon shell (30 mm along y and z), open underneath, wedge nose with chamfered corners, boat-tail",
+    notes = ["hollow carbon shell (30 mm along y and z), open underneath, wedge nose with chamfered corners, boat-tail, "
+             "raised cockpit canopy with an escape hatch panel, air intake grille each side, four explosion relief "
+             "hatches in the roof",
              f"{len(DETAILS)} detail shapes (wheels, axles, axleboxes, springs, dampers, frames, discs, callipers, "
-             f"final drives, buffers, couplers, deck) replace {len(REPLACED)} checked envelopes; "
-             f"equipment and the remaining chassis members are still bounding boxes",
+             f"final drives, buffers, couplers, deck, boiler casings, dividing walls, burners, relief panels, tube bank "
+             f"zones, flue passages, fans) replace "
+             f"{len(REPLACED)} checked envelopes; other equipment and the remaining chassis members are still "
+             f"bounding boxes",
              "buffers shown extended (rail-running); shroud/retract mechanism not modelled",
              "diffuser: no useful underbody upsweep fits above the 0.98 m keep-out; omitted"]
     return assy, compound, notes, problems
@@ -1574,6 +1863,7 @@ SCAD_TEMPLATE = r'''// =========================================================
 // ---- hull envelope: shell skin roof height and half width, piecewise linear in x ----
 ROOF_PTS = @@ROOF_PTS@@;
 HW_PTS   = @@HW_PTS@@;
+CAN_PTS  = @@CAN_PTS@@;
 
 function interp(p, x, i = 0) =
     x <= p[0][0] ? p[0][1] :
@@ -1582,6 +1872,9 @@ function interp(p, x, i = 0) =
     interp(p, x, i + 1);
 function roof_z(x) = interp(ROOF_PTS, x);
 function half_w(x) = interp(HW_PTS, x);
+function canopy_z(x) = (x >= CAN_X0 && x <= CAN_X3) ? interp(CAN_PTS, x) : 0;
+// skin height above a point at x whose widest edge is ym: the canopy only helps inside its own walls
+function top_z(x, ym) = ym <= CAN_HW - SHELL_T + 1e-6 ? max(roof_z(x), canopy_z(x)) : roof_z(x);
 
 // ---- CHECKED ENVELOPE TABLE: [name, group, tag, kind, v1..v6, inside]
 //   box: v = x0 x1 y0 y1 z0 z1        cyl (axis along y): v = xc zc R y0 y1 0
@@ -1651,12 +1944,14 @@ bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]))
             if (b[0] < xb + KEEP_HALF - EPS && b[1] > xb - KEEP_HALF + EPS && b[4] < KEEP_Z - EPS) s[0]];
 assert(len(bad_keep) == 0, str("BOGIE KEEP-OUT violated by: ", bad_keep));
 
-function xs_of(b) = [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]]))
-                     if (x >= b[0] && x <= b[1]) x];
+function xs_of(b) = concat(
+    [for (x = concat([b[0], b[1]], [for (p = ROOF_PTS) p[0]], [for (p = HW_PTS) p[0]], [for (p = CAN_PTS) p[0]]))
+     if (x >= b[0] && x <= b[1]) x],
+    [for (i = [1 : 39]) b[0] + (b[1] - b[0]) * i / 40]);
 bad_hull = [for (s = SOLIDS) if (s[10])
-            let (b = aabb(s))
-            for (x = xs_of(b))
-            if (b[5] > roof_z(x) - SHELL_T + EPS || max(abs(b[2]), abs(b[3])) > half_w(x) - SHELL_T + EPS) s[0]];
+            let (b = aabb(s), ym = max(abs(b[2]), abs(b[3])))
+            if (len([for (x = xs_of(b))
+                     if (b[5] > top_z(x, ym) - SHELL_T + EPS || ym > half_w(x) - SHELL_T + EPS) x]) > 0) s[0]];
 assert(len(bad_hull) == 0, str("OUTSIDE SHELL ENVELOPE: ", bad_hull));
 
 // detail shapes: bounding box of each shape inside the union box of its parent envelopes
@@ -1755,10 +2050,10 @@ module prism(inner) {
 }
 
 module windscreen_prism() {
-    m = (roof_z(WS_X1) - roof_z(WS_X0)) / (WS_X1 - WS_X0);
+    m = (canopy_z(WS_X1) - canopy_z(WS_X0)) / (WS_X1 - WS_X0);
     nl = sqrt(m*m + 1);
     ix = m / nl * GLASS_T;  iz = -1 / nl * GLASS_T;
-    p0 = [WS_X0, roof_z(WS_X0)];  p1 = [WS_X1, roof_z(WS_X1)];
+    p0 = [WS_X0, canopy_z(WS_X0)];  p1 = [WS_X1, canopy_z(WS_X1)];
     rotate([90, 0, 0]) linear_extrude(height = 2*WS_HW, center = true)
         polygon([p0, p1, [p1[0]+ix, p1[1]+iz], [p0[0]+ix, p0[1]+iz]]);
 }
@@ -1768,13 +2063,40 @@ module side_window(sy) {
     translate([SW_X0, ya, SW_Z0]) cube([SW_X1-SW_X0, GLASS_T, SW_Z1-SW_Z0]);
 }
 
+module canopy(inner) {                  // side profile extruded across the canopy half width
+    t = inner ? SHELL_T : 0;
+    zb = inner ? KEEP_Z - 0.1 : KEEP_Z;
+    rotate([90, 0, 0]) linear_extrude(height = 2*(CAN_HW - t), center = true)
+        polygon([[CAN_X0, zb], [CAN_X0, ROOF_FULL_Z - t], [CAN_X1, CAN_Z - t], [CAN_X2, CAN_Z - t],
+                 [CAN_X3, CAN_Z3 - t], [CAN_X3, zb]]);
+}
+
+module canopy_window(sy) {
+    ya = sy > 0 ? CAN_HW - GLASS_T : -CAN_HW;
+    translate([CSW_X0, ya, CSW_Z0]) cube([CSW_X1-CSW_X0, GLASS_T, CSW_Z1-CSW_Z0]);
+}
+
+module hatch() translate([HATCH_X0, -HATCH_HW, CAN_Z - GLASS_T]) cube([HATCH_X1-HATCH_X0, 2*HATCH_HW, GLASS_T]);
+
+module grille(sy) {                     // combustion air intake, flush in the body side
+    ya = sy > 0 ? HW_FULL - GLASS_T : -HW_FULL;
+    translate([GRILLE_X0, ya, GRILLE_Z0]) cube([GRILLE_X1-GRILLE_X0, GLASS_T, GRILLE_Z1-GRILLE_Z0]);
+}
+
+module glazing() {
+    windscreen_prism(); side_window(1); side_window(-1); canopy_window(1); canopy_window(-1);
+}
+
 module shell() {
     color([0.85, 0.87, 0.90, 0.55])
     difference() {
-        difference() { prism(false); prism(true); }
-        windscreen_prism(); side_window(1); side_window(-1);
+        difference() { union() { prism(false); canopy(false); } union() { prism(true); canopy(true); } }
+        glazing(); hatch(); grille(1); grille(-1);
+        for (d = DETAILS) if (d[2] == "relhatch") detail(d);       // explosion relief hatches
     }
-    color([0.1, 0.15, 0.25, 0.8]) { windscreen_prism(); side_window(1); side_window(-1); }
+    color([0.1, 0.15, 0.25, 0.8]) glazing();
+    color([0.85, 0.20, 0.15]) hatch();
+    color([0.12, 0.12, 0.13]) { grille(1); grille(-1); }
 }
 
 function solid_color(s) = s[1] == "equip" ? lookup(EQUIP_COLORS, s[2], lookup(GROUP_COLORS, s[1], [0.5, 0.5, 0.5]))
@@ -1821,7 +2143,7 @@ def _detail_rows() -> list[str]:
 def _scad_statements() -> dict:
     """Single-line statements that must appear verbatim in the .scad file (checked by --check-scad)."""
     return {
-        "ROOF_PTS": _scad_expr(ROOF_PTS_X), "HW_PTS": _scad_expr(HW_PTS_X),
+        "ROOF_PTS": _scad_expr(ROOF_PTS_X), "HW_PTS": _scad_expr(HW_PTS_X), "CAN_PTS": _scad_expr(CAN_PTS_X),
         "REPLACED": _scad_names(REPLACED), "GROUP_COLORS": _scad_colors(COLORS),
         "EQUIP_COLORS": _scad_colors(EQUIP_COLORS), "DETAIL_COLORS": _scad_colors(DETAIL_COLORS),
         "SELF_EXEMPT": _scad_names(SELF_EXEMPT), "RELIEF_TAGS": _scad_pairs(RELIEF_TAGS),
@@ -1836,6 +2158,7 @@ def emit_scad(path: str) -> None:
             .replace("@@SOLIDS@@", "\n".join("  " + r for r in _solid_rows()))
             .replace("@@DETAILS@@", "\n".join("  " + r for r in _detail_rows()))
             .replace("@@ROOF_PTS@@", st["ROOF_PTS"]).replace("@@HW_PTS@@", st["HW_PTS"])
+            .replace("@@CAN_PTS@@", st["CAN_PTS"])
             .replace("@@REPLACED@@", st["REPLACED"])
             .replace("@@GROUPCOLORS@@", st["GROUP_COLORS"]).replace("@@EQUIPCOLORS@@", st["EQUIP_COLORS"])
             .replace("@@DETAILCOLORS@@", st["DETAIL_COLORS"])

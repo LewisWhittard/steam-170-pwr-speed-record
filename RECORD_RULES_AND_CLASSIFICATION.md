@@ -48,6 +48,7 @@
 | Is a 20 t vehicle a "locomotive" rather than a "steam-powered vehicle"? | Medium | Same. |
 | Is the measuring method accepted? | Medium | Agree GPS plus trackside timing and a measured distance in advance. |
 | Does a speed above the record need to beat 126 mph by a margin? | Unknown | Target well above 126 mph. |
+| Is any launch help (push or catapult) allowed, and must the run be made in both directions? | Catapult: high (a judgement). Directions: unknown | Ask in the same query. See `CATAPULT.md`. |
 
 ## 5. Rules that sit outside the record body
 

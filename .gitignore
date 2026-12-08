@@ -1,4 +1,4 @@
-# Large generated files: rebuild with python steam170_cad.py and steam170_blender.py (see README)
+# Large generated files: rebuild with python steam170_cad.py and steam170_blender.py (see DETAILS.md)
 *.stl
 *.glb
 *.blend
