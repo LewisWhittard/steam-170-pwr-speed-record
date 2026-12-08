@@ -189,13 +189,9 @@ The full list is in `engineering_challenges.md`. In brief:
 
 ## Licence notice
 
-The code in this repository is released under the **MIT License**, Copyright (c) 2026 LewisWhittard (see `LICENSE`). Documents, renders and generated models are CC BY 4.0 (see `LICENSE.md`).
+The code in this repository is released under the **MIT License**, Copyright (c) 2026 LewisWhittard (see `LICENSE`). Documents, renders and generated models are CC BY 4.0. The split by file and the disclaimer are in `LICENSING.md`.
 
 The software and documents are provided "as is", without warranty of any kind. They are a concept study and must not be used as the basis for building, certifying, operating or insuring a steam, pressure or rail vehicle. The use of the Guinness World Records name refers only to the record category named in rev E; there is no relationship with that organisation.
-
-## Licence
-
-Code is MIT (see `LICENSE`); documents, renders and generated models are CC BY 4.0. Details and the disclaimer are in `LICENSE.md`.
 
 ## Generated files not in git
 

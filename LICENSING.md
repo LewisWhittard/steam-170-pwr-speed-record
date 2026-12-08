@@ -1,4 +1,4 @@
-# Licence for the project170 folder
+# Licensing
 
 Copyright (c) 2026 LewisWhittard
 
