@@ -1,14 +1,76 @@
 # Steam 170-PWR (Power-to-Weight Ratio)
 
-A preliminary, open-source concept study of **Steam 170-PWR (Power-to-Weight Ratio)**, a light flash-steam-turbine vehicle sized to attempt to beat **the 1938 steam record** (125 mph ratified, 126 mph brief reading) and to be designed for 170+ mph.
+**A British concept study for a 170 mph flash-steam turbine rail vehicle, aiming to beat the 1938 steam locomotive speed record.**
 
-*Name: 170 is the design speed in mph. PWR is power-to-weight ratio, the figure that sets top speed for a wheel-driven vehicle once drag dominates.*
+![Steam 170-PWR flash-steam turbine rail vehicle concept, three-quarter view](renders/Steam170_PWR_hero.png)
 
-**Not a certified design.** Nothing here is an engineering approval, a safety case or regulatory advice. No claim is made of affiliation with, or endorsement by, any railway operator, manufacturer or heritage body. Every number is a model output for stated assumptions, not a measurement.
+> **A concept on paper, not a certified design.** Nothing has been built or tested, and every number is a model output for stated assumptions, not a measurement. Nothing here is an engineering approval, a safety case or regulatory advice. No affiliation with, or endorsement by, any railway operator, manufacturer or heritage body is claimed.
 
-Revision: rev E of the master spec, with the deviations listed in `mass_budget.md` section 6.
+Jump to: [record eligibility](#gating-risk-record-eligibility) · [results](#headline-results) · [what was run](#status-what-was-and-was-not-executed) · [how to run](#how-to-run) · [licence](#licence-notice)
 
-**Designation:** the vehicle is named **Steam 170-PWR (Power-to-Weight Ratio)**, or **Steam 170-PWR** for short (renamed at the owner's request). That is a deliberate deviation from rev E's naming rule, which now reads "Steam 170-PWR". All files and outputs use this name (`Steam170_PWR_assembly.*`).
+## At a glance
+
+| | |
+|---|---|
+| **Target** | 170+ mph. The 1938 record is 125 mph ratified, with a brief 126 mph reading |
+| **Layout** | Bo-Bo, four driven axles, standard gauge, two crew |
+| **Power** | Four flash boilers (68.9 bar, 450 °C) and a turbine, giving 788 kW at the rail |
+| **Mass** | 20 t ready to run |
+| **Fuel and water** | 130 kg of Bio-LPG and 1,200 kg of water: one run, then refill |
+| **Size** | 9.75 m over buffers, 2.28 m wide, 1.88 m high |
+
+## What the model says
+
+Time and distance from a standing start:
+
+| | Down the bank | Flat track |
+|---|---|---|
+| **126 mph** | 75.2 s, 2.34 km | 75.8 s, 2.37 km |
+| **170 mph** | 130.3 s, 6.06 km | 139.5 s, 6.69 km |
+| **Water used by 170 mph** | 218 kg | 234 kg |
+
+"Down the bank" means 2 km of flat track and then a steady 1 in 200 descent. The two barely differ up to 126 mph, because most of that distance is on the flat part anyway.
+
+- An emergency stop from 175 mph on dry rail takes about 3.6 km.
+- It **cannot haul a train** at record speed. With 240 t behind it the model peaks at 112 mph, so if the record rules require a train, this design is not a candidate.
+
+## A closer look
+
+![Side view with the body shell see-through, showing the equipment layout](renders/Steam170_PWR_xray_side.png)
+
+*Side view with the shell see-through: fuel (green) at the back, boilers (red) in the middle, then the turbine (yellow) and the cab (pale blue) at the front. The water tanks and ballast sit between the bogies, behind the grey skirt.*
+
+![Plan view with the body shell removed](renders/Steam170_PWR_plan.png)
+
+*From above with the shell removed: four boilers in a 2 × 2 block, water tanks (blue) beneath them, and the two crew side by side.*
+
+![Close-up of the nose, cab, buffers and leading bogie](renders/Steam170_PWR_cab.png)
+
+*The nose, cab and leading bogie.*
+
+The equipment is drawn as plain blocks. These renders show how the space and weight are laid out, not a detailed design.
+
+## A different approach to the record
+
+This idea is inspired by the steam car record. In 2009 a British team broke that record, which had stood since 1906, averaging 139.8 mph with twelve boilers and a steam turbine ([National Motor Museum](https://nationalmotormuseum.org.uk/vehicle-collection/british-steam-car-inspiration/)). This project has no connection with that team.
+
+The aim here is to carry that approach over to rails: rather than a big conventional locomotive, a small, light vehicle with flash boilers and a turbine. If it gets someone looking at the 1938 steam record differently, it has done its job. You are free to use any of it under the [licence](#licence-notice).
+
+The author is not a rail engineer. The study was worked up with AI help, and **none of it has been independently checked**.
+
+The big questions still open:
+
+1. **Eligibility:** would the record body accept a 20 t flash-steam turbine vehicle with no train?
+2. **Boilers:** the sizing is first-order and unvalidated, and the furnace is not designed.
+3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
+4. **Behaviour at speed:** stability, aerodynamic lift and crosswind are not simulated.
+5. **Cab:** only the space has been checked. There is no escape, crash or heat protection design.
+
+## About the name
+
+170 is the design speed in mph. PWR is power-to-weight ratio: the idea is to keep the vehicle light, so that it gets up to speed within the track and water available. At the top end, what matters most is power against air drag.
+
+This is rev E of the master spec, with the deviations listed in `mass_budget.md` section 6. The name is another deliberate change: all files and outputs use **Steam 170-PWR**.
 
 ---
 
@@ -36,7 +98,7 @@ Running 170 mph also needs a test track or overseas site (UK main lines are limi
 | `stoke_bank_sim.py` | **Executed**, exit code 0, about 10 s. Run on Python 3.13.14 with numpy 2.5.x and scipy 1.18.1 only. It is written for Python 3.10+ but has **not been run on any version other than 3.13**. |
 | `steam170_cad.py` checks (placement, clearance, keep-out, hull, CoG, crew space, tank and ballast capacity) | **Executed**, exit code 0. Needs no CadQuery. Eight deliberately broken copies were each rejected by the tank, ballast and crew checks. |
 | `steam170_cad.py` CadQuery build and STEP/STL/GLB export | **Executed** in a virtual environment with CadQuery 2.8.0 on Python 3.13. All placement checks pass (142 checked envelopes, 6,159 pairs, no overlap, keep-out or hull violation), all 132 detail shapes are checked to lie inside their envelopes, and every built detail solid is valid with the analytic bounding box (within 0.5 mm). The STEP (4.8 MB) re-imports with 177 solids, 0 invalid. The STL (16.8 MB, 335,580 triangles) is an assembly of separate solids with an open-bottomed shell, so it is **not** a single watertight mesh: use it for viewing, not for printing or meshing. Both are in millimetres and include the reference rails (bounding box 11.0 × 2.28 × 2.03 m). |
-| `steam170.scad` | **Generated, cross-checked, and partly executed.** `--check-scad` reports 238 parameters and both tables (142 envelope rows, 132 detail rows) matching the script with 0 mismatches. I ran the real OpenSCAD engine (a WebAssembly build, npm package openscad-wasm-prebuilt 1.2.0) on the file's `assert()` section: it passes with no errors, and three deliberately broken copies (crew box through the roof; instrument rack too close to the crew; tank too close to the girder) trip the right asserts. I also rendered each of the 132 detail shapes on its own and compared its bounding box with the CadQuery one: all agree to within 0.01 mm. **The full assembly CSG render has not been run** (it is expected to be very slow in this engine), so the assembled `.scad` geometry as a whole is untested. The crew-posture, tank and ballast checks exist only in the Python script. |
+| `steam170.scad` | **Generated, cross-checked, and partly executed.** `--check-scad` reports 238 parameters and both tables (142 envelope rows, 132 detail rows) matching the script with 0 mismatches. The real OpenSCAD engine (a WebAssembly build, npm package openscad-wasm-prebuilt 1.2.0) was run on the file's `assert()` section: it passes with no errors, and three deliberately broken copies (crew box through the roof; instrument rack too close to the crew; tank too close to the girder) trip the right asserts. Each of the 132 detail shapes was also rendered on its own and its bounding box compared with the CadQuery one: all agree to within 0.01 mm. **The full assembly CSG render has not been run** (it is expected to be very slow in this engine), so the assembled `.scad` geometry as a whole is untested. The crew-posture, tank and ballast checks exist only in the Python script. |
 | `steam170_blender.py`, `Steam170_PWR_assembly.glb`, `Steam170_PWR_scene.blend`, `renders/` | **Executed** in headless Blender 4.1.1. The live Blender MCP connection was not used; the scene was built by running Blender in the background. The renders are presentation views; colours, lighting and ground are cosmetic and not engineering evidence. |
 | `mass_budget_calc.py` | **Executed**; it writes `mass_budget.md`. |
 | `risk_numbers.py` | **Executed**; its output is quoted in `engineering_challenges.md` and `PHASED_PLAN.md`. |
@@ -104,7 +166,7 @@ Supporting scripts (added to make the numbers reproducible):
 |---|---|
 | `mass_budget_calc.py` | Imports the item table from `steam170_cad.py`, runs the checks and writes `mass_budget.md`. No CadQuery needed. |
 | `boiler_sizing.py` | First-order heat-transfer sizing of one boiler: coil length and mass, metal temperature, pressure drop and a sensitivity table. The 1,450 kg boiler mass in `steam170_cad.py` comes from it. |
-| `risk_numbers.py` | Reproduces the derived numbers in `engineering_challenges.md` (hunting wavelengths, lift, stored energy, buffer drag, ballast-off case, wet braking, trailing-load power sweep) and the level-track run-up in `PHASED_PLAN.md`. Imports `stoke_bank_sim.py`. |
+| `risk_numbers.py` | Reproduces the derived numbers in `engineering_challenges.md` (hunting wavelengths, lift, stored energy, buffer drag, ballast-off case, wet braking, trailing-load power sweep) and the level-track run-up quoted here and in `PHASED_PLAN.md`. Imports `stoke_bank_sim.py`. |
 
 **Files that were in this folder before this work (not part of the rev E deliverables):**
 

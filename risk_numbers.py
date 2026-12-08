@@ -5,7 +5,7 @@ Preliminary open-source concept study.  Not a certified design.
 
 Supporting script: reproduces every derived number quoted in engineering_challenges.md
 that is not already printed by stoke_bank_sim.py, steam170_cad.py or mass_budget_calc.py,
-plus the level-track run-up quoted in PHASED_PLAN.md.
+plus the level-track run-up quoted in README.md and PHASED_PLAN.md.
 It imports stoke_bank_sim.py and boiler_sizing.py from the same folder (numpy + scipy only, no network) and
 changes nothing on disk.
 
@@ -149,11 +149,12 @@ def main() -> int:
               f"mean decel {175*MPH/br['time']/G:5.3f} g")
 
     # ------------------------------------------------------------------ level-track run-up
-    hdr("LEVEL-TRACK RUN-UP FROM REST, NO GRADE ASSIST (quoted in PHASED_PLAN.md)")
+    hdr("LEVEL-TRACK RUN-UP FROM REST, NO GRADE ASSIST (quoted in README.md and PHASED_PLAN.md)")
     ev = S.run_accel(S.finalise(replace(S.Params(), grade=0.0)))["ev"]
     for key in ("126", "170"):
         e = ev.get(key)
-        print(f"  {key} mph: " + (f"t = {e['t']:5.1f} s, d = {e['x']/1000:4.2f} km" if e else "not reached"))
+        print(f"  {key} mph: " + (f"t = {e['t']:5.1f} s, d = {e['x']/1000:4.2f} km, water {e['water']:3.0f} kg"
+                                 if e else "not reached"))
 
     # ------------------------------------------------------------------ eligibility (b)
     hdr("ELIGIBILITY (b): 240 t TRAILING LOAD, rated power and steam flow scaled together (INDICATIVE)")
