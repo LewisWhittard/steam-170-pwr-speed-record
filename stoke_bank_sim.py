@@ -253,10 +253,11 @@ def cycle_properties(c: Cycle) -> dict:
 # supplier's article that quotes ASME Section II Part D (vicsteelpipe.com).  A SECONDARY SOURCE, not checked against
 # the code: read the code table before any tube is ordered.
 COIL_S_SECONDARY = ((450.0, 83.0), (500.0, 76.0), (550.0, 64.0), (600.0, 42.0))
-COIL_WALL_MM = 3.2            # adopted nominal wall of the 31.8 mm coil tube (a design choice)
+COIL_OD_MM = 25.4             # evaporator and superheater tube, sized in boiler_sizing.py
+COIL_WALL_MM = 2.6            # its adopted nominal wall (a design choice)
 
 
-def coil_wall_estimate(c: Cycle, props: dict, od_mm: float = 31.8, wall_mm: float = COIL_WALL_MM) -> dict:
+def coil_wall_estimate(c: Cycle, props: dict, od_mm: float = COIL_OD_MM, wall_mm: float = COIL_WALL_MM) -> dict:
     """Indicative coil wall at design pressure, B31.1-style t = P D / (2 (S E + P y)), against the secondary-source
     stresses above, and the stress the adopted wall needs.
     """
@@ -300,7 +301,7 @@ class Params:
     cd: float = 0.30
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.778              # m, from mass_budget.md
+    h_cog: float = 0.794              # m, from mass_budget.md
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15
@@ -648,6 +649,8 @@ def report_plant(p: Params) -> dict:
           f"at the design metal temperature{limit}.")
     print(f"  Steam velocity at the outlet (bore {wall['id_mm']:.1f} mm), {c.mdot_full/4:.3f} kg/s per boiler, "
           f"v = {props['v1']:.4f} m3/kg: {wall['vel_out']:.0f} m/s")
+    print("  This is the outlet end.  The coil's own pressure drop (boiler_sizing.py) puts the feed end higher:")
+    print("  check each section at its own pressure.")
     print("  NOTE: 450 C is the STEAM outlet.  Tube metal in the fired section runs hotter "
           "(assume +50 to +100 K);\n  creep/oxidation allowables at that metal temperature "
           "govern, not the 450 C figure.")

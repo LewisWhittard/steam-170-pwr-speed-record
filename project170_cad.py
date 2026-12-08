@@ -181,8 +181,9 @@ COUPLER_HW = 0.060
 COUPLER_Z0 = 1.000
 COUPLER_Z1 = 1.120
 COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2
-# Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.90, 1.34)
-BOIL_CX = -0.90
+# Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.65, 1.34); spec x = -0.90, moved forward with the thermal shield
+# to balance the heavier boilers (mass from boiler_sizing.py)
+BOIL_CX = -0.65
 BOIL_CZ = 1.34
 BOIL_L = 1.6
 BOIL_W = 1.8
@@ -262,8 +263,8 @@ CREW_S_Z1 = 1.36
 CREW_F_X1 = 4.17
 CREW_F_Z1 = 1.31
 # Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
-SHLD_X0 = -1.92
-SHLD_X1 = -1.72
+SHLD_X0 = -1.67
+SHLD_X1 = -1.47
 SHLD_HW = 0.92
 SHLD_Z0 = 1.02
 SHLD_Z1 = 1.66
@@ -1183,14 +1184,14 @@ ITEMS = [
     Item("Axleboxes and final drives", 640, 0.0, 0.457, "bogies, wheelsets and axleboxes",
          ("axlebox_*", "fd_*"), load="split"),
     Item("Cardan shafts", 200, 0.0, 0.50, "drive", ("shaft_*",)),
-    Item("Boilers x4 (2x2 block)", 1160, -0.90, 1.34, "steam plant", ("boiler_*",), mode="box"),
-    Item("Burners and controls", 230, -0.90, 1.30, "steam plant", ("boiler_*",)),
-    Item("Boiler water inventory", 170, -0.90, 1.34, "fluids", ("boiler_*",)),
+    Item("Boilers x4 (2x2 block)", 1450, -0.65, 1.34, "steam plant", ("boiler_*",), mode="box"),
+    Item("Burners and controls", 230, -0.65, 1.30, "steam plant", ("boiler_*",)),
+    Item("Boiler water inventory", 170, -0.65, 1.34, "fluids", ("boiler_*",)),
     Item("Turbine", 260, 1.45, 1.30, "drive", ("turbine",), mode="box"),
     Item("Clutch and F/R box", 210, 0.97, 0.78, "drive", ("clutch",), mode="box"),
     Item("Reduction gearbox", 520, 0.37, 0.70, "drive", ("gearbox",), mode="box"),
     Item("Carbon shell", 780, 0.0, 1.25, "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
-    Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
+    Item("Thermal shielding", 170, -1.55, 1.20, "body, shielding and cab", ("shield",)),
     Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
     Item("Pumps, piping, ducting", 300, -1.40, 1.10, "steam plant", ("pump_*",)),
     Item("LPG tanks (190) plus fuel (130)", 320, -3.55, 1.20, "fluids", ("lpg",), mode="box"),
@@ -1304,14 +1305,14 @@ def mass_report(verbose: bool = True) -> dict:
     r = ledger()
     ok_x = abs(r["x_cg"]) <= 0.0015
     ok_bog = abs(r["front"] - 10000) <= 25 and abs(r["rear"] - 10000) <= 25
-    ok_sum = abs(r["sub_kg"] - 16540) < 1e-6 and abs(r["cont"] - 1654) < 1e-6 and abs(r["ballast"] - 1806) < 1e-6
+    ok_sum = abs(r["sub_kg"] - 16830) < 1e-6 and abs(r["cont"] - 1683) < 1e-6 and abs(r["ballast"] - 1487) < 1e-6
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
         fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of 10,000 kg")
     if not ok_sum:
         fails.append("MASS: subtotal / contingency / ballast differ from the section 5 baseline "
-                     "(16,540 / 1,654 / 1,806 kg)")
+                     "(16,830 / 1,683 / 1,487 kg)")
     if not (0.76 <= r["z_cg"] <= 0.80):
         fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.80 m")
     b = ballast_check(r["ballast"])

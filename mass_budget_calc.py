@@ -74,6 +74,8 @@ def main() -> int:
           f"{'yes' if abs(r['groups'][gname]-spec[gname])<1e-9 else 'NO'} |")
     w(f"| **Subtotal** | **{r['sub_kg']:,.0f}** | 16,540 | {'yes' if abs(r['sub_kg']-16540)<1e-9 else 'NO'} |")
     w("")
+    w("The steam plant and subtotal differ from the spec because of the boiler mass (section 6).")
+    w("")
     w("## 2. Centre of gravity")
     w("")
     w(f"- Longitudinal: x = Σm·x / m = {r['tot_mx']:+,.2f} / {cad.OPERATING_MASS:,.0f} = "
@@ -141,7 +143,7 @@ def main() -> int:
     w("### Ballast pocket (P2, closed)")
     w("")
     w(f"The pocket is {cad.BAL_X1-cad.BAL_X0:.1f} × {cad.BAL_W:.1f} × {cad.BAL_Z1-cad.BAL_Z0:.2f} m = "
-      f"{bal['vol']:.3f} m³ (spec width 1.8 m, which was about 116 kg short). Lead at 11,340 kg/m³ gives "
+      f"{bal['vol']:.3f} m³ (spec width 1.8 m; widened when the ballast was 1,806 kg, which did not fit the spec pocket). Lead at 11,340 kg/m³ gives "
       f"{bal['cap']:,.0f} kg at 100 % fill. {r['ballast']:,.0f} kg needs {bal['fill_needed']*100:.1f} % fill; at a "
       f"practical 92 % (an assumption) the pocket holds {bal['cap_92']:,.0f} kg, **{-bal['short_92']:,.0f} kg to "
       f"spare**. It leaves {(cad.GIRD_Y0-cad.BAL_W/2)*1000:.0f} mm to each girder. Still not covered: if unused "
@@ -176,7 +178,13 @@ def main() -> int:
     w("- The boiler block is four 0.79 × 0.89 × 0.64 m units with 20 mm gaps; the outer envelope is the specified "
       "1.6 × 1.8 × 0.64 m.")
     w(f"- Water tank units {cad.TANK_UNIT_W:.2f} m wide (spec 0.75 m) so that 1,200 kg of water fits (P1 below).")
-    w(f"- Ballast pocket {cad.BAL_W:.1f} m wide (spec 1.8 m) so that the lead fits (P2, section 5).")
+    w(f"- Ballast pocket {cad.BAL_W:.1f} m wide (spec 1.8 m): the spec's 1,806 kg did not fit the narrower one, and the "
+      "width is kept so ballast can go back up if the boilers come out lighter (P2, section 5).")
+    boil = next(i for i in cad.ITEMS if i.name.startswith("Boilers"))
+    w(f"- **Boiler mass {boil.kg:,.0f} kg (spec 1,160 kg)**, from the first-order heat-transfer estimate in "
+      "`boiler_sizing.py` (not verified; its sensitivity cases run from about 1,300 to 1,700 kg). To rebalance, the "
+      f"boiler block moved from x = -0.90 to {boil.x:.2f} m and the thermal shield by the same 0.25 m. The extra mass "
+      "comes out of the ballast, and the vertical CoG rises.")
     w("- Crew space (below): the cab back wall moved from x = 2.75 m to 2.33 m; the instrumentation moved from "
       "(2.50, 1.20) to two racks beside the crew, centred (2.87, 1.17); the cab structure mass moved from x = 3.30 "
       "to 3.09 m and the crew from 3.30 to 3.05 m; the LPG tanks moved from x = -3.70 to -3.55 m to rebalance. The "
@@ -230,7 +238,7 @@ def main() -> int:
     w("")
     w("| Quantity | Spec (rev E) | Computed |")
     w("|---|---|---|")
-    w(f"| Subtotal | 16,540 kg | {r['sub_kg']:,.0f} kg |")
+    w(f"| Subtotal | 16,540 kg | {r['sub_kg']:,.0f} kg (boiler mass, section 6) |")
     w(f"| Contingency / ballast | 1,654 / 1,806 kg | {r['cont']:,.0f} / {r['ballast']:,.0f} kg |")
     w(f"| Longitudinal CoG | within about 1 mm of 0 | {r['x_cg']*1000:+.2f} mm |")
     w(f"| Vertical CoG | about 0.78 m | {r['z_cg']:.4f} m |")

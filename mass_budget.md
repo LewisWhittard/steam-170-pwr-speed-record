@@ -15,14 +15,14 @@ Conventions: +x toward the cab, z above railhead, masses in kg. Imperial convers
 | Wheelsets | 2,000 | +0.000 | 0.457 | +0.0 | 914.0 | split by bogie |
 | Axleboxes and final drives | 640 | +0.000 | 0.457 | +0.0 | 292.5 | split by bogie |
 | Cardan shafts | 200 | +0.000 | 0.500 | +0.0 | 100.0 | lever rule |
-| Boilers x4 (2x2 block) | 1,160 | -0.900 | 1.340 | -1,044.0 | 1,554.4 | lever rule |
-| Burners and controls | 230 | -0.900 | 1.300 | -207.0 | 299.0 | lever rule |
-| Boiler water inventory | 170 | -0.900 | 1.340 | -153.0 | 227.8 | lever rule |
+| Boilers x4 (2x2 block) | 1,450 | -0.650 | 1.340 | -942.5 | 1,943.0 | lever rule |
+| Burners and controls | 230 | -0.650 | 1.300 | -149.5 | 299.0 | lever rule |
+| Boiler water inventory | 170 | -0.650 | 1.340 | -110.5 | 227.8 | lever rule |
 | Turbine | 260 | +1.450 | 1.300 | +377.0 | 338.0 | lever rule |
 | Clutch and F/R box | 210 | +0.970 | 0.780 | +203.7 | 163.8 | lever rule |
 | Reduction gearbox | 520 | +0.370 | 0.700 | +192.4 | 364.0 | lever rule |
 | Carbon shell | 780 | +0.000 | 1.250 | +0.0 | 975.0 | lever rule |
-| Thermal shielding | 170 | -1.800 | 1.200 | -306.0 | 204.0 | lever rule |
+| Thermal shielding | 170 | -1.550 | 1.200 | -263.5 | 204.0 | lever rule |
 | Feedwater tank (150) plus water (1,200) | 1,350 | -0.620 | 0.650 | -837.0 | 877.5 | lever rule |
 | Pumps, piping, ducting | 300 | -1.400 | 1.100 | -420.0 | 330.0 | lever rule |
 | LPG tanks (190) plus fuel (130) | 320 | -3.550 | 1.200 | -1,136.0 | 384.0 | lever rule |
@@ -31,12 +31,12 @@ Conventions: +x toward the cab, z above railhead, masses in kg. Imperial convers
 | Battery and wiring | 240 | -1.900 | 1.100 | -456.0 | 264.0 | lever rule |
 | Cab structure | 230 | +3.090 | 1.250 | +710.7 | 287.5 | lever rule |
 | Crew x2 | 190 | +3.050 | 1.300 | +579.5 | 247.0 | lever rule |
-| **Subtotal** | **16,540** | -0.0885 | 0.8250 | **-1,463.9** | **13,646.3** | |
-| Contingency 10 % (at subtotal CoG, adds no moment about it) | 1,654 | -0.0885 | 0.8250 | -146.4 | 1,364.6 | lever rule |
-| Ballast (front sub-floor lead pocket) | 1,806 | +0.900 | 0.300 | +1,625.4 | 541.8 | lever rule |
-| **Operating mass** | **20,000** | **+0.76 mm** | **0.7776** | **+15.11** | **15,552.7** | |
+| **Subtotal** | **16,830** | -0.0725 | 0.8339 | **-1,219.9** | **14,034.9** | |
+| Contingency 10 % (at subtotal CoG, adds no moment about it) | 1,683 | -0.0725 | 0.8339 | -122.0 | 1,403.5 | lever rule |
+| Ballast (front sub-floor lead pocket) | 1,487 | +0.900 | 0.300 | +1,338.3 | 446.1 | lever rule |
+| **Operating mass** | **20,000** | **-0.18 mm** | **0.7942** | **-3.59** | **15,884.5** | |
 
-Contingency is placed at the subtotal CoG, so about that point it adds no moment; about the origin it adds 1,654 × -0.0885 = -146.4 kg·m, which is included above. The ballast is set so the total is exactly 20,000 kg and absorbs any unused contingency.
+Contingency is placed at the subtotal CoG, so about that point it adds no moment; about the origin it adds 1,683 × -0.0725 = -122.0 kg·m, which is included above. The ballast is set so the total is exactly 20,000 kg and absorbs any unused contingency.
 
 ### Group subtotals
 
@@ -45,17 +45,19 @@ Contingency is placed at the subtotal CoG, so about that point it adds no moment
 | structure and couplings | 3,630 | 3,630 | yes |
 | bogies, wheelsets and axleboxes | 6,140 | 6,140 | yes |
 | drive | 1,190 | 1,190 | yes |
-| steam plant | 1,690 | 1,690 | yes |
+| steam plant | 1,980 | 1,690 | NO |
 | body, shielding and cab | 1,180 | 1,180 | yes |
 | fluids | 1,840 | 1,840 | yes |
 | brakes and systems | 680 | 680 | yes |
 | crew | 190 | 190 | yes |
-| **Subtotal** | **16,540** | 16,540 | yes |
+| **Subtotal** | **16,830** | 16,540 | NO |
+
+The steam plant and subtotal differ from the spec because of the boiler mass (section 6).
 
 ## 2. Centre of gravity
 
-- Longitudinal: x = Σm·x / m = +15.11 / 20,000 = **+0.76 mm** (spec: within about 1 mm of 0). To reach exactly zero the ballast centre would move to x = 0.8916 m (pocket centre is 0.900 m).
-- Vertical: z = 15,552.7 / 20,000 = **0.7776 m** (30.6 in; spec: about 0.78 m).
+- Longitudinal: x = Σm·x / m = -3.59 / 20,000 = **-0.18 mm** (spec: within about 1 mm of 0). To reach exactly zero the ballast centre would move to x = 0.9024 m (pocket centre is 0.900 m).
+- Vertical: z = 15,884.5 / 20,000 = **0.7942 m** (31.3 in; spec: about 0.78 m).
 - Method: each item's declared CoG is checked against its placed host solids in the CAD. For bounding-box equipment (boilers, turbine, clutch box, gearbox, split tank, LPG, air brake, instrumentation, ballast) the declared CoG equals the box centre. For items with non-uniform mass (chassis, bogies, shell, cab, crew, shielding, pumps, battery, burners) it only has to lie inside the host solids. The crew position must also agree with the centre of gravity of the posture figure (section 6).
 
 ## 3. Bogie and axle loads
@@ -64,35 +66,35 @@ Lever rule about the bogie centres (x = ±2.8 m, L = 5.6 m): a body item at x pu
 
 | | kg | per axle (2 axles) |
 |---|---:|---:|
-| Front (leading, +x) bogie | 10,002.7 | 5,001.3 |
-| Rear (trailing) bogie | 9,997.3 | 4,998.7 |
+| Front (leading, +x) bogie | 9,999.4 | 4,999.7 |
+| Rear (trailing) bogie | 10,000.6 | 5,000.3 |
 | Total | 20,000.0 | |
 
-Spec: about 10,000 kg per bogie and about 5,000 kg per axle. Result: match (difference +2.7 kg, from the +0.76 mm CoG offset).
+Spec: about 10,000 kg per bogie and about 5,000 kg per axle. Result: match (difference -0.6 kg, from the -0.18 mm CoG offset).
 
 ## 4. Load transfer at the adhesion limit
 
-F = μ m g = 0.15 × 20,000 × 9.81 = 29.43 kN. ΔN = F × h_CoG / L = 29,430 × 0.7776 / 5.6 = 4,087 N = **416.6 kg per bogie, 208.3 kg per axle** (rev D wrote ±0.2 t per bogie, which was the per-axle figure).
+F = μ m g = 0.15 × 20,000 × 9.81 = 29.43 kN. ΔN = F × h_CoG / L = 29,430 × 0.7942 / 5.6 = 4,174 N = **425.5 kg per bogie, 212.7 kg per axle** (rev D wrote ±0.2 t per bogie, which was the per-axle figure).
 
 | Case | Leading (+x) bogie | Trailing bogie |
 |---|---:|---:|
-| Static | 10,003 kg | 9,997 kg |
-| **Traction** at F = 29.43 kN | 9,586 kg | 10,414 kg |
-| **Braking** at F = 29.43 kN | 10,419 kg | 9,581 kg |
+| Static | 9,999 kg | 10,001 kg |
+| **Traction** at F = 29.43 kN | 9,574 kg | 10,426 kg |
+| **Braking** at F = 29.43 kN | 10,425 kg | 9,575 kg |
 
-The spec states 'the leading bogie carries about 10,416 kg and the trailing one about 9,584 kg'. That is the braking case. Under traction the nose unloads: the trailing bogie carries the extra 417 kg and the leading bogie is the lightened one. The magnitude is the same.
+The spec states 'the leading bogie carries about 10,416 kg and the trailing one about 9,584 kg'. That is the braking case. Under traction the nose unloads: the trailing bogie carries the extra 425 kg and the leading bogie is the lightened one. The magnitude is the same.
 
-Effect on usable adhesion: with equal torque on all four axles the lightened bogie slips first, so F_usable = μ m g / (1 + 2 μ h / L) = **28.25 kN**, a loss of **4.0 %** against the nominal 29.43 kN (the simulator applies this factor, with μ falling with speed). Independent axle torque control would recover most of the loss; the single-gearbox cardan drive here cannot do that. Intra-bogie axle-to-axle transfer (traction-link height) is not included.
+Effect on usable adhesion: with equal torque on all four axles the lightened bogie slips first, so F_usable = μ m g / (1 + 2 μ h / L) = **28.23 kN**, a loss of **4.1 %** against the nominal 29.43 kN (the simulator applies this factor, with μ falling with speed). Independent axle torque control would recover most of the loss; the single-gearbox cardan drive here cannot do that. Intra-bogie axle-to-axle transfer (traction-link height) is not included.
 
 ## 5. Margin statement
 
-- Calculated mass without contingency is 16,540 kg, 3,460 kg (20.9 % of it) below the 20,000 kg ceiling. 1,654 kg is held as contingency and 1,806 kg as ballast.
-- The vehicle is at its ceiling by construction. The usable margin is the ballast: it is consumed one-for-one by growth beyond the 1,654 kg contingency, and growth beyond 3,460 kg (20.9 % of the calculated mass) breaches the ceiling and the 5,000 kg axle load.
+- Calculated mass without contingency is 16,830 kg, 3,170 kg (18.8 % of it) below the 20,000 kg ceiling. 1,683 kg is held as contingency and 1,487 kg as ballast.
+- The vehicle is at its ceiling by construction. The usable margin is the ballast: it is consumed one-for-one by growth beyond the 1,683 kg contingency, and growth beyond 3,170 kg (18.8 % of the calculated mass) breaches the ceiling and the 5,000 kg axle load.
 - Axle load is 5,000 kg only with the ballast fitted. If contingency is not consumed, the ballast must grow to keep 20,000 kg. If it is not grown, the vehicle is lighter, which costs adhesion and track-circuit shunting margin (risk 5).
 
 ### Ballast pocket (P2, closed)
 
-The pocket is 0.6 × 2.0 × 0.15 m = 0.180 m³ (spec width 1.8 m, which was about 116 kg short). Lead at 11,340 kg/m³ gives 2,041 kg at 100 % fill. 1,806 kg needs 88.5 % fill; at a practical 92 % (an assumption) the pocket holds 1,878 kg, **72 kg to spare**. It leaves 40 mm to each girder. Still not covered: if unused contingency also has to become ballast (3,460 kg in total), the pocket would need 0.332 m³ at 92 % fill, 1.8 × this one.
+The pocket is 0.6 × 2.0 × 0.15 m = 0.180 m³ (spec width 1.8 m; widened when the ballast was 1,806 kg, which did not fit the spec pocket). Lead at 11,340 kg/m³ gives 2,041 kg at 100 % fill. 1,487 kg needs 72.8 % fill; at a practical 92 % (an assumption) the pocket holds 1,878 kg, **391 kg to spare**. It leaves 40 mm to each girder. Still not covered: if unused contingency also has to become ballast (3,170 kg in total), the pocket would need 0.304 m³ at 92 % fill, 1.7 × this one.
 
 ## 6. Placement against the packaging rules (section 5.1)
 
@@ -100,7 +102,7 @@ The CAD runs these checks and refuses to build on failure (`python project170_ca
 
 | Equipment | x (m) | y half-width (m) | z (m) | Spec box |
 |---|---|---|---|---|
-| boilers (2×2, 20 mm gaps) | -1.700 … -0.100 | 0.900 | 1.020 … 1.660 | 1.6 × 1.8 × 0.64 |
+| boilers (2×2, 20 mm gaps) | -1.450 … +0.150 | 0.900 | 1.020 … 1.660 | 1.6 × 1.8 × 0.64 |
 | turbine | +1.050 … +1.850 | 0.250 | 1.050 … 1.550 | 0.8 × 0.5 × 0.5 |
 | clutch and F/R box | +0.730 … +1.210 | 0.300 | 0.530 … 1.030 | 0.5 × 0.6 × 0.5 → 0.48 long |
 | gearbox | +0.030 … +0.710 | 0.400 | 0.400 … 1.000 | 0.7 × 0.8 × 0.6 → 0.68 long |
@@ -117,7 +119,8 @@ Deviations from the section 5.1 boxes and the section 5 positions:
 - Clutch box 0.48 m long and gearbox 0.68 m long (spec 0.5 and 0.7 m). With the specified centres the two boxes meet at x = 0.72 m with zero clearance. Centres are unchanged, so the CoG is unchanged.
 - The boiler block is four 0.79 × 0.89 × 0.64 m units with 20 mm gaps; the outer envelope is the specified 1.6 × 1.8 × 0.64 m.
 - Water tank units 0.80 m wide (spec 0.75 m) so that 1,200 kg of water fits (P1 below).
-- Ballast pocket 2.0 m wide (spec 1.8 m) so that the lead fits (P2, section 5).
+- Ballast pocket 2.0 m wide (spec 1.8 m): the spec's 1,806 kg did not fit the narrower one, and the width is kept so ballast can go back up if the boilers come out lighter (P2, section 5).
+- **Boiler mass 1,450 kg (spec 1,160 kg)**, from the first-order heat-transfer estimate in `boiler_sizing.py` (not verified; its sensitivity cases run from about 1,300 to 1,700 kg). To rebalance, the boiler block moved from x = -0.90 to -0.65 m and the thermal shield by the same 0.25 m. The extra mass comes out of the ballast, and the vertical CoG rises.
 - Crew space (below): the cab back wall moved from x = 2.75 m to 2.33 m; the instrumentation moved from (2.50, 1.20) to two racks beside the crew, centred (2.87, 1.17); the cab structure mass moved from x = 3.30 to 3.09 m and the crew from 3.30 to 3.05 m; the LPG tanks moved from x = -3.70 to -3.55 m to rebalance. The 230 kg cab structure allowance has not been re-estimated for the longer cab.
 - Items given only as (x, z) positions got indicative boxes: thermal shield, pump/pipe lanes, battery lanes, instrumentation, cab, crew. Their placement is a choice, not a spec value.
 - **Wheel flange relief.** The spec keep-out uses the tread radius (0.457 m, boundary at |x| = 1.243 m). The flange tip is 28 mm further out (R = 0.485 m) and reaches x = ±1.215 m, so a tank face at x = ∓1.22 m is 5 mm inside the flange. The placement check passes against the tread radius, and the CAD cuts a relief pocket in each tank unit's wheel-side face (30 mm deep, 70 mm wide, up to z = 0.62 m) that restores 20 mm to the flange. It costs 0.8 L per unit, which the tank volume below subtracts.
@@ -141,18 +144,18 @@ Thigh and foot lengths follow a published stature table ([Healthcare 10(10):2054
 
 | Quantity | Spec (rev E) | Computed |
 |---|---|---|
-| Subtotal | 16,540 kg | 16,540 kg |
-| Contingency / ballast | 1,654 / 1,806 kg | 1,654 / 1,806 kg |
-| Longitudinal CoG | within about 1 mm of 0 | +0.76 mm |
-| Vertical CoG | about 0.78 m | 0.7776 m |
-| Bogie loads | about 10,000 kg each | 10,002.7 / 9,997.3 kg |
-| Axle loads | about 5,000 kg | 5,001.3 / 4,998.7 kg |
-| Load transfer | about ±416 kg per bogie | ±416.6 kg per bogie (±208.3 per axle) |
+| Subtotal | 16,540 kg | 16,830 kg (boiler mass, section 6) |
+| Contingency / ballast | 1,654 / 1,806 kg | 1,683 / 1,487 kg |
+| Longitudinal CoG | within about 1 mm of 0 | -0.18 mm |
+| Vertical CoG | about 0.78 m | 0.7942 m |
+| Bogie loads | about 10,000 kg each | 9,999.4 / 10,000.6 kg |
+| Axle loads | about 5,000 kg | 4,999.7 / 5,000.3 kg |
+| Load transfer | about ±416 kg per bogie | ±425.5 kg per bogie (±212.7 per axle) |
 
 ## 8. Imperial conversions
 
 - Operating mass 20,000 kg = 44,092 lb = 19.68 long tons = 22.05 short tons. Axle load 5,000 kg = 11,023 lb.
-- Subtotal 16,540 kg = 36,464 lb; ballast 1,806 kg = 3,982 lb; feedwater 1,200 kg = 2,646 lb; fuel 130 kg = 287 lb.
-- CoG height 0.778 m = 30.6 in; bogie spacing 5.6 m = 18.37 ft; length over buffers 9.75 m = 31.99 ft.
-- F = 29.43 kN = 6,616 lbf; load transfer 417 kg = 918 lb per bogie.
+- Subtotal 16,830 kg = 37,104 lb; ballast 1,487 kg = 3,278 lb; feedwater 1,200 kg = 2,646 lb; fuel 130 kg = 287 lb.
+- CoG height 0.794 m = 31.3 in; bogie spacing 5.6 m = 18.37 ft; length over buffers 9.75 m = 31.99 ft.
+- F = 29.43 kN = 6,616 lbf; load transfer 425 kg = 938 lb per bogie.
 

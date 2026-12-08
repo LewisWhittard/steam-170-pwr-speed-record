@@ -6,7 +6,7 @@ Preliminary open-source concept study.  Not a certified design.
 Supporting script: reproduces every derived number quoted in engineering_challenges.md
 that is not already printed by stoke_bank_sim.py, project170_cad.py or mass_budget_calc.py,
 plus the level-track run-up quoted in PHASED_PLAN.md.
-It imports stoke_bank_sim.py from the same folder (numpy + scipy only, no network) and
+It imports stoke_bank_sim.py and boiler_sizing.py from the same folder (numpy + scipy only, no network) and
 changes nothing on disk.
 
     python risk_numbers.py
@@ -22,6 +22,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import boiler_sizing as B  # noqa: E402
 import stoke_bank_sim as S  # noqa: E402
 
 MPH, MILE, G = S.MPH, S.MILE, S.G
@@ -65,7 +66,7 @@ def main() -> int:
     lift = q170 * 19.5 * 0.20
     for e in (0.5, 1.0):
         print(f"  Pitch effect at 170 mph, C_L 0.20, centre of pressure {e:.1f} m ahead of CoG: "
-              f"{lift*e/5.6/G:5.0f} kg moved off the leading bogie (static load transfer at the adhesion limit is 417 kg).")
+              f"{lift*e/5.6/G:5.0f} kg moved off the leading bogie (static load transfer at the adhesion limit is 425 kg).")
 
     # ------------------------------------------------------------------ R3 / aero share
     hdr("AERO SHARE OF RESISTANCE AND COST OF Cd (baseline Cd 0.30, HEAVY set)")
@@ -109,22 +110,16 @@ def main() -> int:
               f"({170*ex/4184:5.1f} kg TNT-eq)   volume for 170 kg: {170*v:6.3f} m3")
     print("  Vehicle kinetic energy at 175 mph incl. rotating inertia: "
           f"{0.5*p.m_eff*(175*MPH)**2/1e6:5.1f} MJ")
-    do = 31.8e-3
-    di = do - 2 * S.COIL_WALL_MM * 1e-3          # bore of the adopted coil tube
-    a_bore = math.pi / 4 * di ** 2
-    a_wall = math.pi / 4 * (do ** 2 - di ** 2)
-    v_liq = states["saturated liquid, 68.9 bar"][2]
-    l_one = (170 / 4) * v_liq / a_bore
-    m_metal = l_one * a_wall * 8000.0
+    coil = B.size(B.Design())["total"]            # first-order sizing of one boiler's coil
     q_boiler = 5.44e6 / 4
-    print(f"  ILLUSTRATIVE dry-out: if the 42.5 kg per boiler were all saturated liquid in a {di*1000:.1f} mm bore, coil length "
-          f"~{l_one:5.0f} m, tube metal ~{m_metal:4.0f} kg;")
-    print(f"     with {q_boiler/1e6:.2f} MW firing and no feed, metal heats at about {q_boiler/(m_metal*500):4.1f} K/s (cp 500 J/kgK, "
-          "no steam cooling).  Order of magnitude only: coil length is NOT in the spec.")
+    print(f"  ILLUSTRATIVE dry-out: the sized coil (boiler_sizing.py) is about {coil['length']:.0f} m and "
+          f"{coil['mass']:.0f} kg a boiler;")
+    print(f"     with {q_boiler/1e6:.2f} MW firing and no feed, metal heats at about {q_boiler/(coil['mass']*500):4.1f} K/s "
+          "on average (cp 500 J/kgK, no steam cooling).  Order of magnitude only.")
 
     # ------------------------------------------------------------------ R5
-    hdr("R5  TRACK-CIRCUIT SHUNTING: ballast removed (m = 20,000 - 1,806 = 18,194 kg), dry rail")
-    for m in (20000.0, 18194.0):
+    hdr("R5  TRACK-CIRCUIT SHUNTING: ballast removed (m = 20,000 - 1,487 = 18,513 kg), dry rail")
+    for m in (20000.0, 18513.0):
         pp = S.finalise(replace(S.Params(), m=m))
         r = S.run_accel(pp)
         e = r["ev"]

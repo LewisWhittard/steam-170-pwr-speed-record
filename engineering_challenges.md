@@ -20,6 +20,7 @@ Where each number comes from (all run from this folder, Python 3.10+, numpy and 
 | Placement checks, CoG, bogie loads, water tank, ballast pocket, cab clear height and crew space | `python project170_cad.py --skip-build` |
 | Mass table, load transfer, deviations | `python mass_budget_calc.py` (writes `mass_budget.md`) |
 | Hunting wavelengths, lift, stored energy, buffer drag, ballast-off case, wet braking, trailing-load power sweep | `python risk_numbers.py` |
+| Boiler heat transfer, coil mass, metal temperature | `python boiler_sizing.py` |
 
 Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 0.44704 m/s.
 
@@ -32,9 +33,9 @@ Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 
 | 2 | Aerodynamic lift | 3.5-13.8 kN (1.8-7.0 % of weight) at 170 mph for an assumed C_L of 0.05-0.20. | Medium to high until wind-tunnel data |
 | 3 | Gear ratio and start-up clutch | 19.03 : 1. Clutch slips 26.9 s and dissipates 7.43 MJ per launch. Ratio optimum is flat. | Medium |
 | 4 | PSSR 2000 and pressure equipment | About 60 MJ stored in the 170 kg boiler inventory, comparable with the vehicle's 66 MJ of kinetic energy at 175 mph. Coil stress figures are second-hand, not read from the design code. | High (programme), medium (technical) |
-| 5 | Track-circuit shunting | 5,000 kg per axle, of which 451 kg per axle is removable ballast. | Low on a private test track, high on a signalled line |
+| 5 | Track-circuit shunting | 5,000 kg per axle, of which 372 kg per axle is removable ballast. | Low on a private test track, high on a signalled line |
 
-Additional items (section 7): buffer-aperture drag, crew layout and clear height, brake energy at 175 mph, coil material, water tank (P1), endurance, and items found while building (ballast pocket, boiler mass and others).
+Additional items (section 7): buffer-aperture drag, crew layout and clear height, brake energy at 175 mph, coil material, water tank (P1), endurance, items found while building (ballast pocket and others) and boiler sizing (7.8).
 
 ---
 
@@ -82,14 +83,14 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
 
 - Lift scales with v², so the penalty at 170 mph is 1.85 times that at 125 mph.
 - Wheel load falls by the same share, so braking force (adhesion-limited, see section 7.3) and lateral guidance margin fall by up to about 7 % at top speed for C_L 0.20. Traction is not the concern: the simulator shows 179 % adhesion margin at 170 mph.
-- If the centre of pressure lies ahead of the CoG (assumed), lift also unloads the leading bogie. For C_L 0.20 at 170 mph and a centre of pressure 1.0 m ahead of the CoG, about 251 kg moves off the leading bogie (126 kg at 0.5 m). The static load transfer at the adhesion limit is 417 kg, so the two add. [Verified: arithmetic]
+- If the centre of pressure lies ahead of the CoG (assumed), lift also unloads the leading bogie. For C_L 0.20 at 170 mph and a centre of pressure 1.0 m ahead of the CoG, about 251 kg moves off the leading bogie (126 kg at 0.5 m). The static load transfer at the adhesion limit is 425 kg, so the two add. [Verified: arithmetic]
 - The simulator does not include lift, crosswind or pitch.
 
 **Mitigation.**
 1. Moving-belt wind-tunnel test or CFD with ground simulation of the underbody, skirts and well, before freezing the shell.
 2. Underbody shaping: the well is the only low volume, so the diffuser and skirt design must be done there. The present omission of a diffuser is a CAD limitation, not a design decision.
 3. Trim: nose-down centre-of-pressure placement, small downforce devices (each costs drag).
-4. Ballast (1,806 kg) helps only if it is kept. It does not help with the pitch moment.
+4. Ballast (1,487 kg) helps only if it is kept. It does not help with the pitch moment.
 5. Speed build-up with wheel-load or suspension-deflection instrumentation.
 
 **Residual risk: medium to high** until measured C_L is available. The estimate spans a factor of 4 in lift.
@@ -108,7 +109,7 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
 - **Clutch heat is the sensitive variable.** Lock-up at 0.30 N_opt: 4.2 MJ, 129.6 s to 170 mph. At 0.40 (selected): 7.43 MJ, 130.3 s. At 0.65: 20.0 MJ, 135.1 s.
 - **Duty at the selected lock-up:** the clutch slips for 26.9 s up to 54 mph (87 km/h). Heat 7.43 MJ, peak slip power 548 kW, mean 276 kW. For an 80 kg steel pack (cp 500 J/kgK) the adiabatic rise is 186 K per launch. That needs forced oil cooling and a cool-down interval.
 - **Launch torque.** The clutch carries 570 N·m at 9,600 rpm, 1.6 times the 356 N·m rated shaft torque at N_opt. At the axles the launch is 9.54 kN·m in total, 2.39 kN·m per axle. The gearbox, cardans and final drives are sized by this launch torque, not by the cruise torque. [Verified: `risk_numbers.py`]
-- **Launch is power-limited on dry rail** (20.9 kN against 28.25 kN usable adhesion) but becomes **adhesion-limited on damp rail**: usable adhesion is 19.1 kN at μ₀ 0.10 and 14.4 kN at μ₀ 0.075. Wheel-slip protection is then in the launch path.
+- **Launch is power-limited on dry rail** (20.9 kN against 28.23 kN usable adhesion) but becomes **adhesion-limited on damp rail**: usable adhesion is 19.1 kN at μ₀ 0.10 and 14.4 kN at μ₀ 0.075. Wheel-slip protection is then in the launch path.
 - **Turbine rotor.** The full isentropic drop of 879 kJ/kg gives a spouting velocity of 1,326 m/s. With textbook blade-speed ratios the wheel diameter comes out at about 0.26 m (velocity-compounded) to 0.37 m (two pressure stages), with tip speeds of about 330-470 m/s at 24,000 rpm and up to about 600 m/s at 1.29 N_opt. The 0.8 × 0.5 × 0.5 m turbine box leaves little room for casing, nozzle ring and exhaust around a 0.37 m wheel. [Unverified: blade-speed ratios; no rotor-stress or critical-speed analysis]
 
 **Mitigation.**
@@ -136,8 +137,8 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
   | Steam, 68.9 bar, 450 °C | 228.6 MJ | 7.64 m³ |
 
   A flooded coil is the only case that fits in a boiler of this size, so about **60 MJ** is the figure to use. For comparison, the vehicle's kinetic energy at 175 mph is 66.1 MJ.
-- **Dry-out.** Each boiler is fired at about 1.36 MW (5.44 MW into steam in total [Verified: sim section 1]). *Illustrative only:* if the 42.5 kg per boiler were all liquid in a 25.4 mm bore, the coil would be about 113 m (371 ft) long with about 260 kg of tube metal, which would heat at about 10.5 K/s (19 °F/s) with no feed and no steam cooling. The coil length is not in the spec, so this is an order of magnitude. The conclusion that matters is that feed-loss protection must act within seconds. [Unverified]
-- **Coil wall.** Tube 31.8 × 3.2 mm, design pressure 7.58 MPa (1.1 × working). With 12.5 % mill tolerance, 12 % bend thinning and 0.3 mm wastage, this wall needs an allowable stress of at least 51 MPa at the design metal temperature. By the second-hand figures in section 7.4 that holds to about 580 °C. Steam velocity at the outlet is 38 m/s. [Verified: arithmetic; the stresses [Unverified]]
+- **Dry-out.** Each boiler is fired at about 1.36 MW (5.44 MW into steam in total [Verified: sim section 1]). *Illustrative only:* on the sizing in section 7.8 each coil is about 129 m (423 ft) long and 212 kg, and with no feed and no steam cooling it would heat at about 12.8 K/s (23 °F/s) on average, faster where the flux is highest. The conclusion that matters is that feed-loss protection must act within seconds. [Unverified]
+- **Coil wall.** Tube 25.4 × 2.6 mm in the evaporator and superheater (economiser 19.05 × 2.0 mm, finned), design pressure 7.58 MPa (1.1 × working) at the outlet. With 12.5 % mill tolerance, 12 % bend thinning and 0.3 mm wastage, the 2.6 mm wall needs an allowable stress of at least 51 MPa at the design metal temperature. By the second-hand figures in section 7.4 that holds to about 580 °C. Steam velocity at the outlet is 60 m/s. [Verified: arithmetic; the stresses [Unverified]]
 
 **Mitigation.**
 1. Engage a conformity-assessment body and the regulator at concept stage, and agree the design code and the approach to a short-life, low-duty design basis before detailed design.
@@ -155,8 +156,8 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
 **Cause.** Track circuits detect a vehicle through the low-resistance path its wheelsets form across the rails. A light vehicle, with few axles and contaminated or oxidised rail heads, can fail to shut the circuit reliably, leaving the signalling system showing the line as clear while the vehicle occupies it. Disc-only braking (the case here) provides no tread cleaning. [Unverified: general knowledge; no network standard was read]
 
 **Quantified effect.**
-- Axle load is 5,000 kg and the vehicle has 4 axles (20,000 kg). 1,806 kg of that is removable ballast, so without it the axle load is 4,548 kg (-9.0 %). [Verified: `mass_budget.md`, `risk_numbers.py`]
-- The simulator's dry-rail run is *faster* without the ballast: 123.8 s to 170 mph against 130.3 s, and 72.3 s to 125 mph against 74.4 s. The ballast costs about 6.5 s. It is carried for shunting and adhesion margin, not for performance. Usable launch adhesion falls from 28.25 kN to 25.70 kN. [Verified: `risk_numbers.py`]
+- Axle load is 5,000 kg and the vehicle has 4 axles (20,000 kg). 1,487 kg of that is removable ballast, so without it the axle load is 4,628 kg (-7.4 %). [Verified: `mass_budget.md`, `risk_numbers.py`]
+- The simulator's dry-rail run is *faster* without the ballast: 124.8 s to 170 mph against 130.3 s, and 72.5 s to 125 mph against 74.4 s. The ballast costs about 5.5 s. It is carried for shunting and adhesion margin, not for performance. Usable launch adhesion falls from 28.23 kN to 26.13 kN. [Verified: `risk_numbers.py`]
 - Any minimum axle load or wheel-rail contact requirement that the infrastructure manager applies is **[Unverified]**. No value is quoted here.
 
 **Mitigation.**
@@ -184,7 +185,7 @@ The 1938 benchmark and its figures, as given in rev E section 2: 125 mph (201.16
 
 **Quantified effect.**
 - **Question (b), 240 t trailing load, first screen.** With coach resistance assumed (1.5 N/kN plus 0.03 N/kN per m/s, plus an extra CdA of 2.4 m²) and the adhesion of a 20 t vehicle:
-  - As built (1,200 kg water): **peak 112.2 mph (180.6 km/h), water exhausted at 723 s, 126 mph never reached.**
+  - As built (1,200 kg water): **peak 112.2 mph (180.6 km/h), water exhausted at 724 s, 126 mph never reached.**
   - Scaling rated power and steam flow together by 2 or 3 does not help: peak 112.5 mph, water exhausted at 692 s. The run is limited by water and, once power is raised, by adhesion (2 times and 3 times the power give the same result), not by power.
   - With unlimited water and fuel and 1 to 3 times the power, the peak over the 13 mile model bank is 122.2 to 124.5 mph. 126 mph is still not reached.
   - Energy check: 434 MJ of kinetic energy at 126 mph against 556 MJ at the rail from all 1,200 kg of water (6.84 kg/kWh, 88 % transmission), before any resistance or clutch loss. [Verified: `risk_numbers.py`; the coach resistance is [Unverified]]
@@ -263,14 +264,14 @@ Each +0.01 of Cd costs about 1.0 s to 170 mph between Cd 0.24 and 0.30, rising t
 **What is and is not known.**
 - **The design code has still not been read.** Searches did not turn up the ASME Section II Part D rows or the EN values. The figures below are second-hand, from a [supplier's article](https://www.vicsteelpipe.com/info/austenitic-stainless-steel-tubes-in-asme-sa-103445581.html) that quotes ASME Section II Part D. It gives the same value for all grades up to 500 °C and has at least one obvious typo, so treat it as indicative. [Unverified]
 
-  | Metal temperature | Lowest of TP316H / 321H / 347H | Nominal wall needed |
+  | Metal temperature | Lowest of TP316H / 321H / 347H | Nominal wall needed, 25.4 mm tube |
   |---|---|---|
-  | 450 °C | 83 MPa | 2.12 mm |
-  | 500 °C | 76 MPa | 2.28 mm |
-  | 550 °C | 64 MPa | 2.63 mm |
-  | 600 °C | 42 MPa | 3.78 mm |
+  | 450 °C | 83 MPa | 1.75 mm |
+  | 500 °C | 76 MPa | 1.88 mm |
+  | 550 °C | 64 MPa | 2.16 mm |
+  | 600 °C | 42 MPa | 3.08 mm |
 
-- **Design choice: 3.2 mm wall.** 450 °C is the *steam* outlet temperature; the tube metal in the fired section runs hotter, assumed here at +50 to +100 K, so 500-550 °C. A 3.2 mm wall needs 51 MPa, which by the table holds to about 580 °C. It would not hold at 600 °C. [Verified: arithmetic, `stoke_bank_sim.py` section 1]
+- **Design choice: 2.6 mm wall on the 25.4 mm tube.** 450 °C is the *steam* outlet temperature; the tube metal in the fired section runs hotter, 538 °C at the superheater's hot end on the estimate in section 7.8. A 2.6 mm wall needs 51 MPa, which by the table holds to about 580 °C. It would not hold at 600 °C. [Verified: arithmetic, `stoke_bank_sim.py` section 1; the metal temperature [Unverified]]
 - Stabilised grades (321H and 347H) are preferred over 316H where sensitisation, intergranular corrosion and chloride stress-corrosion cracking are concerns. [Unverified: general metallurgy]
 - A run fires the boilers for roughly 2 to 6 minutes in the model (130 s to 170 mph, 348 s to the end of the bank) and 11.8 minutes at the very most, and the vehicle is a single-run, low-duty machine, so the creep life needed is hours, not the 100,000 h of the usual allowable-stress basis. Thermal-cycle fatigue (20 °C to 450 °C every run) is the more likely life limiter. A short-life design basis might allow a thinner wall, but only if the approval body accepts it. [Unverified]
 
@@ -296,7 +297,7 @@ Each +0.01 of Cd costs about 1.0 s to 170 mph between Cd 0.24 and 0.30, rising t
 **What it means.**
 - A record attempt that needs two runs in opposite directions (question (d)) needs a turn-round with a refill of 1,200 kg of water and 130 kg of fuel, plus clutch and disc cool-down (sections 3 and 7.3).
 - Boiler warm-up and cool-down are not modelled, nor is steam consumed for auxiliaries.
-- The 240 t case exhausts its water at 723 s (section 6).
+- The 240 t case exhausts its water at 724 s (section 6).
 
 **Mitigation.** Plan for refill logistics at the test site, and treat any two-way or repeat-run requirement as a programme item. **Residual: low** for one run, **medium** for a two-way timing requirement.
 
@@ -304,14 +305,40 @@ Each +0.01 of Cd costs about 1.0 s to 170 mph between Cd 0.24 and 0.30, rising t
 
 | Item | Finding | Status |
 |---|---|---|
-| P2: ballast pocket | At the spec's 1.8 m width the pocket was 116 kg short at a practical 92 % fill. It is now 2.0 m wide: 0.180 m³, 1,878 kg at 92 % against 1,806 kg needed. | **Closed**, 72 kg to spare. It could not also take unused contingency as ballast. |
-| Boiler mass | On the study's illustrative coil length (about 113 m a boiler), 31.8 × 3.2 mm tube weighs about 260 kg a boiler, 1.04 t of the 1.16 t the spec allows for all four boilers. | **Open.** The coil has not been sized for heat transfer. Growth would come out of contingency and then ballast. |
+| P2: ballast pocket | At the spec's 1.8 m width the pocket was 116 kg short at a practical 92 % fill, so it is now 2.0 m wide: 0.180 m³, 1,878 kg at 92 %. The heavier boilers (7.8) have since cut the ballast to 1,487 kg. | **Closed**, 391 kg to spare. It still could not take all the unused contingency as ballast. |
+| Boiler mass | The spec's 1,160 kg for four boilers is not enough to hold the coil the heat transfer needs. | **Budget corrected** to 1,450 kg on a first-order estimate (7.8). |
 | Wheel flange relief | The keep-out uses the tread radius. The flange tip is 28 mm further out and reaches x = ±1.215 m, so the tank faces at x = ∓1.22 m are **5 mm inside the flange**. The check passes against the tread radius only. | Each tank unit needs a pocket at least 25 mm deep and 70 mm wide in its wheel-side face (about 1 litre per unit). **Modelled in the CAD** (30 mm deep, 70 mm wide, up to z = 0.62 m); the pocketed tank clears the flange by 20 mm. The tank volume figures subtract the pocket. |
 | Clutch and gearbox | With the specified centres and boxes the two meet at x = 0.72 m with zero clearance. | CAD shortens them to 0.48 m and 0.68 m with the centres unchanged. Their lengths are a CAD choice, not a design result. |
 | Diffuser | No useful upsweep fits above the 0.98 m keep-out. | Omitted from the CAD. Linked to risk 2. |
-| Load transfer | Under traction the **leading** bogie unloads and the trailing one carries the extra 417 kg. The spec's 10,416 / 9,584 kg figures are the **braking** case. Usable adhesion falls 4.0 %, to 28.25 kN. | Documented in `mass_budget.md` section 4. |
+| Load transfer | Under traction the **leading** bogie unloads and the trailing one carries the extra 425 kg. The spec's 10,416 / 9,584 kg figures are the **braking** case. Usable adhesion falls 4.1 %, to 28.23 kN. | Documented in `mass_budget.md` section 4. |
 | 1 in 200 gradient | The 13 mile, 1 in 200 bank is a model assumption. The real bank is not uniform. | The 125 mph and 170 mph times include its assistance. |
 | Not modelled | Lift, crosswind, curves, bogie hunting, boiler warm-up, turbine and clutch dynamics, wet rail in the traction run, track-circuit shunting. | Each is a risk above. |
+
+### 7.8 Boiler sizing and mass
+
+**Cause.** The spec allows 1,160 kg for the four boilers and gives no coil length. A first heat-transfer sizing says that is not enough.
+
+**Method.** `boiler_sizing.py` sizes one boiler as a single tube path with three sections (finned economiser, evaporator, superheater), the gas passing superheater, evaporator, then economiser. It uses textbook correlations typed from memory and not checked against a source, with no combustion, flow-stability or transient model. [Unverified]
+
+**Result,** one boiler of four:
+
+| Section | Tube | Length | Mass | Metal temperature |
+|---|---|---|---|---|
+| Economiser | 19.05 × 2.0 mm, finned | 55 m | 94 kg | 331 °C (fin tips 447 °C) |
+| Evaporator | 25.4 × 2.6 mm | 60 m | 95 kg | 379 °C |
+| Superheater | 25.4 × 2.6 mm | 14 m | 23 kg | 538 °C |
+
+With 150 kg of casing, insulation, supports and fittings (judgement), one boiler is about 360 kg and four are about **1,450 kg**. Changing the assumptions one at a time gives about 1.3 to 1.7 t. The lightest layout in a small search of tube sizes and gas-passage heights was 1.27 t, and plain 25.4 mm bare tube throughout would be about 1.9 t.
+
+**What changed in the design.** Boiler mass 1,160 to 1,450 kg. The boiler block and thermal shield moved 0.25 m toward the cab to keep the balance. Ballast 1,806 to 1,487 kg, vertical CoG 0.778 to 0.794 m, load transfer 417 to 425 kg per bogie. Simulated times change by 0.1 s at most. The vehicle stays at 20,000 kg.
+
+**Still open.**
+- **Furnace room.** The tube banks take 0.16 of the 0.29 m³ inside each casing. What is left means about 12 MW/m³ of heat release, which is very intense for a burner. No burner, gas path or flue outlet is designed.
+- **Feed pressure.** The coil drops about 12 bar, so its feed end runs near 81 bar. The economiser wall and the feed pump have to be sized for that.
+- **Superheater metal** at 538 °C is only about 40 K below what the 2.6 mm wall covers on the second-hand stresses. Poor feed control or uneven firing could exceed it. The evaporator figure assumes wetted walls; where the water film dries out it would run hotter, which is not modelled.
+- The running coil holds only about 10 kg of water a boiler, against 42.5 kg in the spec. The spec's inventory, and the 60 MJ stored-energy figure, are kept as the cautious values.
+
+**Residual: medium to high** until one boiler has been built and measured on a stand.
 
 ---
 

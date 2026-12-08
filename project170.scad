@@ -153,8 +153,9 @@ COUPLER_HW = 0.060;
 COUPLER_Z0 = 1.000;
 COUPLER_Z1 = 1.120;
 COUPLER_ZC = (COUPLER_Z0 + COUPLER_Z1) / 2;
-// Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.90, 1.34)
-BOIL_CX = -0.90;
+// Boilers: 2x2 block, 1.6 x 1.8 x 0.64 centred (-0.65, 1.34); spec x = -0.90, moved forward with the thermal shield
+// to balance the heavier boilers (mass from boiler_sizing.py)
+BOIL_CX = -0.65;
 BOIL_CZ = 1.34;
 BOIL_L = 1.6;
 BOIL_W = 1.8;
@@ -234,8 +235,8 @@ CREW_S_Z1 = 1.36;
 CREW_F_X1 = 4.17;
 CREW_F_Z1 = 1.31;
 // Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
-SHLD_X0 = -1.92;
-SHLD_X1 = -1.72;
+SHLD_X0 = -1.67;
+SHLD_X1 = -1.47;
 SHLD_HW = 0.92;
 SHLD_Z0 = 1.02;
 SHLD_Z1 = 1.66;

@@ -44,8 +44,9 @@ Overall, roughly 28–48 months. Stages 1 and 2 can overlap in design work, but 
 
 Build the real plant and run it against a brake or dynamometer. Measure:
 - shaft power against turbine speed (the model assumes P = P_rated x 4 nu (1 - nu)), steam flow and fuel use at each point;
+- one boiler's heat output, pressure drop and weight, against `boiler_sizing.py` (the boiler mass in the budget rests on that estimate);
 - the starting clutch: the model gives about 7.4 MJ per start, slipping for about 27 s up to 54 mph;
-- coil metal temperature and creep margin. The study assumes a 3.2 mm tube wall, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
+- coil metal temperature and creep margin. The study assumes a 2.6 mm wall on 25.4 mm tube, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
 - safe shutdown and tube-failure behaviour;
 - drag on a scale model in a wind tunnel, to replace the assumed Cd of 0.30. CFD alone is not a measurement.
 
@@ -53,7 +54,7 @@ Proposed pass criteria, to be agreed before testing [Proposal]: shaft power at t
 
 ### Stage 2: vehicle build
 
-Bogies, chassis, carbon shell, cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two semi-reclined adults fit); the water tank's mountings; and the boiler coil. Weigh the finished vehicle against `mass_budget.md`. Brake design must absorb about 6.68 MJ per disc from 175 mph. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
+Bogies, chassis, carbon shell, cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two semi-reclined adults fit); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`. Brake design must absorb about 6.68 MJ per disc from 175 mph. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
 
 ### Stage 3: low-speed trials
 
