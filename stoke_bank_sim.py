@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-stoke_bank_sim.py  --  Project 170 / P170-PWR performance simulator (rev E)
+stoke_bank_sim.py  --  Steam 170-PWR (Power-to-Weight Ratio) performance simulator (rev E)
 
 Preliminary open-source concept study.  NOT a certified design.  No affiliation
 with, or endorsement by, any railway operator, manufacturer or heritage body.
@@ -882,7 +882,7 @@ def report_trailing(p: Params, tonnes: float = 240.0) -> None:
         print(milestone_line(f"{mph:g} mph", r["ev"].get(f"{mph:g}")))
     print(f"  Peak speed {sp(r['peak_v'])};  status: {r['status']}, run to {dist_s(r['x_end'])}, "
           f"{r['t_end']:.0f} s, water {r['water']:.0f} kg, fuel {r['fuel']:.1f} kg")
-    print("  Consequence: if the record body requires a 240 t train, P170-PWR as specified is not "
+    print("  Consequence: if the record body requires a 240 t train, Steam 170-PWR as specified is not "
           "a candidate\n  unless it can reach and hold the target speed with that load.  "
           "Treat as a first screen only.")
 
@@ -897,7 +897,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trailing-t", type=float, default=240.0)
     args = ap.parse_args(argv)
 
-    print("PROJECT 170 / P170-PWR -- stoke_bank_sim.py (rev E).  Preliminary concept study; not a "
+    print("STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- stoke_bank_sim.py (rev E).  Preliminary concept study; not a "
           "certified design.")
     print("Numbers below are model outputs for the stated assumptions, not measurements.")
     base = finalise(Params(cd=args.cd, resist=args.rset, v_design_mph=args.v_design,

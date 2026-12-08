@@ -1,4 +1,4 @@
-# P170-PWR staged plan
+# Steam 170-PWR (Power-to-Weight Ratio): staged plan
 
 **Status:** a paper study. Nothing has been built or tested. This is a planning outline for an open-source concept study. It is **not** a quote, a business case, or engineering advice, and it contains **no cost estimates**. Tags: **[Reported]** = read in a source (listed at the end), **[Model]** = output of `stoke_bank_sim.py`, **[Assumption]** = my judgment, **[Unverified]** = not found or not checked.
 

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-project170_cad.py  --  Project 170 / P170-PWR parametric CAD (CadQuery), rev E
+steam170_cad.py  --  Steam 170-PWR (Power-to-Weight Ratio) parametric CAD (CadQuery), rev E
 
 Preliminary open-source concept study.  NOT a certified design.  No affiliation
 with, or endorsement by, any railway operator, manufacturer or heritage body.
 The body shape is original (wedge nose, tapered tail).
 
 Run:
-    python project170_cad.py                 # checks, mass/CoG report, build, export
-    python project170_cad.py --skip-build    # checks and mass report only (no CadQuery needed)
-    python project170_cad.py --emit-scad project170.scad   # regenerate the OpenSCAD file
-    python project170_cad.py --check-scad project170.scad  # verify the .scad param block
+    python steam170_cad.py                 # checks, mass/CoG report, build, export
+    python steam170_cad.py --skip-build    # checks and mass report only (no CadQuery needed)
+    python steam170_cad.py --emit-scad steam170.scad   # regenerate the OpenSCAD file
+    python steam170_cad.py --check-scad steam170.scad  # verify the .scad param block
 
-Outputs (current directory): P170_PWR_assembly.step, P170_PWR_assembly.stl, and an optional
-P170_PWR_assembly.glb (named, coloured parts for project170_blender.py; a failure of the
+Outputs (current directory): Steam170_PWR_assembly.step, Steam170_PWR_assembly.stl, and an optional
+Steam170_PWR_assembly.glb (named, coloured parts for steam170_blender.py; a failure of the
 optional GLB export does not change the exit code).
 
 Units: SI in the parameter block (metres, kilograms).  CadQuery geometry and the
@@ -21,7 +21,7 @@ exported files are in millimetres.  +x is toward the cab end, z is above railhea
 
 Single source of truth: the PARAMETER BLOCK below and the solid definitions that
 follow it.  Every solid is declared with arithmetic expressions of the named
-parameters, so the same text is evaluated here and emitted into project170.scad.
+parameters, so the same text is evaluated here and emitted into steam170.scad.
 
 Checks that fail loudly (exit code 2, nothing is built):
   * every body-mounted solid vs the bogie keep-out (section 5.1);
@@ -384,7 +384,7 @@ def ev(expr) -> float:
 
 
 # ============================================================================
-# Solid definitions (expressions are emitted verbatim into project170.scad)
+# Solid definitions (expressions are emitted verbatim into steam170.scad)
 # ============================================================================
 @dataclass(frozen=True)
 class Solid:
@@ -1426,7 +1426,7 @@ def build_geometry():
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
 
     problems: list[str] = []
-    assy = cq.Assembly(name="P170_PWR")
+    assy = cq.Assembly(name="Steam170_PWR")
 
     def add(shape, name, col, alpha=1.0, lin=MESH_LIN, ang=MESH_ANG):
         BRepMesh_IncrementalMesh(shape.wrapped, lin, False, ang, True)      # attach the triangulation once
@@ -1508,18 +1508,18 @@ def export_all(assy, compound) -> dict:
     import cadquery as cq
     results = {}
     try:
-        assy.save("P170_PWR_assembly.step", exportType="STEP")
+        assy.save("Steam170_PWR_assembly.step", exportType="STEP")
         results["step"] = "OK"
     except Exception as exc:                                   # noqa: BLE001 - keep the script running
         results["step"] = f"FAILED: {exc!r}"
     try:
-        ok = compound.exportStl("P170_PWR_assembly.stl", tolerance=MESH_COIL_LIN, angularTolerance=MESH_COIL_ANG,
+        ok = compound.exportStl("Steam170_PWR_assembly.stl", tolerance=MESH_COIL_LIN, angularTolerance=MESH_COIL_ANG,
                                 relative=False)           # the loosest setting used, so nothing is re-meshed
         results["stl"] = "OK" if ok else "FAILED: exportStl returned False"
     except Exception as exc:                                   # noqa: BLE001
         results["stl"] = f"FAILED: {exc!r}"
     try:                                                       # optional: named, coloured parts for Blender
-        assy.save("P170_PWR_assembly.glb", exportType="GLTF", tolerance=MESH_COIL_LIN,
+        assy.save("Steam170_PWR_assembly.glb", exportType="GLTF", tolerance=MESH_COIL_LIN,
                   angularTolerance=MESH_COIL_ANG)         # reuses the triangulation attached in build_geometry
         results["glb"] = "OK"
     except Exception as exc:                                   # noqa: BLE001
@@ -1549,12 +1549,12 @@ def _param_block_lines() -> list[str]:
 
 
 SCAD_TEMPLATE = r'''// ============================================================================
-// project170.scad -- Project 170 / P170-PWR parametric assembly (OpenSCAD), rev E
+// steam170.scad -- Steam 170-PWR (Power-to-Weight Ratio) parametric assembly (OpenSCAD), rev E
 // Preliminary open-source concept study. NOT a certified design. No affiliation with,
 // or endorsement by, any railway operator, manufacturer or heritage body.
 //
-// Same assembly as project170_cad.py.  The parameter block and the two tables below are
-// generated from that script (python project170_cad.py --emit-scad project170.scad);
+// Same assembly as steam170_cad.py.  The parameter block and the two tables below are
+// generated from that script (python steam170_cad.py --emit-scad steam170.scad);
 // verify with --check-scad.  Units: metres in the parameter block; the model is scaled
 // to millimetres at the end so STL export matches the CadQuery file.
 //
@@ -1562,7 +1562,7 @@ SCAD_TEMPLATE = r'''// =========================================================
 // that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
 // in a WebAssembly build of OpenSCAD; the full assembly has not been rendered.
 //
-// Render / export:  openscad -o P170_PWR_assembly_scad.stl project170.scad
+// Render / export:  openscad -o Steam170_PWR_assembly_scad.stl steam170.scad
 // The checks below use assert(): any overlap, zero-clearance contact or detail shape outside its
 // envelope stops the render with an error naming the offenders.
 // ============================================================================
@@ -1898,7 +1898,7 @@ def check_scad(path: str) -> bool:
 
 # ============================================================================
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Project 170 / P170-PWR parametric CAD (CadQuery)")
+    ap = argparse.ArgumentParser(description="Steam 170-PWR (Power-to-Weight Ratio) parametric CAD (CadQuery)")
     ap.add_argument("--skip-build", action="store_true", help="run checks and the mass report only")
     ap.add_argument("--emit-scad", metavar="PATH", help="write the OpenSCAD file and exit")
     ap.add_argument("--check-scad", metavar="PATH", help="verify an OpenSCAD file against this script and exit")
@@ -1910,7 +1910,7 @@ def main(argv=None) -> int:
     if args.check_scad:
         return 0 if check_scad(args.check_scad) else 1
 
-    print("PROJECT 170 / P170-PWR -- project170_cad.py (rev E).  Preliminary concept study; not a "
+    print("STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- steam170_cad.py (rev E).  Preliminary concept study; not a "
           "certified design.")
     print(f"Envelope: LOA {LOA:.2f} m (body {BODY_L:.2f} m), width {BODY_W:.2f} m, height {BODY_H:.2f} m; "
           f"Bo-Bo, bogie centres +/-{BOGIE_X} m, axles at +/-{AXLE_IN:.1f} and +/-{AXLE_OUT:.1f} m")
@@ -1939,9 +1939,9 @@ def main(argv=None) -> int:
     print(f"Built-geometry check: all {len(DETAILS)} detail shapes are valid solids with the analytic bounding box "
           f"(within 0.5 mm)")
     res = export_all(assy, compound)
-    print(f"Export P170_PWR_assembly.step: {res['step']}")
-    print(f"Export P170_PWR_assembly.stl : {res['stl']}")
-    print(f"Export P170_PWR_assembly.glb : {res['glb']}  (optional; named, coloured parts for project170_blender.py)")
+    print(f"Export Steam170_PWR_assembly.step: {res['step']}")
+    print(f"Export Steam170_PWR_assembly.stl : {res['stl']}")
+    print(f"Export Steam170_PWR_assembly.glb : {res['glb']}  (optional; named, coloured parts for steam170_blender.py)")
     return 0 if res["step"] == "OK" and res["stl"] == "OK" else 4
 
 

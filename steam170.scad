@@ -1,10 +1,10 @@
 // ============================================================================
-// project170.scad -- Project 170 / P170-PWR parametric assembly (OpenSCAD), rev E
+// steam170.scad -- Steam 170-PWR (Power-to-Weight Ratio) parametric assembly (OpenSCAD), rev E
 // Preliminary open-source concept study. NOT a certified design. No affiliation with,
 // or endorsement by, any railway operator, manufacturer or heritage body.
 //
-// Same assembly as project170_cad.py.  The parameter block and the two tables below are
-// generated from that script (python project170_cad.py --emit-scad project170.scad);
+// Same assembly as steam170_cad.py.  The parameter block and the two tables below are
+// generated from that script (python steam170_cad.py --emit-scad steam170.scad);
 // verify with --check-scad.  Units: metres in the parameter block; the model is scaled
 // to millimetres at the end so STL export matches the CadQuery file.
 //
@@ -12,7 +12,7 @@
 // that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
 // in a WebAssembly build of OpenSCAD; the full assembly has not been rendered.
 //
-// Render / export:  openscad -o P170_PWR_assembly_scad.stl project170.scad
+// Render / export:  openscad -o Steam170_PWR_assembly_scad.stl steam170.scad
 // The checks below use assert(): any overlap, zero-clearance contact or detail shape outside its
 // envelope stops the render with an error naming the offenders.
 // ============================================================================

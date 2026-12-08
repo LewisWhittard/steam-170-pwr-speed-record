@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PROJECT 170 / P170-PWR -- boiler_sizing.py (rev E)
+STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- boiler_sizing.py (rev E)
 Preliminary open-source concept study.  Not a certified design.
 
 First-order heat-transfer sizing of ONE of the four once-through boilers: how much tube it takes to make the steam,

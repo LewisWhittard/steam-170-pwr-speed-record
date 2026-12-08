@@ -1,22 +1,22 @@
 """
-project170_blender.py  --  Project 170 / P170-PWR Blender scene and renders (rev E)
+steam170_blender.py  --  Steam 170-PWR (Power-to-Weight Ratio) Blender scene and renders (rev E)
 
 Preliminary open-source concept study.  NOT a certified design.  No affiliation with,
 or endorsement by, any railway operator, manufacturer or heritage body.  The body is an
 original wedge-nose shape with a neutral paint; it carries no livery, logo or real name.
 
-Builds a presentation scene from P170_PWR_assembly.glb (written by project170_cad.py) and
+Builds a presentation scene from Steam170_PWR_assembly.glb (written by steam170_cad.py) and
 renders four views.  It does NOT re-model anything: the geometry is the CadQuery
 assembly, one Blender object per CAD solid, so every part keeps its CAD name
 (boiler_1_N, tank_P, wheel_R_in_P, ...).
 
 Run headless (Blender 4.1 or later, tested on 4.1.1; no add-ons needed):
 
-    blender -b --factory-startup --python project170_blender.py -- ^
-        --glb P170_PWR_assembly.glb --out renders --blend P170_PWR_scene.blend
+    blender -b --factory-startup --python steam170_blender.py -- ^
+        --glb Steam170_PWR_assembly.glb --out renders --blend Steam170_PWR_scene.blend
 
 Options after the "--":
-    --glb PATH        input (default P170_PWR_assembly.glb next to this script)
+    --glb PATH        input (default Steam170_PWR_assembly.glb next to this script)
     --out DIR         where the PNG renders go (default ./renders)
     --blend PATH      save the finished scene as a .blend (default: do not save)
     --samples N       Cycles samples per pixel (default 48)
@@ -26,7 +26,7 @@ Options after the "--":
     --no-render       build and save the scene only
 
 In a background run the scene is reset first.  In a live Blender session (not
-background) nothing is deleted: the scene is built in a new collection "P170_PWR_scene"
+background) nothing is deleted: the scene is built in a new collection "Steam170_PWR_scene"
 and the render settings of the current scene are changed, so run it in a new file.
 
 Units: the CAD is in millimetres and the glTF importer reads them as metres, so the
@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # --------------------------------------------------------------------------- args
 def parse_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    o = dict(glb=os.path.join(HERE, "P170_PWR_assembly.glb"), out=os.path.join(os.getcwd(), "renders"),
+    o = dict(glb=os.path.join(HERE, "Steam170_PWR_assembly.glb"), out=os.path.join(os.getcwd(), "renders"),
              blend=None, samples=48, scale=1.0, exposure=-4.0, views="hero,xray_side,plan,cab", render=True)
     i = 0
     while i < len(argv):
@@ -92,7 +92,7 @@ def srgb_to_linear(c):
     return tuple((x / 12.92) if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
-# CAD colours (sRGB, same table as project170_cad.py) -> linear for Blender
+# CAD colours (sRGB, same table as steam170_cad.py) -> linear for Blender
 PALETTE = {
     "chassis": (0.35, 0.35, 0.40), "buffers": (0.75, 0.75, 0.78), "bogie": (0.15, 0.15, 0.17),
     "driveline": (0.60, 0.45, 0.15), "skirt": (0.55, 0.60, 0.65), "ref": (0.45, 0.45, 0.45),
@@ -141,18 +141,18 @@ def classify(name: str) -> str:
 
 def build_materials(mode_alpha: float):
     mats = {}
-    mats["shell"], _ = principled("P170_shell_paint", srgb_to_linear((0.80, 0.82, 0.85)), metallic=0.0,
+    mats["shell"], _ = principled("Steam170_shell_paint", srgb_to_linear((0.80, 0.82, 0.85)), metallic=0.0,
                                   rough=0.28, coat=1.0)
     # Dark and faint on purpose: a bright ghost shell veils the interior (4 surface layers in the line of sight).
-    mats["shell_x"], _ = principled("P170_shell_xray", srgb_to_linear((0.10, 0.12, 0.16)), rough=0.2,
+    mats["shell_x"], _ = principled("Steam170_shell_xray", srgb_to_linear((0.10, 0.12, 0.16)), rough=0.2,
                                     alpha=mode_alpha)
-    mats["glass"], _ = principled("P170_glass", srgb_to_linear((0.04, 0.06, 0.10)), rough=0.05, alpha=0.85)
-    mats["rail"], _ = principled("P170_rail_steel", srgb_to_linear((0.55, 0.55, 0.57)), metallic=1.0, rough=0.35)
-    mats["wheel"], _ = principled("P170_wheel_steel", srgb_to_linear((0.30, 0.30, 0.32)), metallic=1.0, rough=0.4)
+    mats["glass"], _ = principled("Steam170_glass", srgb_to_linear((0.04, 0.06, 0.10)), rough=0.05, alpha=0.85)
+    mats["rail"], _ = principled("Steam170_rail_steel", srgb_to_linear((0.55, 0.55, 0.57)), metallic=1.0, rough=0.35)
+    mats["wheel"], _ = principled("Steam170_wheel_steel", srgb_to_linear((0.30, 0.30, 0.32)), metallic=1.0, rough=0.4)
     for key, rgb in PALETTE.items():
         metal = METALLIC.get(key, 0.0)
         rough = 0.35 if metal else 0.55
-        mats[key], _ = principled(f"P170_{key}", srgb_to_linear(rgb), metallic=metal, rough=rough)
+        mats[key], _ = principled(f"Steam170_{key}", srgb_to_linear(rgb), metallic=metal, rough=rough)
     return mats
 
 
@@ -209,8 +209,8 @@ def world_bounds(objs):
 
 def add_ground(col):
     """Sleepers and ballast bed under the reference rails (railhead z = 0, rail foot z = -0.15)."""
-    ground_mat, _ = principled("P170_ballast_bed", srgb_to_linear((0.30, 0.29, 0.28)), rough=0.95)
-    sleeper_mat, _ = principled("P170_sleeper", srgb_to_linear((0.42, 0.40, 0.38)), rough=0.8)
+    ground_mat, _ = principled("Steam170_ballast_bed", srgb_to_linear((0.30, 0.29, 0.28)), rough=0.95)
+    sleeper_mat, _ = principled("Steam170_sleeper", srgb_to_linear((0.42, 0.40, 0.38)), rough=0.8)
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -0.30))
     g = bpy.context.active_object
     g.name = "ground_bed"
@@ -232,7 +232,7 @@ def add_ground(col):
 
 def setup_world_and_light():
     scn = bpy.context.scene
-    w = bpy.data.worlds.new("P170_sky")
+    w = bpy.data.worlds.new("Steam170_sky")
     w.use_nodes = True
     nt = w.node_tree
     nt.nodes.clear()
@@ -270,7 +270,7 @@ def setup_render(o):
             continue
     scn.view_settings.look = "None"
     scn.view_settings.exposure = o["exposure"]
-    print("P170 view transform:", scn.view_settings.view_transform)
+    print("Steam170 view transform:", scn.view_settings.view_transform)
 
 
 def make_camera(name, loc, target, lens=40.0, ortho=None):
@@ -292,13 +292,13 @@ def make_camera(name, loc, target, lens=40.0, ortho=None):
 def main():
     o = parse_args()
     if not os.path.isfile(o["glb"]):
-        raise SystemExit(f"missing {o['glb']} (run project170_cad.py in a CadQuery environment first)")
+        raise SystemExit(f"missing {o['glb']} (run steam170_cad.py in a CadQuery environment first)")
     reset_if_background()
-    col = new_collection("P170_PWR_scene")
+    col = new_collection("Steam170_PWR_scene")
     parts = import_assembly(o["glb"], col)
     lo, hi = world_bounds(parts)
     dims = hi - lo
-    print(f"P170 imported {len(parts)} parts; bounds x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} "
+    print(f"Steam170 imported {len(parts)} parts; bounds x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} "
           f"z {lo.z:.3f}..{hi.z:.3f} m (incl. reference rails); extents {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m")
     if not (10.5 < dims.x < 11.5 and 2.1 < dims.y < 2.5 and 1.9 < dims.z < 2.2):
         raise SystemExit("unexpected extents: check the units/axes of the glTF import")
@@ -311,12 +311,12 @@ def main():
         mat = mats.get(kind, mats["equip"])
         p.data.materials.clear()
         p.data.materials.append(mat)
-        p["p170_kind"] = kind
-    print("P170 material groups:", dict(sorted(counts.items())))
+        p["steam170_kind"] = kind
+    print("Steam170 material groups:", dict(sorted(counts.items())))
     shell = bpy.data.objects.get("shell_carbon")
-    glass = [p for p in parts if p["p170_kind"] == "glass"]
+    glass = [p for p in parts if p["steam170_kind"] == "glass"]
     for p in parts:                                   # smooth shading, creases kept above 40 degrees
-        if p["p170_kind"] not in ("shell", "glass", "rail"):
+        if p["steam170_kind"] not in ("shell", "glass", "rail"):
             smooth_by_angle(p, 40.0)
 
     add_ground(col)
@@ -332,7 +332,7 @@ def main():
 
     if o["blend"]:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(o["blend"]), compress=True)
-        print("P170 saved", os.path.abspath(o["blend"]))
+        print("Steam170 saved", os.path.abspath(o["blend"]))
     if not o["render"]:
         return
 
@@ -355,10 +355,10 @@ def main():
         scn.render.resolution_y = int((720 if view in ("xray_side", "plan") else 900) * o["scale"])
         if view == "plan":
             scn.render.resolution_y = int(520 * o["scale"])
-        path = os.path.join(o["out"], f"P170_PWR_{view}.png")
+        path = os.path.join(o["out"], f"Steam170_PWR_{view}.png")
         scn.render.filepath = path
         bpy.ops.render.render(write_still=True)
-        print("P170 rendered", path)
+        print("Steam170 rendered", path)
 
 
 if __name__ == "__main__":

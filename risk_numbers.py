@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-PROJECT 170 / P170-PWR -- risk_numbers.py (rev E)
+STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- risk_numbers.py (rev E)
 Preliminary open-source concept study.  Not a certified design.
 
 Supporting script: reproduces every derived number quoted in engineering_challenges.md
-that is not already printed by stoke_bank_sim.py, project170_cad.py or mass_budget_calc.py,
+that is not already printed by stoke_bank_sim.py, steam170_cad.py or mass_budget_calc.py,
 plus the level-track run-up quoted in PHASED_PLAN.md.
 It imports stoke_bank_sim.py and boiler_sizing.py from the same folder (numpy + scipy only, no network) and
 changes nothing on disk.

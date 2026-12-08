@@ -1,4 +1,4 @@
-# P170-PWR risk register (rev E)
+# Steam 170-PWR (Power-to-Weight Ratio): risk register (rev E)
 
 Preliminary open-source concept study. **Not a certified design.** No claim of affiliation with, or endorsement by, any railway operator, manufacturer or heritage body. The benchmark is referred to only as "the 1938 steam record".
 
@@ -17,7 +17,7 @@ Where each number comes from (all run from this folder, Python 3.10+, numpy and 
 | Source | Command |
 |---|---|
 | Performance, braking, clutch duty, coil wall, trailing load | `python stoke_bank_sim.py` |
-| Placement checks, CoG, bogie loads, water tank, ballast pocket, cab clear height and crew space | `python project170_cad.py --skip-build` |
+| Placement checks, CoG, bogie loads, water tank, ballast pocket, cab clear height and crew space | `python steam170_cad.py --skip-build` |
 | Mass table, load transfer, deviations | `python mass_budget_calc.py` (writes `mass_budget.md`) |
 | Hunting wavelengths, lift, stored energy, buffer drag, ballast-off case, wet braking, trailing-load power sweep | `python risk_numbers.py` |
 | Boiler heat transfer, coil mass, metal temperature | `python boiler_sizing.py` |
@@ -41,7 +41,7 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
 
 ## 1. High-speed bogie hunting at 5 t axle load and 2.2 m wheelbase
 
-**Cause.** Coned wheel treads steer a wheelset by creep forces. The wheelset therefore oscillates sideways at a kinematic (Klingel) wavelength set by the conicity. Above a critical speed that oscillation becomes self-excited, grows until the flanges hit the rail, and settles into a limit cycle that loads the track and the vehicle. Wear raises conicity, so a vehicle that is stable when new can hunt after a few thousand kilometres. P170-PWR combines a light axle load (5,000 kg), a short bogie wheelbase (2.2 m), a design maximum of 175 mph (78.2 m/s) and no multibody model. **No stability analysis has been done in this study.** [Unverified]
+**Cause.** Coned wheel treads steer a wheelset by creep forces. The wheelset therefore oscillates sideways at a kinematic (Klingel) wavelength set by the conicity. Above a critical speed that oscillation becomes self-excited, grows until the flanges hit the rail, and settles into a limit cycle that loads the track and the vehicle. Wear raises conicity, so a vehicle that is stable when new can hunt after a few thousand kilometres. Steam 170-PWR combines a light axle load (5,000 kg), a short bogie wheelbase (2.2 m), a design maximum of 175 mph (78.2 m/s) and no multibody model. **No stability analysis has been done in this study.** [Unverified]
 
 **Quantified effect.** Klingel wavelength for a wheelset, L = 2π√(r₀ b / λ), and for a bogie with a rigid frame, L_bogie = L √(1 + (a/b)²). Inputs: r₀ = 0.457 m, b = 0.75 m (half the contact spacing, assumed), a = 1.10 m (half of 2.2 m). [Verified: arithmetic, `risk_numbers.py`; inputs and the conicities are [Unverified]]
 
@@ -69,7 +69,7 @@ Additional items (section 7): buffer-aperture drag, crew layout and clear height
 
 ## 2. Aerodynamic ground-effect lift on a light, low vehicle
 
-**Cause.** A flat-floored body close to the ground, with fast underbody flow, can generate net lift. P170-PWR weighs only 196.2 kN (20 t), so the lift-to-weight ratio is much worse than for a heavy locomotive at the same speed. Over the well between the inner axles (|x| ≤ 1.22 m) the skirts reach z = 0.20 m; elsewhere the body-mounted solids are at or above z = 0.98 m (the bogie frames and wheels are lower). No diffuser fits above the 0.98 m keep-out, so the CAD omits it. No CFD or wind-tunnel data exist. [Verified from the CAD]
+**Cause.** A flat-floored body close to the ground, with fast underbody flow, can generate net lift. Steam 170-PWR weighs only 196.2 kN (20 t), so the lift-to-weight ratio is much worse than for a heavy locomotive at the same speed. Over the well between the inner axles (|x| ≤ 1.22 m) the skirts reach z = 0.20 m; elsewhere the body-mounted solids are at or above z = 0.98 m (the bogie frames and wheels are lower). No diffuser fits above the 0.98 m keep-out, so the CAD omits it. No CFD or wind-tunnel data exist. [Verified from the CAD]
 
 **Quantified effect.** Lift = q · A_plan · C_L, with q = 3,538 Pa at 170 mph (3,749 Pa at 175 mph) and ρ = 1.225 kg/m³. C_L and A_plan are **assumed** (A_plan 17.0-19.5 m², the 8.55 m × 2.28 m rectangle being the upper bound). [Verified: arithmetic; C_L [Unverified]]
 
@@ -189,7 +189,7 @@ The 1938 benchmark and its figures, as given in rev E section 2: 125 mph (201.16
   - Scaling rated power and steam flow together by 2 or 3 does not help: peak 112.5 mph, water exhausted at 692 s. The run is limited by water and, once power is raised, by adhesion (2 times and 3 times the power give the same result), not by power.
   - With unlimited water and fuel and 1 to 3 times the power, the peak over the 13 mile model bank is 122.2 to 124.5 mph. 126 mph is still not reached.
   - Energy check: 434 MJ of kinetic energy at 126 mph against 556 MJ at the rail from all 1,200 kg of water (6.84 kg/kWh, 88 % transmission), before any resistance or clutch loss. [Verified: `risk_numbers.py`; the coach resistance is [Unverified]]
-  - **If the record body requires a train, P170-PWR as specified is not a candidate.** It would need more adhesion weight and more water, which is a different vehicle.
+  - **If the record body requires a train, Steam 170-PWR as specified is not a candidate.** It would need more adhesion weight and more water, which is a different vehicle.
 - **Question (d), timing.** The 402 m timed section takes 7.1 s at 126 mph (56.3 m/s) and 5.3 s at 170 mph (76.0 m/s). The modelled vehicle reaches 126 mph at 75.2 s and 2.34 km (1.45 mi) and 170 mph at 130.3 s and 6.06 km (3.76 mi) on the model bank. [Verified: `stoke_bank_sim.py`; the bank gradient is a model assumption]
 - **UK network.** The main line is limited to 125 mph, so a test track or overseas site is needed [Reported, rev E section 2], plus regulator approval and certification (risk 4).
 
@@ -206,7 +206,7 @@ The 1938 benchmark and its figures, as given in rev E section 2: 125 mph (201.16
 
 ### 7.1 Buffer-aperture drag
 
-**Cause.** UK oval buffers (4 in total, centre 1.05 m above rail) and screw couplings have to be present for rail-running, rescue and towing. Rev E calls for them to be shrouded or retractable in the nose and tail fairings. **The CAD shows them extended.** The shroud and retract mechanism is not modelled. [Verified: `project170_cad.py` notes]
+**Cause.** UK oval buffers (4 in total, centre 1.05 m above rail) and screw couplings have to be present for rail-running, rescue and towing. Rev E calls for them to be shrouded or retractable in the nose and tail fairings. **The CAD shows them extended.** The shroud and retract mechanism is not modelled. [Verified: `steam170_cad.py` notes]
 
 **Quantified effect.** Each head is an oval 0.370 × 0.280 m (CAD solids, elliptical), so two heads at the leading end present 0.163 m² of frontal area (the earlier box placeholder gave 0.207 m²). With an assumed flat-plate Cd of 0.8-1.2, that adds CdA 0.13-0.20 m², which is **ΔCd +0.032 to +0.048** on A = 4.1 m². That is 11-16 % of the baseline CdA (1.23 m²). It would add 35-53 kW at 170 mph, against 437 kW total road power. [Verified: arithmetic; plate Cd [Unverified]]
 
@@ -228,7 +228,7 @@ Each +0.01 of Cd costs about 1.0 s to 170 mph between Cd 0.24 and 0.30, rising t
 
 **Cause.** The cab is over the leading bogie with a raised floor (top at z = 1.00 m). Above it the roof is at 1.88 m, less the 30 mm shell, so the clear height is under 0.9 m, as the spec says. An adult cannot sit upright; the crew have to recline.
 
-**Layout.** [Verified from the CAD, `project170_cad.py --skip-build`, for the assumed figure]
+**Layout.** [Verified from the CAD, `steam170_cad.py --skip-build`, for the assumed figure]
 - Clear height is **0.85 m (33.5 in)** at the rear of the cab, falling to **0.52 m (20.5 in)** at the windscreen, where the nose roof slopes down to 1.30 m at the tip.
 - Two 1.88 m adults sit side by side, semi-reclined (trunk 40° and thighs 20° above horizontal), from x = 2.38 m to 4.14 m, with their lower legs and feet forward under the nose. The cab's back wall moved 0.42 m toward the middle (x = 2.33 m) and the instrumentation moved into two racks beside the crew.
 - The CAD fails the build if the figure leaves its boxes or a box comes within 20 mm of the floor, roof, side wall or back wall. The tightest gap is **22.5 mm**, at the feet. The feet fit only with the ankles pointed (feet 40° above horizontal).
@@ -281,7 +281,7 @@ Each +0.01 of Cd costs about 1.0 s to 170 mph between Cd 0.24 and 0.30, rising t
 
 **Cause.** The rear cardan shaft passes from the gearbox rear face (x = 0.03 m) through the 0.40 m tunnel between the two tank units to the rear bogie.
 
-**Findings.** [Verified: `project170_cad.py --skip-build`, `mass_budget.md`]
+**Findings.** [Verified: `steam170_cad.py --skip-build`, `mass_budget.md`]
 - Geometry works: the shaft is modelled 0.11 m wide at z = 0.40-0.51 m, so it clears each tank unit by 145 mm in y and the tank and rung members by 20 mm or more.
 - At the spec's 0.75 m unit width the tank was about 45 L short. Each unit is now **0.80 m wide**, leaving 40 mm to the girder. The net internal volume, less the two flange pockets, is 1.296 m³ against 1.258 m³ needed for 1,200 kg of water, 3 % ullage and 0.02 m³ of fittings (the last two assumed): **38 L to spare**.
 - Not yet checked: bogie yaw and lateral travel against the shaft position, universal-joint angles, the slip joint stroke, and the tank's mountings and pipework in the 40 mm beside the girder.

@@ -1,14 +1,14 @@
-# Project 170 / P170-PWR
+# Steam 170-PWR (Power-to-Weight Ratio)
 
-A preliminary, open-source concept study of **P170-PWR**, a light flash-steam-turbine vehicle sized to attempt to beat **the 1938 steam record** (125 mph ratified, 126 mph brief reading) and to be designed for 170+ mph.
+A preliminary, open-source concept study of **Steam 170-PWR (Power-to-Weight Ratio)**, a light flash-steam-turbine vehicle sized to attempt to beat **the 1938 steam record** (125 mph ratified, 126 mph brief reading) and to be designed for 170+ mph.
 
-*Name: PWR is power-to-weight ratio, the figure that sets top speed for a wheel-driven vehicle once drag dominates. It was first called P170-TWR (thrust-to-weight), which was a misnomer for a vehicle that is not a thrust vehicle.*
+*Name: 170 is the design speed in mph. PWR is power-to-weight ratio, the figure that sets top speed for a wheel-driven vehicle once drag dominates.*
 
 **Not a certified design.** Nothing here is an engineering approval, a safety case or regulatory advice. No claim is made of affiliation with, or endorsement by, any railway operator, manufacturer or heritage body. Every number is a model output for stated assumptions, not a measurement.
 
 Revision: rev E of the master spec, with the deviations listed in `mass_budget.md` section 6.
 
-**Designation:** the vehicle is named **P170-PWR** (renamed at the owner's request). That is a deliberate deviation from rev E's naming rule, which now reads "P170-PWR" and "Project 170". All files and outputs use this name (`P170_PWR_assembly.*`).
+**Designation:** the vehicle is named **Steam 170-PWR (Power-to-Weight Ratio)**, or **Steam 170-PWR** for short (renamed at the owner's request). That is a deliberate deviation from rev E's naming rule, which now reads "Steam 170-PWR". All files and outputs use this name (`Steam170_PWR_assembly.*`).
 
 ---
 
@@ -23,7 +23,7 @@ Revision: rev E of the master spec, with the deviations listed in `mass_budget.m
 | **(c)** | Is a 20 t vehicle a "locomotive"? |
 | **(d)** | What timing method is accepted: peak or sustained, GPS plus trackside, number of runs, direction? |
 
-**What the model says about (b).** In a first screen with a 240 t trailing load (assumed coach resistance, the adhesion of a 20 t vehicle), P170-PWR as specified peaks at **112 mph (181 km/h)** when its 1,200 kg of water runs out at 724 s, and never reaches 126 mph. Tripling rated power and steam flow does not fix it, and even with unlimited water the peak over the 13 mile model bank is 124.5 mph. **If the record body requires a train, P170-PWR as specified is not a candidate.** See `engineering_challenges.md`, risk 6.
+**What the model says about (b).** In a first screen with a 240 t trailing load (assumed coach resistance, the adhesion of a 20 t vehicle), Steam 170-PWR as specified peaks at **112 mph (181 km/h)** when its 1,200 kg of water runs out at 724 s, and never reaches 126 mph. Tripling rated power and steam flow does not fix it, and even with unlimited water the peak over the 13 mile model bank is 124.5 mph. **If the record body requires a train, Steam 170-PWR as specified is not a candidate.** See `engineering_challenges.md`, risk 6.
 
 Running 170 mph also needs a test track or overseas site (UK main lines are limited to 125 mph), regulator approval and pressure-equipment certification. All of that is unverified detail.
 
@@ -34,10 +34,10 @@ Running 170 mph also needs a test track or overseas site (UK main lines are limi
 | Item | Status |
 |---|---|
 | `stoke_bank_sim.py` | **Executed**, exit code 0, about 10 s. Run on Python 3.13.14 with numpy 2.5.x and scipy 1.18.1 only. It is written for Python 3.10+ but has **not been run on any version other than 3.13**. |
-| `project170_cad.py` checks (placement, clearance, keep-out, hull, CoG, crew space, tank and ballast capacity) | **Executed**, exit code 0. Needs no CadQuery. Eight deliberately broken copies were each rejected by the tank, ballast and crew checks. |
-| `project170_cad.py` CadQuery build and STEP/STL/GLB export | **Executed** in a virtual environment with CadQuery 2.8.0 on Python 3.13. All placement checks pass (142 checked envelopes, 6,159 pairs, no overlap, keep-out or hull violation), all 132 detail shapes are checked to lie inside their envelopes, and every built detail solid is valid with the analytic bounding box (within 0.5 mm). The STEP (4.8 MB) re-imports with 177 solids, 0 invalid. The STL (16.8 MB, 335,580 triangles) is an assembly of separate solids with an open-bottomed shell, so it is **not** a single watertight mesh: use it for viewing, not for printing or meshing. Both are in millimetres and include the reference rails (bounding box 11.0 × 2.28 × 2.03 m). |
-| `project170.scad` | **Generated, cross-checked, and partly executed.** `--check-scad` reports 238 parameters and both tables (142 envelope rows, 132 detail rows) matching the script with 0 mismatches. I ran the real OpenSCAD engine (a WebAssembly build, npm package openscad-wasm-prebuilt 1.2.0) on the file's `assert()` section: it passes with no errors, and three deliberately broken copies (crew box through the roof; instrument rack too close to the crew; tank too close to the girder) trip the right asserts. I also rendered each of the 132 detail shapes on its own and compared its bounding box with the CadQuery one: all agree to within 0.01 mm. **The full assembly CSG render has not been run** (it is expected to be very slow in this engine), so the assembled `.scad` geometry as a whole is untested. The crew-posture, tank and ballast checks exist only in the Python script. |
-| `project170_blender.py`, `P170_PWR_assembly.glb`, `P170_PWR_scene.blend`, `renders/` | **Executed** in headless Blender 4.1.1. The live Blender MCP connection was not used; the scene was built by running Blender in the background. The renders are presentation views; colours, lighting and ground are cosmetic and not engineering evidence. |
+| `steam170_cad.py` checks (placement, clearance, keep-out, hull, CoG, crew space, tank and ballast capacity) | **Executed**, exit code 0. Needs no CadQuery. Eight deliberately broken copies were each rejected by the tank, ballast and crew checks. |
+| `steam170_cad.py` CadQuery build and STEP/STL/GLB export | **Executed** in a virtual environment with CadQuery 2.8.0 on Python 3.13. All placement checks pass (142 checked envelopes, 6,159 pairs, no overlap, keep-out or hull violation), all 132 detail shapes are checked to lie inside their envelopes, and every built detail solid is valid with the analytic bounding box (within 0.5 mm). The STEP (4.8 MB) re-imports with 177 solids, 0 invalid. The STL (16.8 MB, 335,580 triangles) is an assembly of separate solids with an open-bottomed shell, so it is **not** a single watertight mesh: use it for viewing, not for printing or meshing. Both are in millimetres and include the reference rails (bounding box 11.0 × 2.28 × 2.03 m). |
+| `steam170.scad` | **Generated, cross-checked, and partly executed.** `--check-scad` reports 238 parameters and both tables (142 envelope rows, 132 detail rows) matching the script with 0 mismatches. I ran the real OpenSCAD engine (a WebAssembly build, npm package openscad-wasm-prebuilt 1.2.0) on the file's `assert()` section: it passes with no errors, and three deliberately broken copies (crew box through the roof; instrument rack too close to the crew; tank too close to the girder) trip the right asserts. I also rendered each of the 132 detail shapes on its own and compared its bounding box with the CadQuery one: all agree to within 0.01 mm. **The full assembly CSG render has not been run** (it is expected to be very slow in this engine), so the assembled `.scad` geometry as a whole is untested. The crew-posture, tank and ballast checks exist only in the Python script. |
+| `steam170_blender.py`, `Steam170_PWR_assembly.glb`, `Steam170_PWR_scene.blend`, `renders/` | **Executed** in headless Blender 4.1.1. The live Blender MCP connection was not used; the scene was built by running Blender in the background. The renders are presentation views; colours, lighting and ground are cosmetic and not engineering evidence. |
 | `mass_budget_calc.py` | **Executed**; it writes `mass_budget.md`. |
 | `risk_numbers.py` | **Executed**; its output is quoted in `engineering_challenges.md` and `PHASED_PLAN.md`. |
 | `boiler_sizing.py` | **Executed**. A first-order heat-transfer estimate using textbook correlations typed from memory; **not validated** against any boiler, test or independent calculation. |
@@ -70,7 +70,7 @@ Mass and balance (`mass_budget.md`): 16,830 kg calculated, 1,683 kg contingency,
 
 ### Endurance (single-run vehicle)
 
-At full steam flow, **1,200 kg of feedwater lasts about 12 minutes (11.8 min)** and **130 kg of Bio-LPG about 15 minutes (15.6 min)**. P170-PWR is a **single-run vehicle that is refilled between runs.** The modelled run to the end of the bank uses 422 kg of water (35 %) and 34.6 kg of fuel (27 %). A two-way timing requirement would need a refill and a clutch and brake cool-down between runs.
+At full steam flow, **1,200 kg of feedwater lasts about 12 minutes (11.8 min)** and **130 kg of Bio-LPG about 15 minutes (15.6 min)**. Steam 170-PWR is a **single-run vehicle that is refilled between runs.** The modelled run to the end of the bank uses 422 kg of water (35 %) and 34.6 kg of fuel (27 %). A two-way timing requirement would need a refill and a clutch and brake cool-down between runs.
 
 ---
 
@@ -85,25 +85,25 @@ Deliverables:
 | `mass_budget.md` | Itemised mass, CoG, bogie and axle loads, load transfer, placement against the packaging rules, tank, ballast and crew-space checks, imperial conversions. Generated by `mass_budget_calc.py`. |
 | `stoke_bank_sim.py` | Standalone performance simulator (numpy and scipy only). |
 | `PHASED_PLAN.md` | Stage-gated plan (paper study, no cost estimates) and venue speed check. |
-| `project170_cad.py` | CadQuery model with placement checks, CoG report, STEP/STL export, and the generator for the `.scad` file. |
-| `project170.scad` | OpenSCAD model with its own `assert()` checks. Generated from `project170_cad.py`. Asserts and per-detail shapes executed; full assembly render not run. |
-| `P170_PWR_assembly.step`, `P170_PWR_assembly.stl` | Assembly exports from the CadQuery run. |
+| `steam170_cad.py` | CadQuery model with placement checks, CoG report, STEP/STL export, and the generator for the `.scad` file. |
+| `steam170.scad` | OpenSCAD model with its own `assert()` checks. Generated from `steam170_cad.py`. Asserts and per-detail shapes executed; full assembly render not run. |
+| `Steam170_PWR_assembly.step`, `Steam170_PWR_assembly.stl` | Assembly exports from the CadQuery run. |
 
-Blender (visualisation only; the geometry is still generated by `project170_cad.py`):
+Blender (visualisation only; the geometry is still generated by `steam170_cad.py`):
 
 | File | What it is |
 |---|---|
-| `P170_PWR_assembly.glb` | Optional third export from `project170_cad.py`: one named, coloured object per CAD solid, in millimetres. It is what Blender imports. |
-| `project170_blender.py` | Blender script: imports the GLB, scales it to metres, applies materials, adds sleepers under the reference rails, a sky and cameras, and renders four views. Tested on Blender 4.1.1. |
-| `P170_PWR_scene.blend` | The finished scene, saved from Blender 4.1.1 (opens in 4.1 and later). |
-| `renders/` | `P170_PWR_hero.png` (3/4 view), `P170_PWR_cab.png` (nose and cab), `P170_PWR_xray_side.png` (side elevation, shell ghosted) and `P170_PWR_plan.png` (plan, shell removed). |
+| `Steam170_PWR_assembly.glb` | Optional third export from `steam170_cad.py`: one named, coloured object per CAD solid, in millimetres. It is what Blender imports. |
+| `steam170_blender.py` | Blender script: imports the GLB, scales it to metres, applies materials, adds sleepers under the reference rails, a sky and cameras, and renders four views. Tested on Blender 4.1.1. |
+| `Steam170_PWR_scene.blend` | The finished scene, saved from Blender 4.1.1 (opens in 4.1 and later). |
+| `renders/` | `Steam170_PWR_hero.png` (3/4 view), `Steam170_PWR_cab.png` (nose and cab), `Steam170_PWR_xray_side.png` (side elevation, shell ghosted) and `Steam170_PWR_plan.png` (plan, shell removed). |
 
 Supporting scripts (added to make the numbers reproducible):
 
 | File | What it is |
 |---|---|
-| `mass_budget_calc.py` | Imports the item table from `project170_cad.py`, runs the checks and writes `mass_budget.md`. No CadQuery needed. |
-| `boiler_sizing.py` | First-order heat-transfer sizing of one boiler: coil length and mass, metal temperature, pressure drop and a sensitivity table. The 1,450 kg boiler mass in `project170_cad.py` comes from it. |
+| `mass_budget_calc.py` | Imports the item table from `steam170_cad.py`, runs the checks and writes `mass_budget.md`. No CadQuery needed. |
+| `boiler_sizing.py` | First-order heat-transfer sizing of one boiler: coil length and mass, metal temperature, pressure drop and a sensitivity table. The 1,450 kg boiler mass in `steam170_cad.py` comes from it. |
 | `risk_numbers.py` | Reproduces the derived numbers in `engineering_challenges.md` (hunting wavelengths, lift, stored energy, buffer drag, ballast-off case, wet braking, trailing-load power sweep) and the level-track run-up in `PHASED_PLAN.md`. Imports `stoke_bank_sim.py`. |
 
 **Files that were in this folder before this work (not part of the rev E deliverables):**
@@ -111,7 +111,7 @@ Supporting scripts (added to make the numbers reproducible):
 | File | Status |
 |---|---|
 | `SPECIFICATION.md` | A **rev B** spec, now stale. It carries a "SUPERSEDED" banner at the top, and the real locomotive, class and operator names that appeared in its rev A column have been removed. Rev E supersedes it on: ballast in front and rear pockets (now one front pocket), "cab floor lowered between the inner axles" (now a raised floor at 1.00 m), load transfer of ±0.2 t per bogie (that was the per-axle figure), thermal input "about 5 MW" (now 5.45 MW into steam), 316L as a coil option (now 316H, 321H or 347H first), contingency 1,650 kg and ballast 1,810 kg (rev E: 1,654 and 1,806), CoG 0.77 m (rev E: 0.78 m), and no Cd 0.50 case or interference check. Kept for history only. Do not use it. |
-| `RECORD_RULES_AND_CLASSIFICATION.md` | Working notes on the record and its rules. They originally named real locomotives, a class and operators, which broke the rev E naming rule (only "P170-PWR", "Project 170" and "the 1938 steam record"). Those names have been removed and the record facts are unchanged. The file's tags (verified, reported, unverified) are as the author wrote them and were not re-checked here. |
+| `RECORD_RULES_AND_CLASSIFICATION.md` | Working notes on the record and its rules. They originally named real locomotives, a class and operators, which broke the rev E naming rule (only "Steam 170-PWR" and "the 1938 steam record"). Those names have been removed and the record facts are unchanged. The file's tags (verified, reported, unverified) are as the author wrote them and were not re-checked here. |
 
 Both files were edited only to remove the names, add the superseded banner, and mark one finished next step. They were added to this repository only after that edit, so no real names are in its git history.
 
@@ -127,37 +127,37 @@ python stoke_bank_sim.py --no-sweep            # skip the gear-ratio sweep
 python stoke_bank_sim.py --cd 0.40 --set light # other drag and resistance set
 python stoke_bank_sim.py --v-design 140 --lock-frac 0.45 --trailing-t 240
 
-python project170_cad.py --skip-build          # checks, CoG, loads (no CadQuery)
-python project170_cad.py                       # checks, then CadQuery build and STEP/STL export
-python project170_cad.py --emit-scad project170.scad   # regenerate the OpenSCAD file
-python project170_cad.py --check-scad project170.scad  # compare the .scad parameter block
+python steam170_cad.py --skip-build          # checks, CoG, loads (no CadQuery)
+python steam170_cad.py                       # checks, then CadQuery build and STEP/STL export
+python steam170_cad.py --emit-scad steam170.scad   # regenerate the OpenSCAD file
+python steam170_cad.py --check-scad steam170.scad  # compare the .scad parameter block
 
 python mass_budget_calc.py                     # rewrites mass_budget.md
 python risk_numbers.py                         # numbers used in engineering_challenges.md and PHASED_PLAN.md
 python boiler_sizing.py                        # boiler heat-transfer sizing and mass
 ```
 
-`project170_cad.py` exit codes: 0 success, 2 a placement or clearance check failed (nothing is built), 3 CadQuery not installed (checks still pass), 4 an export failed (the other export is still attempted).
+`steam170_cad.py` exit codes: 0 success, 2 a placement or clearance check failed (nothing is built), 3 CadQuery not installed (checks still pass), 4 an export failed (the other export is still attempted).
 
 To build the geometry, install CadQuery in a virtual environment (tested with CadQuery 2.8.0 on Python 3.13.14):
 
 ```sh
 python -m venv cq-venv
 cq-venv/bin/python -m pip install cadquery        # Windows: cq-venv\Scripts\python.exe -m pip install cadquery
-cq-venv/bin/python project170_cad.py              # Windows: cq-venv\Scripts\python.exe project170_cad.py
+cq-venv/bin/python steam170_cad.py              # Windows: cq-venv\Scripts\python.exe steam170_cad.py
 ```
 
-To make the Blender scene and renders, build the geometry first (that writes `P170_PWR_assembly.glb`), then run Blender in the background. Blender 4.1 or later is needed and no add-ons. The renders take a few minutes on a CPU.
+To make the Blender scene and renders, build the geometry first (that writes `Steam170_PWR_assembly.glb`), then run Blender in the background. Blender 4.1 or later is needed and no add-ons. The renders take a few minutes on a CPU.
 
 ```sh
-blender -b --factory-startup --python project170_blender.py -- --glb P170_PWR_assembly.glb --out renders --blend P170_PWR_scene.blend
+blender -b --factory-startup --python steam170_blender.py -- --glb Steam170_PWR_assembly.glb --out renders --blend Steam170_PWR_scene.blend
 ```
 
 Options after the `--`: `--samples N` (default 48), `--scale F` (resolution scale), `--exposure F`, `--views hero,xray_side,plan,cab`, `--no-render`. On Windows the executable is typically `C:\Program Files\Blender Foundation\Blender 4.1\blender.exe`. In a background run the scene is reset first, so do not point it at a file you want to keep. Run in a live Blender session it deletes nothing, but it does change that scene's render settings.
 
-To render the OpenSCAD model (the full assembly has not been rendered in this work), install OpenSCAD and run `openscad -o P170_PWR_scad.stl project170.scad`. The file contains `assert()` checks for interference, keep-out and hull containment, so a failing layout stops the render.
+To render the OpenSCAD model (the full assembly has not been rendered in this work), install OpenSCAD and run `openscad -o Steam170_PWR_scad.stl steam170.scad`. The file contains `assert()` checks for interference, keep-out and hull containment, so a failing layout stops the render.
 
-To change a dimension, edit the parameter block in `project170_cad.py` (between `PARAM BLOCK BEGIN` and `PARAM BLOCK END`), then rerun the script with `--emit-scad project170.scad`. The `.scad` file is generated, so edit the Python, not the `.scad`.
+To change a dimension, edit the parameter block in `steam170_cad.py` (between `PARAM BLOCK BEGIN` and `PARAM BLOCK END`), then rerun the script with `--emit-scad steam170.scad`. The `.scad` file is generated, so edit the Python, not the `.scad`.
 
 ---
 
@@ -195,4 +195,4 @@ The software and documents are provided "as is", without warranty of any kind. T
 
 ## Generated files not in git
 
-`P170_PWR_assembly.stl`, `P170_PWR_assembly.glb` and `P170_PWR_scene.blend` (about 33 MB together) are git-ignored. `python project170_cad.py` regenerates the STL and GLB, and the Blender command above regenerates the scene. The STEP file and the renders are committed.
+`Steam170_PWR_assembly.stl`, `Steam170_PWR_assembly.glb` and `Steam170_PWR_scene.blend` (about 33 MB together) are git-ignored. `python steam170_cad.py` regenerates the STL and GLB, and the Blender command above regenerates the scene. The STEP file and the renders are committed.

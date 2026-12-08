@@ -2,7 +2,7 @@
 
 **Status:** working notes, not legal or regulatory advice. Items are tagged **[Verified]** (read on the Guinness record page during this session), **[Reported]** (from secondary sources) or **[Unverified]** (my understanding, or not found). Confirm everything with Guinness World Records and the relevant regulator before relying on it.
 
-**Naming:** to follow the project naming rule (only "P170-PWR", "Project 170" and "the 1938 steam record"), real locomotive, class and operator names have been removed from this file. The record facts are unchanged. Where a name was removed, the entry says so.
+**Naming:** to follow the project naming rule (only "Steam 170-PWR" and "the 1938 steam record"), real locomotive, class and operator names have been removed from this file. The record facts are unchanged. Where a name was removed, the entry says so.
 
 ## 1. What the record is
 
@@ -18,7 +18,7 @@
 | Closest rival | A 1936 contender (name, class and operator withheld under the naming rule), 200.4 km/h (124.52 mph), 11 May 1936. Its chart is lost, so it cannot be re-examined. | Verified |
 | Train hauled | Seven coaches plus the dynamometer car, about 240 t | Reported |
 
-**Consequence for P170-PWR:** to be unambiguous, the target is to exceed **126 mph (202.77 km/h)** over a measured distance. The sim benchmark is now 125 mph (ratified) and 126 mph (brief reading).
+**Consequence for Steam 170-PWR:** to be unambiguous, the target is to exceed **126 mph (202.77 km/h)** over a measured distance. The sim benchmark is now 125 mph (ratified) and 126 mph (brief reading).
 
 ## 2. What Guinness does not say
 
@@ -28,9 +28,9 @@
 - The page points to general Guinness guidance: "What makes a Guinness World Records title?", "How are records measured?" and "How to collect and submit evidence". These are the documents to read and quote. [Verified that the links exist; content not read]
 - The page mentions a US team building a new locomotive (name withheld under the naming rule) to attempt the record. No authenticated attempt has been made. [Verified]
 
-## 3. Locomotive classifications relevant to P170-PWR
+## 3. Locomotive classifications relevant to Steam 170-PWR
 
-| Scheme | Classification of P170-PWR | Notes | Tag |
+| Scheme | Classification of Steam 170-PWR | Notes | Tag |
 |---|---|---|---|
 | UIC wheel arrangement | **Bo-Bo** (two bogies, two driven axles each, individually driven) | The Whyte notation (e.g. 4-6-2) applies to rigid-frame and pony-truck steam designs and does not describe this vehicle. | Verified (standard notation) |
 | Motive power (broad) | Steam, **turbine** (not reciprocating) | Steam turbine locomotives have existed with direct-gear, geared and electric transmissions. | Unverified in detail |

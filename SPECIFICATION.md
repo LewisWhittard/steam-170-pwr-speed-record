@@ -1,17 +1,17 @@
-# Project 170 — Corrected Baseline Specification (rev B)
+# Steam 170-PWR (Power-to-Weight Ratio) — Corrected Baseline Specification (rev B)
 
 > **SUPERSEDED. Do not build from this file.** This is rev B. The current master spec is **rev E**; where the two disagree, rev E wins. The main changes since rev B are: one front ballast pocket instead of front and rear pockets; a raised cab floor at about 1.00 m instead of "lowered between the inner axles"; load transfer of about ±416 kg per bogie (±208 kg per axle) instead of ±0.2 t per bogie; 5.45 MW into steam instead of "about 5 MW"; coil alloys 316H, 321H or 347H first instead of 316L; contingency 1,654 kg and ballast 1,806 kg; vertical CoG about 0.78 m; a Cd 0.50 case; and a placement and interference check in the CAD. Kept for history only.
 >
-> Real locomotive, class and operator names that appeared in the rev A column below have been removed to follow the naming rule (only "P170-PWR", "Project 170" and "the 1938 steam record").
+> Real locomotive, class and operator names that appeared in the rev A column below have been removed to follow the naming rule (only "Steam 170-PWR" and "the 1938 steam record").
 
-**Designation:** P170-PWR, a flash-steam turbine record-attempt vehicle (open-source concept study).
+**Designation:** Steam 170-PWR (Power-to-Weight Ratio), a flash-steam turbine record-attempt vehicle (open-source concept study).
 **Status:** Preliminary concept. Not a certified design. No claim of endorsement by, or affiliation with, any railway operator, manufacturer or heritage body.
 
 ## 0. What changed from rev A, and why
 
 | # | Rev A | Rev B | Reason |
 |---|-------|-------|--------|
-| 1 | Names: a real operator's name and brand, a real class and locomotive number, a designer's name and other real locomotive designations (all withheld here) | Neutral designation **P170-PWR**. Shape described as an *original* streamlined wedge-nose body. | The operator name is a current registered brand. The class and number names imply a real locomotive lineage. Avoids trademark and passing-off risk. |
+| 1 | Names: a real operator's name and brand, a real class and locomotive number, a designer's name and other real locomotive designations (all withheld here) | Neutral designation **Steam 170-PWR**. Shape described as an *original* streamlined wedge-nose body. | The operator name is a current registered brand. The class and number names imply a real locomotive lineage. Avoids trademark and passing-off risk. |
 | 2 | Benchmark "126 mph" | Benchmarks = the **1938 steam record: 125 mph (201.16 km/h) ratified, 126 mph (202.77 km/h) brief reading** | Per the Guinness record page. 125.88 mph is a secondary-source figure and is not used. See `RECORD_RULES_AND_CLASSIFICATION.md`. |
 | 3 | Overall length 9.75 m (undefined) | 9.75 m **over buffers**. Body 8.55 m. | Buffers and couplers add about 0.6 m each end. 9.75 m cannot be the body length. |
 | 4 | Turbine to gearbox to cardans, no start-up device | Adds **starting clutch or fluid coupling plus forward/reverse box** | A fixed-ratio turbine drive cannot start from rest: turbine speed is locked to road speed. |
@@ -20,7 +20,7 @@
 | 7 | Bogie geometry unspecified | Bogie centres ±2.8 m, wheelbase 2.2 m | Needed to define axle positions and the overhang. |
 | 8 | Run assumed to use the full 13 miles | Sim reports the distance actually used | At about 790 kW at the wheel, 170 mph needs roughly 2 to 3 min and 5 to 6 km. The bank is far longer than needed. |
 | 9 | 1.88 m height with a normal seated crew | Crew **semi-reclined**, cab floor lowered between the inner axles | 1.88 m leaves no conventional headroom. |
-| 10 | Output files named after a real locomotive | `P170_PWR_assembly.step` / `.stl` | Removes the trademark. |
+| 10 | Output files named after a real locomotive | `Steam170_PWR_assembly.step` / `.stl` | Removes the trademark. |
 
 ## 1. Vehicle
 
@@ -91,7 +91,7 @@
 
 ## 7. Deliverables (unchanged scope, renamed)
 
-1. `project170_cad.py` (CadQuery) and `project170.scad` (OpenSCAD) export `P170_PWR_assembly.step` and `.stl`.
+1. `steam170_cad.py` (CadQuery) and `steam170.scad` (OpenSCAD) export `Steam170_PWR_assembly.step` and `.stl`.
 2. `mass_budget.md`
 3. `stoke_bank_sim.py`
 4. `engineering_challenges.md`, with the five risks (hunting, aero lift, gear ratio and start-up, PSSR certification, track-circuit shunting) plus the eligibility risk.
