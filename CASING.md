@@ -196,19 +196,45 @@ Geometric only, on the covered casing. All pass, and `python steam170_cad.py` ru
 - **Weight:** the skin weight is a judgement (14 kg/m² carried, 8 to 20 possible). It is in the mass budget, at the skin's centroid on an even-weight assumption. The ceiling was raised from 20 t to 20.5 t to carry it, as worked out in [Weight and water](#weight-and-water); a heavier skin shrinks the room under it.
 - **Balance:** the pumps moved 0.91 m forward to cancel the tail-heavy skin. That is a balance choice, with no pipework drawn. If the real pump and pipe layout cannot go there, something else has to move.
 - **Standards:** only part of the main-line rules has been read.
-- **Airflow:** zero crosswind, one speed, closed openings, coarse mesh, nothing validated against a measurement.
+- **Airflow:** zero crosswind, one speed, closed openings, coarse mesh, and no measurement of this shape. The set-up has been tried on [one test shape](#checked-against-a-standard-test-shape) only.
 
 ## How far to trust the airflow figures
 
-**Executed:** the geometry build and its fit checks; the airflow runs of all three shapes on two meshes (plus both meshes for the short covers); the charts and pictures; the speed and water figures through [stoke_bank_sim.py](stoke_bank_sim.py), run by [casing_water.py](casing_water.py). **Not done:** any wind-tunnel or track comparison, a finer mesh, a crosswind, or a check by a rail or aerodynamics engineer. The surfaces the airflow runs used are byte-identical to what `casing_geometry.py` writes now, after the casing became the body of the design (checked by comparing the files), so the figures are for the shape in the CAD.
+**Executed:** the geometry build and its fit checks; the airflow runs of all three shapes on two meshes (plus both meshes for the short covers); four runs of a standard test shape through the same set-up; the charts and pictures; the speed and water figures through [stoke_bank_sim.py](stoke_bank_sim.py), run by [casing_water.py](casing_water.py). **Not done:** any wind-tunnel or track test of this vehicle, a finer mesh, a crosswind, or a check by a rail or aerodynamics engineer. The surfaces the airflow runs used are byte-identical to what `casing_geometry.py` writes now, after the casing became the body of the design (checked by comparing the files), so the figures are for the shape in the CAD.
 
-The model is OpenFOAM: half the vehicle against a symmetry plane, 76 m/s in still air, moving ground with moving rails, turning wheelsets, a steady k-omega SST solution with wall functions, about 0.4 to 0.7 million cells. The main mesh adds five thin cell layers on the body, skirts and pans; the second has none. A model like this is good for ranking shapes and rough for absolute values, perhaps 10 to 30 % either way (a judgement, not a measured figure).
+The model is OpenFOAM: half the vehicle against a symmetry plane, 76 m/s in still air, moving ground with moving rails, turning wheelsets, a steady k-omega SST solution with wall functions, about 0.4 to 0.7 million cells. The main mesh adds five thin cell layers on the body, skirts and pans; the second has none. A model like this is better at ranking very different shapes than at giving exact values, and it has two weak spots of its own:
+
+- **The cells next to the surface are large.** The usual measure, y+, averages about 500 to 650 on the body on the main mesh and over 2,000 on the second, where the usual guide for this kind of wall treatment is 30 to 300.
+- **Not every mesh passed its checks.** All three main-mesh runs, and one on the second mesh, failed one of OpenFOAM's checks because of a few badly skewed cell faces (1 to 40 of them).
 
 A first set of runs was thrown away: the incoming air was given far too much turbulence (a setting taken from an example case), which held the flow on to the body and made every shape look better. Everything above is from the corrected set-up.
 
+### Checked against a standard test shape
+
+The same set-up was run on the Ahmed body, a car-like block with a sloping tail, often used to test airflow software because its drag has been measured in a wind tunnel. It was scaled up to the casing's frontal area and given the casing's speed, cell sizes, surface layers, turbulence model and moving ground ([casing_validation.py](casing_validation.py)).
+
+| Slope of the tail | Measured Cd | Set-up, body alone | Set-up, body and its four legs |
+|---|---:|---:|---:|
+| 25° | 0.285 | 0.31 (8 % high) | 0.35 (22 % high) |
+| 35° | 0.260 | 0.29 (12 % high) | 0.33 (28 % high) |
+
+**The set-up read high.** The measured figures are listed as including the legs the model stood on, so the last column is the like-for-like one: 22 to 28 % high.
+
+Both were then repeated with the air thickened, so that the flow behaved as it did in the wind tunnel (the same Reynolds number) and the cells next to the surface came inside the usual range (y+ about 140, against 880 above). At 25° the answer hardly moved (0.35). At 35° it did not settle: the figure swung between 0.34 and 0.45 and averaged 0.40, which is 53 % high.
+
+What it means for the casing:
+
+- Nothing here suggests the set-up makes drag look lower than it is.
+- It can only be trusted with big differences between shapes. At the casing's settings it put the two tails in the right order but saw only about half the gap between them (5 % against 9 %), and the thickened-air runs put them the wrong way round. The gap between the casing and the earlier body, more than two to one, is far bigger than that.
+- It does **not** show that the casing's real figure is below 0.28. The casing is a long, smooth shape where drag along the sides counts for more, and this test says little about that. What it gives is a feel for the size of error: no run here was out by more than a factor of about 1.5, even the one that did not settle, while the design figure, 0.52, allows a factor of nearly 1.9 on 0.28.
+
+Differences from the wind tunnel: its floor did not move; the positions of the legs (202 mm back from the nose and a further 470 mm, 163.5 mm either side of the centre line, on the 1,044 mm model) were found in one place only and not confirmed; and the 25° tail is [known to be hard](https://www.kbwiki.ercoftac.org/w/index.php/Evaluation_AC1-05) for steady models of this kind.
+
+Sources: the experiment is Ahmed, Ramm and Faltin, SAE paper 840300 (1984), which was not read directly. The drag figures are as tabulated by [Patel and others](https://par.nsf.gov/servlets/purl/10316647) and, for 25°, in [COMSOL's example model](https://doc.comsol.com/5.6/doc/com.comsol.help.models.cfd.ahmed_body/models.cfd.ahmed_body.pdf). The dimensions and the tunnel's Reynolds number are from the ERCOFTAC knowledge base ([shape](https://www.kbwiki.ercoftac.org/w/index.php/Description_AC1-05), [tests](https://www.kbwiki.ercoftac.org/w/index.php/Test_Data_AC1-05)).
+
 ### How wrong could the drag be?
 
-The airflow figure is an estimate with nothing measured behind it, and the 10 to 30 % above is a judgement. Several things point to a real figure above 0.28 more than below: the model is coarse (about half a million cells, where published car and train studies commonly use tens of millions); the earlier body moved 13 % between the two meshes; a wrong inflow setting once flattered every shape; and the casing is a clean shape with none of the gaps, seams, cap joints, cooling openings, exhaust or crosswind of a real vehicle, which mostly add drag.
+Nothing about this shape has been measured, so which way the figure is wrong is not known. The test shape above read high, which would put the real figure below 0.28. The casing is a different kind of shape, though, and several things point the other way: it is modelled clean, with none of the gaps, seams, cap joints, cooling openings, exhaust or crosswind of a real vehicle, which mostly add drag; the earlier body moved 13 % between the two meshes; and a wrong inflow setting once flattered every shape. The model is also coarse (about half a million cells, where published car and train studies commonly use tens of millions).
 
 How far off could it be before the claims fail? The simulator (20.5 t, 1,200 kg of water, [casing_water.py](casing_water.py) section 5) says:
 
@@ -222,12 +248,13 @@ How far off could it be before the claims fail? The simulator (20.5 t, 1,200 kg 
 
 So on paper, beating the 1938 record survives a drag five times worse than the airflow figure, but the 170 mph claim fails if the real drag is about twice it. The old target of 0.52 sits just under that limit (4 % spare thrust). That is why the design is sized for 0.52 and treats the casing's lower drag as upside. Everything else in the simulator (turbine power, rolling resistance, grip) is just as unchecked.
 
-What would shrink the uncertainty, in order: a known test shape with published wind-tunnel drag run through the same set-up, to show how far off this pipeline is; a finer mesh of the casing; and a scale model in a wind tunnel, which is the only thing that settles it. None has been done.
+What would shrink the uncertainty further: a finer mesh of the casing, and a scale model in a wind tunnel, which is the only thing that settles it. Neither has been done.
 
 ## Where everything is
 
 - `casing_geometry.py` builds the three shapes, their fit checks, and the simplified surfaces for the airflow model.
 - `casing_cfd.py` sets up and runs one shape in OpenFOAM and writes `results.json`.
+- `casing_validation.py` runs the standard test shape through `casing_cfd.py` and prints the comparison with the measured drag (about 50 minutes on a four-core laptop).
 - `casing_charts.py` and `casing_renders.py` draw the charts and pictures in `renders/casing/`.
 - `casing_water.py` runs the speed simulator to print the speed table above, the water a run needs, how wrong the drag could be before the claims fail, and where the casing's weight goes. It needs only numpy and scipy and takes about a minute (`python casing_water.py`).
 - `steam170_cad.py` builds the casing as the body, through `casing_geometry.py`, and runs the fit checks above with its other checks. `--body legacy` builds the earlier wedge-nose shell instead. The OpenSCAD file, `steam170.scad`, still draws the earlier shell round the same equipment, not the casing. [mass_budget.md](mass_budget.md) has the casing's weight and balance.
@@ -239,6 +266,7 @@ python casing_geometry.py --out OUT
 python casing_cfd.py --stl OUT/stl/current --work RUN_current --layers 5
 python casing_cfd.py --stl OUT/stl/casing --work RUN_casing --layers 5
 python casing_cfd.py --stl OUT/stl/casing_covered --work RUN_covered --layers 5
+python casing_validation.py --work RUN_test
 python casing_charts.py --current RUN_current --casing RUN_casing --casing_covered RUN_covered --out renders/casing
 blender -b --factory-startup --python casing_renders.py -- --geometry OUT --out renders/casing
 ```

@@ -38,9 +38,10 @@ Running 170 mph also needs a test track or overseas site (UK main lines are limi
 | `risk_numbers.py` | **Executed**; its output is quoted in `engineering_challenges.md` and `PHASED_PLAN.md`. |
 | `boiler_sizing.py` | **Executed**. A first-order heat-transfer estimate using textbook correlations typed from memory; **not validated** against any boiler, test or independent calculation. |
 | Allowable stress of the coil alloys | **Not verified against the design code.** The coil wall (2.6 mm on the 25.4 mm tube) is sized on figures from a [supplier's article](https://www.vicsteelpipe.com/info/austenitic-stainless-steel-tubes-in-asme-sa-103445581.html) that quotes ASME Section II Part D: lowest of TP316H, 321H and 347H, 83 MPa at 450 °C, 76 at 500 °C, 64 at 550 °C, 42 at 600 °C. The wall needs 51 MPa. The code tables themselves were not obtained. |
-| `casing_cfd.py` (OpenFOAM v2606) | **Executed** for the earlier body and two casing shapes, on two meshes (about 0.4 to 0.7 million cells; steady k-omega SST at 76 m/s, half the vehicle against a symmetry plane). A first set of runs with a wrong turbulence setting was discarded. **Not checked against any measurement, finer mesh or crosswind.** See [CASING.md](CASING.md). |
+| `casing_cfd.py` (OpenFOAM v2606) | **Executed** for the earlier body and two casing shapes, on two meshes (about 0.4 to 0.7 million cells; steady k-omega SST at 76 m/s, half the vehicle against a symmetry plane). A first set of runs with a wrong turbulence setting was discarded. **No measurement of these shapes, no finer mesh, no crosswind.** See [CASING.md](CASING.md). |
+| `casing_validation.py` (OpenFOAM v2606) | **Executed**: four runs of a standard test shape with a published wind-tunnel drag (the Ahmed body), scaled to the casing's size and run through `casing_cfd.py`. At the casing's settings the set-up read 22 to 28 % high; one repeat at the tunnel's Reynolds number did not settle. See [the comparison](CASING.md#checked-against-a-standard-test-shape). |
 | `casing_water.py` | **Executed**, about a minute. It runs `stoke_bank_sim.py` unchanged and prints the water a run needs, how wrong the drag could be before the claims fail, and where the casing's weight goes. |
-| Any independent review, wind-tunnel, multibody or thermal-disc analysis | **None done.** The only CFD is the coarse, unvalidated airflow study of the casing. |
+| Any independent review, wind-tunnel, multibody or thermal-disc analysis | **None done.** The only CFD is the coarse airflow study of the casing and the check of its set-up on a test shape, above. |
 
 The CadQuery build refuses to run if the placement checks fail, so the STEP and STL files cannot come from a layout that fails them.
 
@@ -110,7 +111,7 @@ Supporting scripts (added to make the numbers reproducible):
 |---|---|
 | `mass_budget_calc.py` | Imports the item table from `steam170_cad.py`, runs the checks and writes `mass_budget.md`. No CadQuery needed. |
 | `boiler_sizing.py` | First-order heat-transfer sizing of one boiler: coil length and mass, metal temperature, pressure drop, the room for a burner, what its air intake costs and a sensitivity table. The 1,514 kg boiler mass in `steam170_cad.py` comes from it. |
-| `casing_geometry.py`, `casing_cfd.py`, `casing_charts.py`, `casing_renders.py`, `casing_water.py` | The casing: its shape (which `steam170_cad.py` builds and checks), the OpenFOAM runs, the charts and pictures, and the water and speed figures. See [CASING.md](CASING.md). |
+| `casing_geometry.py`, `casing_cfd.py`, `casing_validation.py`, `casing_charts.py`, `casing_renders.py`, `casing_water.py` | The casing: its shape (which `steam170_cad.py` builds and checks), the OpenFOAM runs and the check of their set-up, the charts and pictures, and the water and speed figures. See [CASING.md](CASING.md). |
 | `risk_numbers.py` | Reproduces the derived numbers in `engineering_challenges.md` (hunting wavelengths, lift, stored energy, buffer drag, gear comparison, light-build case, wet braking, trailing-load power sweep) and the level-track run-up quoted in `PHASED_PLAN.md`. Imports `stoke_bank_sim.py`, `boiler_sizing.py` and `steam170_cad.py`. |
 
 **Files that were in this folder before this work (not part of the rev E deliverables):**

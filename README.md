@@ -24,7 +24,7 @@ More detail: [record eligibility](DETAILS.md#gating-risk-record-eligibility) · 
 
 ## What the model says
 
-Time and distance from a standing start, with a drag coefficient of 0.52 plus the drag of the air the burners take in. The 0.52 is a **target** for the shape, not a measurement. The casing is drawn to meet it. An airflow model puts the casing nearer 0.28, but that is a coarse estimate with nothing measured behind it, so none of it is counted here ([how wrong could it be?](CASING.md#how-wrong-could-the-drag-be)).
+Time and distance from a standing start, with a drag coefficient of 0.52 plus the drag of the air the burners take in. The 0.52 is a **target** for the shape, not a measurement. The casing is drawn to meet it. An airflow model puts the casing nearer 0.28, but that is a coarse estimate and this shape has never been measured, so none of it is counted here ([how wrong could it be?](CASING.md#how-wrong-could-the-drag-be)).
 
 | | Down the bank | Flat track |
 |---|---|---|
@@ -59,7 +59,18 @@ At speed, air drag is most of what the vehicle is fighting, so the body is a cas
 | **Braking** | a drag parachute with a drag area of 2.5 m² (assumed). Stopping distances count no more than Cd 0.30 from the body |
 | **Not studied** | crosswind, panel gaps and cap joints, cooling openings, the exhaust |
 
-The simulation is OpenFOAM: half the vehicle at 76 m/s (170 mph), moving ground, turning wheels, about half a million cells. That is good for comparing shapes and rough for exact figures, and nothing has been checked in a wind tunnel. [The full airflow study](CASING.md#what-the-airflow-model-says).
+The simulation is OpenFOAM: half the vehicle at 76 m/s (170 mph), moving ground, turning wheels, about half a million cells. That is good enough to compare very different shapes and rough for exact figures. [The full airflow study](CASING.md#what-the-airflow-model-says).
+
+### How good is the simulation?
+
+It was tried on the Ahmed body, a standard test shape (a car-like block with a sloping tail) whose drag has been measured in a wind tunnel. The shape was scaled to the casing's frontal area and run with the casing's settings.
+
+| Test shape | Wind tunnel Cd | This simulation | Difference |
+|---|---:|---:|---:|
+| Tail sloped 25° | 0.285 | 0.35 | 22 % high |
+| Tail sloped 35° | 0.260 | 0.33 | 28 % high |
+
+So it read high, not low. That does **not** prove the casing is really below 0.28: it is a different sort of shape, and a real vehicle adds gaps, openings and crosswind. What matters is the room for error. No test run was out by more than about 1.5 times (the worst did not settle), while the 0.52 behind the speeds allows nearly 1.9 times the simulated figure. This casing has never been in a wind tunnel. [How the test was done, and its limits](CASING.md#checked-against-a-standard-test-shape).
 
 ## A closer look
 
@@ -90,7 +101,7 @@ The big questions still open:
 1. **Eligibility:** would the record body accept a 20.5 t flash-steam turbine vehicle with no train?
 2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed.
 3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
-4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model that has not been checked against any measurement, and the 170 mph claim fails if the real drag is about twice its figure. Stability, crosswind and the fixings that hold the end caps on at 170 mph are not studied.
+4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Stability, crosswind and the fixings that hold the end caps on at 170 mph are not studied.
 5. **Safety:** space and weight are set aside for crash absorbers, a fire wall, fire suppression and a drag parachute, but none of it is designed, and there is no heat protection or tested way out. No structure this small would protect the crew in a crash at 170 mph, so safety depends on not having one.
 6. **The casing itself:** its weight is a judgement (about 500 kg of skin), paid for by raising the weight ceiling from 20 t to 20.5 t. If the skin proves heavier, the room left for growth shrinks from about 10 % to 8.7 % at the heavy end of the estimate. No panel, hinge, access door or cooling duct is designed, and the bogies and brake discs sit boxed in with no heat check.
 

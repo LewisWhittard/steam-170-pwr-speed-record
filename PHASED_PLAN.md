@@ -50,7 +50,7 @@ Build the real plant and run it against a brake or dynamometer. Measure:
 - the starting clutch: the model gives about 9.5 MJ per start, slipping for about 34 s up to 60 mph;
 - coil metal temperature and creep margin. The study assumes a 2.6 mm wall on 25.4 mm tube, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
 - safe shutdown and tube-failure behaviour;
-- drag on a scale model of the streamlined casing in a wind tunnel, with its end caps on, to check the Cd target of 0.52. The coarse airflow model puts the casing at about 0.28 and the 170 mph claim fails above about 0.54 to 0.61 ([CASING.md](CASING.md)), but CFD alone is not a measurement. A known test shape run through the same set-up would also show how far off that model is.
+- drag on a scale model of the streamlined casing in a wind tunnel, with its end caps on, to check the Cd target of 0.52. The coarse airflow model puts the casing at about 0.28 and the 170 mph claim fails above about 0.54 to 0.61 ([CASING.md](CASING.md)), but CFD alone is not a measurement. On a standard test shape the same set-up [read 22 to 28 % high](CASING.md#checked-against-a-standard-test-shape), which says how rough it is, not what this shape does.
 
 Proposed pass criteria, to be agreed before testing [Proposal]: shaft power at the turbine's best speed within 15 % of the model, steam flow and fuel use within 15 % at the same power, repeated starts without clutch fade, pressure-equipment approval route agreed with an approved body. **Stop if** shaft power is 25 % or more below the model.
 
