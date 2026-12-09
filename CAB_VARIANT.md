@@ -4,7 +4,7 @@ The original cab was a bare space check: two crew lying back under a low roof, f
 
 **It is still a space and mass study.** No seat, hatch, crash absorber, fire system or parachute has been designed or analysed. The safety masses are judgement allowances.
 
-The boilers have since been redrawn to make room for a burner, and divided so that the two burners in a casing are kept apart ([BOILER_REDRAW.md](BOILER_REDRAW.md)). The figures here include both; the pictures on this page were made before them.
+The boilers have since been redrawn to make room for a burner, and divided so that the two burners in a casing are kept apart ([BOILER_REDRAW.md](BOILER_REDRAW.md)). The figures here include both; the pictures on this page were made before them. The body has since been replaced by a [streamlined casing](CASING.md) that closes in the bogies and underframe. This page describes the wedge-nose body it replaced, and its mass, ballast, centre-of-gravity and speed figures have since moved (the weight ceiling is now 20.5 t; see [mass_budget.md](mass_budget.md)).
 
 ![The cockpit variant from the front quarter, with the raised canopy and red escape hatch](renders/cab_variant/Steam170_PWR_cab.png)
 

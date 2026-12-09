@@ -3,7 +3,7 @@ steam170_blender.py  --  Steam 170-PWR (Power-to-Weight Ratio) Blender scene and
 
 Preliminary open-source concept study.  NOT a certified design.  No affiliation with,
 or endorsement by, any railway operator, manufacturer or heritage body.  The body is an
-original wedge-nose shape with a neutral paint; it carries no livery, logo or real name.
+original streamlined casing (CASING.md) with a neutral paint; it carries no livery, logo or real name.
 
 Builds a presentation scene from Steam170_PWR_assembly.glb (written by steam170_cad.py) and
 renders six views.  It does NOT re-model anything: the geometry is the CadQuery
@@ -13,10 +13,11 @@ assembly, one Blender object per CAD solid, so every part keeps its CAD name
 Run headless (Blender 4.1 or later, tested on 4.1.1; no add-ons needed):
 
     blender -b --factory-startup --python steam170_blender.py -- ^
-        --glb Steam170_PWR_assembly.glb --out renders/boiler_redraw
+        --glb Steam170_PWR_assembly.glb --out renders/streamlined_casing
 
-(Renders of the redrawn boilers go in renders/boiler_redraw; renders/cab_variant keeps the cockpit variant as first
-drawn and renders/ keeps the original body.)
+(Renders of the streamlined casing go in renders/streamlined_casing; renders/boiler_redraw keeps the redrawn boilers
+under the earlier wedge-nose shell, renders/cab_variant the cockpit variant as first drawn, and renders/ the original
+body.  renders/casing has the pictures of the casing study.)
 
 Options after the "--":
     --glb PATH        input (default Steam170_PWR_assembly.glb next to this script)
@@ -312,9 +313,12 @@ def main():
     parts = import_assembly(o["glb"], col)
     lo, hi = world_bounds(parts)
     dims = hi - lo
+    vlo, vhi = world_bounds([p for p in parts if not p.name.startswith("rail")])
+    veh = vhi - vlo
     print(f"Steam170 imported {len(parts)} parts; bounds x {lo.x:.3f}..{hi.x:.3f} y {lo.y:.3f}..{hi.y:.3f} "
-          f"z {lo.z:.3f}..{hi.z:.3f} m (incl. reference rails); extents {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m")
-    if not (10.5 < dims.x < 12.5 and 2.1 < dims.y < 2.5 and 1.9 < dims.z < 2.4):
+          f"z {lo.z:.3f}..{hi.z:.3f} m (incl. reference rails); extents {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m; "
+          f"vehicle alone {veh.x:.2f} x {veh.y:.2f} x {veh.z:.2f} m")
+    if not (12.0 < veh.x < 13.8 and 2.1 < veh.y < 2.5 and 1.9 < veh.z < 2.4):    # 12.9 m with the end caps on
         raise SystemExit("unexpected extents: check the units/axes of the glTF import")
 
     mats = build_materials(mode_alpha=0.12)
@@ -327,7 +331,8 @@ def main():
         p.data.materials.append(mat)
         p["steam170_kind"] = kind
     print("Steam170 material groups:", dict(sorted(counts.items())))
-    skin = [p for p in parts if p["steam170_kind"] in ("shell", "glass", "hatch", "grille")]
+    skin = [p for p in parts if p["steam170_kind"] in ("shell", "glass", "hatch", "grille")
+            or p.name.startswith(("skirt_casing", "skirt_endcap"))]       # the casing's skirts and end caps are skin too
     cab_box = [p for p in parts if p["steam170_kind"] == "cab"]       # survival-cell envelope round the crew's legs
     casing = [p for p in parts if p["steam170_kind"] == "casing"]     # boiler casing walls
     # parts wholly on the near side of the centreline: hidden in the section views so the far side shows
@@ -342,10 +347,10 @@ def main():
     setup_render(o)
 
     cams = {
-        "hero":        make_camera("cam_hero", (11.4, -12.5, 3.7), (0.3, 0.0, 1.0), lens=36),
-        "xray_side":   make_camera("cam_xray_side", (0.0, -20.0, 1.05), (0.0, 0.0, 1.05), ortho=12.4),
-        "plan":        make_camera("cam_plan", (0.0, 0.0, 20.0), (0.0, 0.0, 0.0), ortho=12.4),
-        "cab":         make_camera("cam_cab", (8.4, -5.2, 2.7), (3.2, 0.0, 1.35), lens=50),
+        "hero":        make_camera("cam_hero", (11.8, -12.9, 3.8), (0.0, 0.0, 1.0), lens=36),
+        "xray_side":   make_camera("cam_xray_side", (0.0, -20.0, 1.05), (0.0, 0.0, 1.05), ortho=14.0),
+        "plan":        make_camera("cam_plan", (0.0, 0.0, 20.0), (0.0, 0.0, 0.0), ortho=14.0),
+        "cab":         make_camera("cam_cab", (9.6, -5.8, 2.6), (3.7, 0.0, 1.2), lens=50),
         "cab_section": make_camera("cam_cab_section", (3.0, -20.0, 1.45), (3.0, 0.0, 1.45), ortho=3.8),
         "boiler_section": make_camera("cam_boiler_section", (-0.35, -20.0, 1.30), (-0.35, 0.0, 1.30), ortho=4.4),
     }

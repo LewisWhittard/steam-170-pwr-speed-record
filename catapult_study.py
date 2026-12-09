@@ -140,7 +140,7 @@ def main() -> None:
         print(f"   at {v_mph:3.0f} mph: {spin_limit_g(p, v_mph * MPH, MU_DRY):.2f} g dry, "
               f"{spin_limit_g(p, v_mph * MPH, MU_WET):.2f} g wet")
 
-    print("\n4. LOAD MOVED BETWEEN BOGIES BY THE PUSH (each bogie carries 10,000 kg at rest)")
+    print(f"\n4. LOAD MOVED BETWEEN BOGIES BY THE PUSH (each bogie carries {p.m / 2:,.0f} kg at rest)")
     for h, name in ((H_RAIL_PUSH, "shuttle at rail level"), (H_BUFFER_PUSH, "pushed on the buffers")):
         for a_g in (0.5, 1.0):
             kg = transfer_kg(p, a_g, h)

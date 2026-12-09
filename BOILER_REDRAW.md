@@ -4,6 +4,8 @@ The first drawing left 0.19 m of each boiler casing for the burner, the flame an
 
 **It is still a space study.** Room and weight have been set aside for burners and for the safety equipment around them. No burner, tube layout, casing, relief panel or control system is designed.
 
+The body over these boilers has since been replaced by a [streamlined casing](CASING.md). The boilers are unchanged, but the figures and pictures here are for the wedge-nose body it replaced, and the mass, ballast and centre-of-gravity figures have moved (see [mass_budget.md](mass_budget.md)). The two speed rows under Intake drag are re-run at the current 20.5 t.
+
 ![Cut through one boiler casing: blue burners at both ends, three coloured tube banks each side of a dividing wall](renders/boiler_redraw/Steam170_PWR_boiler_section.png)
 
 *Cut through one casing, with the cab to the right. Blue: the flame spaces, lined with burner. Red, orange and yellow: the tube banks (superheater, evaporator, economiser), in the order the hot gas meets them. Dark red, in the middle: the wall that keeps the two boilers apart, carried up between their two flues. Orange above each flame space: the blow-out panel in the casing roof, and its hatch in the body roof. At the left, the vaporiser (green) with the gas valve unit above it.*
@@ -45,8 +47,8 @@ Taking 2.5 kg/s of air aboard at 170 mph costs about 190 N, or about 0.012 on th
 
 | To 170 mph from a standing start | Without it | With it |
 |---|---|---|
-| Down the bank | 182.6 s, 9.43 km | 188.7 s, 9.85 km |
-| Flat track | 231.2 s, 12.92 km | 250.6 s, 14.33 km |
+| Down the bank | 186.9 s, 9.65 km | 193.1 s, 10.09 km |
+| Flat track | 238.8 s, 13.38 km | 259.7 s, 14.90 km |
 | Spare thrust at 170 mph on the level | 6 % | 4 % |
 
 ## Does a burner fit now?

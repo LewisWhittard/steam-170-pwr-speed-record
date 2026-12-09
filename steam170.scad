@@ -3,10 +3,15 @@
 // Preliminary open-source concept study. NOT a certified design. No affiliation with,
 // or endorsement by, any railway operator, manufacturer or heritage body.
 //
-// Same assembly as steam170_cad.py.  The parameter block and the two tables below are
+// Same equipment, chassis and bogies as steam170_cad.py.  The parameter block and the two tables below are
 // generated from that script (python steam170_cad.py --emit-scad steam170.scad);
 // verify with --check-scad.  Units: metres in the parameter block; the model is scaled
 // to millimetres at the end so STL export matches the CadQuery file.
+//
+// THE BODY DRAWN HERE IS THE EARLIER WEDGE-NOSE SHELL, NOT THE STREAMLINED CASING.  The casing (the body of the
+// design, casing_geometry.py and CASING.md) is built in CadQuery only.  It contains this shell's envelope, which
+// the checks below still use for the equipment, and the parachute canister sits in the casing's rear end cap, so it
+// is drawn here behind the shell.
 //
 // --check-scad proves that the parameters and both tables match the Python script; it cannot prove
 // that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
@@ -23,7 +28,7 @@
 GAUGE = 1.435;  // standard gauge, m
 RAIL_HEAD_W = 0.070;  // m
 RAIL_H = 0.150;  // m (shown below railhead)
-RAIL_LEN = 12.0;  // m, reference length
+RAIL_LEN = 18.0;  // m, reference length (the casing with its end caps is 12.9 m long)
 // Vehicle envelope
 BODY_L = 9.50;  // shell length, m (cab variant: 0.475 m added at each end for crush zones)
 BODY_W = 2.28;  // overall width, m
@@ -296,8 +301,8 @@ LANE_Z0 = 1.02;
 LANE_Z1 = 1.20;
 BATT_X0 = -2.20;
 BATT_X1 = -1.60;
-PUMP_X0 = -0.97;
-PUMP_X1 = -0.61;
+PUMP_X0 = -0.06;  // moved forward 0.91 m (was -0.97 to -0.61) to balance the casing's weight at the tail
+PUMP_X1 = 0.30;
 // Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030;  // wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88;
@@ -362,19 +367,19 @@ FIRE_X1 = -2.34;
 FIRE_HW = 0.50;
 FIRE_Z0 = 1.02;
 FIRE_Z1 = 1.30;
-CHUTE_X0 = -4.64;  // drag parachute canister at the tail
-CHUTE_X1 = -4.40;
+CHUTE_X0 = -6.55;  // drag parachute canister in the rear end cap (it comes off with the cap); was x -4.64 to -4.40
+CHUTE_X1 = -6.31;
 CHUTE_HW = 0.25;
-CHUTE_Z0 = 1.12;
-CHUTE_Z1 = 1.38;
+CHUTE_Z0 = 0.67;  // the cap's tail face is only 0.45 m high, so the canister sits lower than before (z 1.12 to 1.38)
+CHUTE_Z1 = 0.93;
 VENT_X0 = -0.10;  // boiler safety-valve vent through the roof, clear of the flue slots
 VENT_X1 = 0.10;
 VENT_HW = 0.08;
 VENT_Z0 = 1.68;
 // Mass-model constants
 G0 = 9.81;
-OPERATING_MASS = 20000.0;  // kg, ceiling
-CONTINGENCY = 0.10;
+OPERATING_MASS = 20500.0;  // kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
+CONTINGENCY = 0.097;  // growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg); ballast takes the rest
 ADHESION_MU = 0.15;
 // ---- END PARAMETER BLOCK ---------------------------------------------------
 
@@ -557,7 +562,7 @@ SOLIDS = [
   ["bulkhead", "equip", "bulkhead", "box", BKHD_X0, BKHD_X1, -BKHD_HW, BKHD_HW, BKHD_Z0, BKHD_Z1, true],
   ["bulkheadtop", "equip", "bulkhead", "box", BKHD_X0, BKHD_X1, -BKHD_TOP_HW, BKHD_TOP_HW, BKHD_Z1+CLR, BKHD_TOP_Z1, true],
   ["firesys", "equip", "firesys", "box", FIRE_X0, FIRE_X1, -FIRE_HW, FIRE_HW, FIRE_Z0, FIRE_Z1, true],
-  ["chute", "equip", "chute", "box", CHUTE_X0, CHUTE_X1, -CHUTE_HW, CHUTE_HW, CHUTE_Z0, CHUTE_Z1, true],
+  ["chute", "equip", "chute", "box", CHUTE_X0, CHUTE_X1, -CHUTE_HW, CHUTE_HW, CHUTE_Z0, CHUTE_Z1, false],
   ["vent", "equip", "vent", "box", VENT_X0, VENT_X1, -VENT_HW, VENT_HW, VENT_Z0, ROOF_FULL_Z, false],
   ["skirt_P", "skirt", "skirt", "box", -GIRD_X, GIRD_X, SKIRT_Y0, SKIRT_Y1, SKIRT_Z0, KEEP_Z, false],
   ["skirt_N", "skirt", "skirt", "box", -GIRD_X, GIRD_X, -(SKIRT_Y1), -(SKIRT_Y0), SKIRT_Z0, KEEP_Z, false],

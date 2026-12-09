@@ -4,13 +4,15 @@ steam170_cad.py  --  Steam 170-PWR (Power-to-Weight Ratio) parametric CAD (CadQu
 
 Preliminary open-source concept study.  NOT a certified design.  No affiliation
 with, or endorsement by, any railway operator, manufacturer or heritage body.
-The body shape is original (wedge nose, tapered tail).
+The body is an original streamlined casing (smooth sides, skirts down to 0.20 m, a belly pan, a teardrop canopy and
+removable end caps over the buffers and draw hooks), defined in casing_geometry.py and described in CASING.md.
 Cab variant: raised cockpit canopy, longer ends with crush zones and space allowances for safety systems
-(see CAB_VARIANT.md).
+(see CAB_VARIANT.md).  The earlier wedge-nose shell is still here and is built with --body legacy.
 
 Run:
     python steam170_cad.py                 # checks, mass/CoG report, build, export
     python steam170_cad.py --skip-build    # checks and mass report only (no CadQuery needed)
+    python steam170_cad.py --body legacy   # build the earlier wedge-nose shell instead of the casing
     python steam170_cad.py --emit-scad steam170.scad   # regenerate the OpenSCAD file
     python steam170_cad.py --check-scad steam170.scad  # verify the .scad param block
 
@@ -30,14 +32,16 @@ Checks that fail loudly (exit code 2, nothing is built):
   * pairwise clearance >= CLR (20 mm) between all placed solids that are not bonded
     (zero-clearance contact counts as a failure);
   * wheel/disc cylinders vs body solids (true circle distance, not just AABB);
-  * placed equipment inside the shell envelope;
+  * placed equipment inside the shell envelope (the earlier shell, which the casing contains);
+  * placed equipment inside the casing, the bogies clear of its skirts on an 80 m curve, the parachute canister
+    inside the rear cap, and no roof opening under the canopy fairing (casing_geometry.py);
   * both crew boxes clear of the floor, canopy, side walls and fire bulkhead, with a 1.88 m seated
     figure inside them and helmet headroom;
   * nothing but structure, crash absorbers and the parachute canister inside the end crush zones;
   * the water tank (less its flange pockets) holds the water, and the ballast pocket holds the
     lead at 92 % fill;
   * every mass item's centre of gravity inside its host solids;
-  * longitudinal CoG within 1.5 mm of zero, bogie loads within 25 kg of 10,000 kg.
+  * longitudinal CoG within 1.5 mm of zero, bogie loads within 25 kg of half the operating mass (10,250 kg).
 """
 from __future__ import annotations
 
@@ -47,6 +51,10 @@ import math
 import sys
 from dataclasses import dataclass
 
+if __name__ == "__main__":
+    # casing_geometry.py imports this file by name; without this it would load a second copy of the running script
+    sys.modules.setdefault("steam170_cad", sys.modules[__name__])
+
 # ============================================================================
 # --- PARAM BLOCK BEGIN ---   (simple "NAME = expression  # comment" lines only)
 # ============================================================================
@@ -54,7 +62,7 @@ from dataclasses import dataclass
 GAUGE = 1.435            # standard gauge, m
 RAIL_HEAD_W = 0.070      # m
 RAIL_H = 0.150           # m (shown below railhead)
-RAIL_LEN = 12.0          # m, reference length
+RAIL_LEN = 18.0          # m, reference length (the casing with its end caps is 12.9 m long)
 # Vehicle envelope
 BODY_L = 9.50            # shell length, m (cab variant: 0.475 m added at each end for crush zones)
 BODY_W = 2.28            # overall width, m
@@ -327,8 +335,8 @@ LANE_Z0 = 1.02
 LANE_Z1 = 1.20
 BATT_X0 = -2.20
 BATT_X1 = -1.60
-PUMP_X0 = -0.97
-PUMP_X1 = -0.61
+PUMP_X0 = -0.06          # moved forward 0.91 m (was -0.97 to -0.61) to balance the casing's weight at the tail
+PUMP_X1 = 0.30
 # Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030          # wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88
@@ -393,19 +401,19 @@ FIRE_X1 = -2.34
 FIRE_HW = 0.50
 FIRE_Z0 = 1.02
 FIRE_Z1 = 1.30
-CHUTE_X0 = -4.64         # drag parachute canister at the tail
-CHUTE_X1 = -4.40
+CHUTE_X0 = -6.55         # drag parachute canister in the rear end cap (it comes off with the cap); was x -4.64 to -4.40
+CHUTE_X1 = -6.31
 CHUTE_HW = 0.25
-CHUTE_Z0 = 1.12
-CHUTE_Z1 = 1.38
+CHUTE_Z0 = 0.67          # the cap's tail face is only 0.45 m high, so the canister sits lower than before (z 1.12 to 1.38)
+CHUTE_Z1 = 0.93
 VENT_X0 = -0.10          # boiler safety-valve vent through the roof, clear of the flue slots
 VENT_X1 = 0.10
 VENT_HW = 0.08
 VENT_Z0 = 1.68
 # Mass-model constants
 G0 = 9.81
-OPERATING_MASS = 20000.0   # kg, ceiling
-CONTINGENCY = 0.10
+OPERATING_MASS = 20500.0   # kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
+CONTINGENCY = 0.097        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg); ballast takes the rest
 ADHESION_MU = 0.15
 # --- PARAM BLOCK END ---
 # ============================================================================
@@ -417,6 +425,7 @@ def _collect_params() -> dict:
 
 
 PARAMS = _collect_params()
+BODY_VARIANT = "casing_covered"     # the body's shape in casing_geometry.py: the casing with end caps over the buffers
 
 
 # ============================================================================
@@ -677,7 +686,7 @@ box("bulkhead", "equip", "BKHD_X0", "BKHD_X1", "-BKHD_HW", "BKHD_HW", "BKHD_Z0",
 box("bulkheadtop", "equip", "BKHD_X0", "BKHD_X1", "-BKHD_TOP_HW", "BKHD_TOP_HW", "BKHD_Z1+CLR", "BKHD_TOP_Z1",
     inside=True, tag="bulkhead")
 box("firesys", "equip", "FIRE_X0", "FIRE_X1", "-FIRE_HW", "FIRE_HW", "FIRE_Z0", "FIRE_Z1", inside=True)
-box("chute", "equip", "CHUTE_X0", "CHUTE_X1", "-CHUTE_HW", "CHUTE_HW", "CHUTE_Z0", "CHUTE_Z1", inside=True)
+box("chute", "equip", "CHUTE_X0", "CHUTE_X1", "-CHUTE_HW", "CHUTE_HW", "CHUTE_Z0", "CHUTE_Z1")   # in the rear cap: checked against the casing
 box("vent", "equip", "VENT_X0", "VENT_X1", "-VENT_HW", "VENT_HW", "VENT_Z0", "ROOF_FULL_Z")   # pierces roof
 
 # ---- shell parts (skirts only inside the well; the shell envelope box is keep-out checked only)
@@ -1347,8 +1356,17 @@ def run_checks(verbose: bool = True) -> dict:
             fails.append(f"CRUSH ZONE: {s.name} (x {x0:.3f}..{x1:.3f}) reaches past |x| = {zone:.2f} m")
     # 6. detail shapes inside their envelopes
     fails.extend(check_details())
+    # 7. the streamlined casing: equipment inside it, bogies clear of its skirts, canister in the rear cap, roof openings
+    try:
+        import casing_geometry
+    except ImportError as exc:
+        body_info = None
+        fails.append(f"CASING: casing_geometry.py could not be imported ({exc})")
+    else:
+        body_fails, body_info = casing_geometry.body_checks(BODY_VARIANT)
+        fails.extend(body_fails)
     info = dict(n_solids=len(SOLIDS), n_pairs=npairs, tightest=tight[:8], fails=fails, reliefs=reliefs, pockets=pockets,
-                cab_clear_height=clear_height, crew=crew)
+                cab_clear_height=clear_height, crew=crew, body=body_info)
     if verbose:
         print(f"Interference check: {len(SOLIDS)} placed solids, {npairs} non-bonded pairs tested "
               f"(clearance >= {CLR*1000:.0f} mm, circle-true for wheels/discs), "
@@ -1374,6 +1392,13 @@ def run_checks(verbose: bool = True) -> dict:
               f"(back of head) to {post['toe'][0] + POSTURE['r_foot']:.2f} m (toes); tightest crew box to roof "
               f"{crew['roof_gap']*1000:.1f} mm; forward view about {crew['view_down']:.0f} deg down to "
               f"{crew['view_up']:.0f} deg up (reported, not checked against a standard)")
+        if body_info:
+            room = body_info["bogie_room"]
+            print(f"  Casing ({BODY_VARIANT}): {body_info['skin_m2']} m2 of skin ({body_info['added_m2']} m2 more than the "
+                  f"earlier shell), carried at {body_info['skin_kg']:,} kg; all equipment inside, tightest side gap to the wall {body_info['tightest_inside_mm']} mm; "
+                  f"bogies clear its skirts by {room['min_gap_mm']} mm on an 80 m curve; parachute canister "
+                  f"{'in' if body_info['parachute']['fits'] else 'NOT in'} the rear cap; roof openings under the canopy fairing: "
+                  f"{', '.join(body_info['covered_by_canopy']) or 'none'} (the turbine exhaust is a known open item)")
     if fails:
         msg = "\n".join(f"  - {f}" for f in fails)
         raise CadCheckError(f"{len(fails)} placement check(s) FAILED:\n{msg}")
@@ -1418,10 +1443,14 @@ ITEMS = [
     Item("Turbine", 260, 1.45, 1.30, "drive", ("turbine",), mode="box"),
     Item("Clutch and F/R box", 210, 0.97, 0.78, "drive", ("clutch",), mode="box"),
     Item("Reduction gearbox", 520, 0.37, 0.70, "drive", ("gearbox",), mode="box"),
-    Item("Carbon shell and cockpit canopy", 900, 0.10, 1.30, "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
+    # The casing replaces the earlier shell (900 kg over 42.4 m2).  Its 78.3 m2 of skin is carried at the old shell's
+    # 900 kg plus 14 kg/m2 (the middle of an 8 to 20 judgement) on the 35.9 m2 added; the centre of gravity is the centroid
+    # of the panels at an even weight per m2 (casing_geometry.skin_centroid), and body_checks() keeps both in step.
+    Item("Streamlined carbon casing: shell, canopy, skirts, belly pan and end caps", 1403, -0.112, 1.101,
+         "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
     Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
     Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
-    Item("Pumps, piping, ducting", 300, -0.79, 1.10, "steam plant", ("pump_*",)),
+    Item("Pumps, piping, ducting", 300, 0.12, 1.10, "steam plant", ("pump_*",)),
     Item("LPG tanks (190) plus fuel (130)", 320, -3.40, 1.20, "fluids", ("lpg",), mode="box"),
     Item("Air brake equipment", 300, 2.10, 1.25, "brakes and systems", ("airbrake",), mode="box"),
     Item("Instrumentation and train protection", 220, 2.87, 1.22, "brakes and systems", ("instr_*",), mode="box"),
@@ -1437,7 +1466,7 @@ ITEMS = [
     Item("Seats and harnesses", 40, 2.75, 1.25, "safety systems", ("crew_*",)),
     Item("Turbine and clutch burst shields", 120, 1.33, 1.17, "safety systems", ("turbine", "clutch")),
     Item("Boiler relief valves, vent and trips", 30, 0.0, 1.73, "safety systems", ("boiler_*", "vent")),
-    Item("Drag parachute and release", 20, -4.52, 1.25, "safety systems", ("chute",), mode="box"),
+    Item("Drag parachute and release", 20, -6.43, 0.80, "safety systems", ("chute",), mode="box"),
     # gas side: allowances for the arrangement that keeps the two boilers of a casing apart
     Item("Boiler dividing walls, explosion relief panels and ducts", 38, -0.51, 1.54, "safety systems",
          ("boiler_*", "relief_*")),
@@ -1550,16 +1579,17 @@ def mass_report(verbose: bool = True) -> dict:
     fails = check_item_hosts()
     r = ledger()
     ok_x = abs(r["x_cg"]) <= 0.0015
-    ok_bog = abs(r["front"] - 10000) <= 25 and abs(r["rear"] - 10000) <= 25
-    ok_sum = (abs(r["sub_kg"] - 18149) < 1e-6 and abs(r["cont"] - 1814.9) < 1e-6
-              and abs(r["ballast"] - 36.1) < 1e-6)
+    half = OPERATING_MASS / 2
+    ok_bog = abs(r["front"] - half) <= 25 and abs(r["rear"] - half) <= 25
+    ok_sum = (abs(r["sub_kg"] - 18652) < 1e-6 and abs(r["cont"] - 1809.244) < 1e-6
+              and abs(r["ballast"] - 38.756) < 1e-6)
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
-        fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of 10,000 kg")
+        fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of {half:,.0f} kg")
     if not ok_sum:
         fails.append("MASS: subtotal / contingency / ballast differ from the current-design figures "
-                     "(18,149 / 1,814.9 / 36.1 kg)")
+                     "(18,652 / 1,809.2 / 38.8 kg)")
     if not (0.76 <= r["z_cg"] <= 0.87):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast
         fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.87 m")
     b = ballast_check(r["ballast"])
@@ -1625,9 +1655,13 @@ MESH_LIN, MESH_ANG = 0.25, 0.30
 MESH_COIL_LIN, MESH_COIL_ANG = 0.40, 0.60
 
 
-def build_geometry():
+def build_geometry(body: str = "casing"):
     """Returns (assembly, compound, notes, problems).  Imports CadQuery lazily.  `problems` lists any built
-    shape that is invalid, empty, or whose bounding box differs from the analytic one by more than 0.5 mm."""
+    shape that is invalid, empty, or whose bounding box differs from the analytic one by more than 0.5 mm.
+    body: "casing" (default) the streamlined casing of casing_geometry.py round the equipment; "legacy" the earlier
+    wedge-nose shell round the same equipment (for comparison pictures); "none" the equipment alone."""
+    if body not in ("casing", "legacy", "none"):
+        raise ValueError(f"unknown body {body!r}")
     import cadquery as cq
 
     def make_envelope(s: Solid):
@@ -1690,6 +1724,8 @@ def build_geometry():
     for s in SOLIDS:
         if s.name == "shellenv" or s.name in REPLACED:
             continue                                     # shell is built below; replaced envelopes are drawn as details
+        if s.name == "chute" and body == "legacy":
+            continue                                     # the canister is in the casing's rear cap, outside the old shell
         col = EQUIP_COLORS.get(s.tag, COLORS[s.grp]) if s.grp == "equip" else COLORS[s.grp]
         add(make_envelope(s), s.name, col)
     for d in DETAILS:
@@ -1711,85 +1747,105 @@ def build_geometry():
         else:
             add(shape, d.name, col)
 
-    # ---- hollow shell: side profile x plan profile, open underneath (the deck is the floor)
-    def side_pts(inner: bool):
-        if not inner:
-            return [(-HALF_L, KEEP_Z), (HALF_L, KEEP_Z), (HALF_L, ROOF_NOSE_Z), (X_NOSE_TAPER, ROOF_FULL_Z),
-                    (X_TAIL_TAPER, ROOF_FULL_Z), (-HALF_L, ROOF_TAIL_Z)]
-        xs = [-HALF_L + SHELL_T, HALF_L - SHELL_T]
-        return ([(xs[0], KEEP_Z - 0.1), (xs[1], KEEP_Z - 0.1), (xs[1], roof_z(xs[1]) - SHELL_T),
-                 (X_NOSE_TAPER, ROOF_FULL_Z - SHELL_T), (X_TAIL_TAPER, ROOF_FULL_Z - SHELL_T),
-                 (xs[0], roof_z(xs[0]) - SHELL_T)])
+    if body == "legacy":
+        # ---- hollow shell: side profile x plan profile, open underneath (the deck is the floor)
+        def side_pts(inner: bool):
+            if not inner:
+                return [(-HALF_L, KEEP_Z), (HALF_L, KEEP_Z), (HALF_L, ROOF_NOSE_Z), (X_NOSE_TAPER, ROOF_FULL_Z),
+                        (X_TAIL_TAPER, ROOF_FULL_Z), (-HALF_L, ROOF_TAIL_Z)]
+            xs = [-HALF_L + SHELL_T, HALF_L - SHELL_T]
+            return ([(xs[0], KEEP_Z - 0.1), (xs[1], KEEP_Z - 0.1), (xs[1], roof_z(xs[1]) - SHELL_T),
+                     (X_NOSE_TAPER, ROOF_FULL_Z - SHELL_T), (X_TAIL_TAPER, ROOF_FULL_Z - SHELL_T),
+                     (xs[0], roof_z(xs[0]) - SHELL_T)])
 
-    def prism(inner: bool):
-        side = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in side_pts(inner)]).close()
-                .extrude(_mm(HW_FULL + 0.2), both=True))
-        plan = (cq.Workplane("XY").polyline([(_mm(x), _mm(y)) for x, y in plan_pts(SHELL_T if inner else 0.0)])
-                .close().extrude(_mm(ROOF_FULL_Z + 0.5)))
-        return side.intersect(plan)
+        def prism(inner: bool):
+            side = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in side_pts(inner)]).close()
+                    .extrude(_mm(HW_FULL + 0.2), both=True))
+            plan = (cq.Workplane("XY").polyline([(_mm(x), _mm(y)) for x, y in plan_pts(SHELL_T if inner else 0.0)])
+                    .close().extrude(_mm(ROOF_FULL_Z + 0.5)))
+            return side.intersect(plan)
 
-    def canopy(inner: bool):
-        t = SHELL_T if inner else 0.0
-        zb = KEEP_Z - 0.1 if inner else KEEP_Z
-        pts = [(CAN_X0, zb), (CAN_X0, ROOF_FULL_Z - t), (CAN_X1, CAN_Z - t), (CAN_X2, CAN_Z - t),
-               (CAN_X3, CAN_Z3 - t), (CAN_X3, zb)]
-        return (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in pts]).close()
-                .extrude(_mm(CAN_HW - t), both=True))
+        def canopy(inner: bool):
+            t = SHELL_T if inner else 0.0
+            zb = KEEP_Z - 0.1 if inner else KEEP_Z
+            pts = [(CAN_X0, zb), (CAN_X0, ROOF_FULL_Z - t), (CAN_X1, CAN_Z - t), (CAN_X2, CAN_Z - t),
+                   (CAN_X3, CAN_Z3 - t), (CAN_X3, zb)]
+            return (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in pts]).close()
+                    .extrude(_mm(CAN_HW - t), both=True))
 
-    hull = prism(False).union(canopy(False)).cut(prism(True).union(canopy(True)))
+        hull = prism(False).union(canopy(False)).cut(prism(True).union(canopy(True)))
 
-    # ---- recessed flush glazing: windscreen on the canopy front, canopy and body side windows
-    m = (canopy_z(WS_X1) - canopy_z(WS_X0)) / (WS_X1 - WS_X0)
-    n = (m, -1.0)                                        # inward normal direction (unnormalised)
-    nl = math.hypot(*n)
-    inward = (n[0] / nl * GLASS_T, n[1] / nl * GLASS_T)
-    p0, p1 = (WS_X0, canopy_z(WS_X0)), (WS_X1, canopy_z(WS_X1))
-    ws_pts = [p0, p1, (p1[0] + inward[0], p1[1] + inward[1]), (p0[0] + inward[0], p0[1] + inward[1])]
-    glass = []
-    ws = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in ws_pts]).close().extrude(_mm(WS_HW), both=True))
-    glass.append(("glazing_windscreen", ws))
-    for sy, ya, yb in (("P", HW_FULL - GLASS_T, HW_FULL), ("N", -HW_FULL, -HW_FULL + GLASS_T)):
-        sw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(SW_X1 - SW_X0), _mm(yb - ya), _mm(SW_Z1 - SW_Z0),
-                                                    cq.Vector(_mm(SW_X0), _mm(ya), _mm(SW_Z0))))
-        glass.append((f"glazing_side_{sy}", sw))
-    for sy, ya in (("P", CAN_HW - GLASS_T), ("N", -CAN_HW)):
-        cw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(CSW_X1 - CSW_X0), _mm(GLASS_T), _mm(CSW_Z1 - CSW_Z0),
-                                                    cq.Vector(_mm(CSW_X0), _mm(ya), _mm(CSW_Z0))))
-        glass.append((f"glazing_canopy_{sy}", cw))
-    hatch = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(HATCH_X1 - HATCH_X0), _mm(2 * HATCH_HW), _mm(GLASS_T),
-                                                   cq.Vector(_mm(HATCH_X0), _mm(-HATCH_HW), _mm(CAN_Z - GLASS_T))))
-    grilles = []                                          # combustion air intakes, flush in the body sides
-    for sy, ya in (("P", HW_FULL - GLASS_T), ("N", -HW_FULL)):
-        gr = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(GRILLE_X1 - GRILLE_X0), _mm(GLASS_T), _mm(GRILLE_Z1 - GRILLE_Z0),
-                                                    cq.Vector(_mm(GRILLE_X0), _mm(ya), _mm(GRILLE_Z0))))
-        grilles.append((f"grille_{sy}", gr))
-    for _, g in glass + grilles:
-        hull = hull.cut(g)
-    hull = hull.cut(hatch)
-    for d in DETAILS:                                    # openings for the explosion relief hatches (drawn as details)
-        if d.tag == "relhatch":
-            x0, x1, y0, y1, z0, z1 = d.aabb
-            hull = hull.cut(cq.Workplane("XY").add(cq.Solid.makeBox(
-                _mm(x1 - x0), _mm(y1 - y0), _mm(z1 - z0), cq.Vector(_mm(x0), _mm(y0), _mm(z0)))))
-    if hull.solids().size() != 1:
-        problems.append(f"shell: expected one solid, got {hull.solids().size()}")
-    add(hull.val(), "shell_carbon", (0.85, 0.87, 0.90), 0.55)
-    add(hatch.val(), "hatch_canopy", (0.85, 0.20, 0.15))
-    for name, g in glass:
-        add(g.val(), name, (0.1, 0.15, 0.25), 0.8)
-    for name, g in grilles:
-        add(g.val(), name, (0.12, 0.12, 0.13))
+        # ---- recessed flush glazing: windscreen on the canopy front, canopy and body side windows
+        m = (canopy_z(WS_X1) - canopy_z(WS_X0)) / (WS_X1 - WS_X0)
+        n = (m, -1.0)                                        # inward normal direction (unnormalised)
+        nl = math.hypot(*n)
+        inward = (n[0] / nl * GLASS_T, n[1] / nl * GLASS_T)
+        p0, p1 = (WS_X0, canopy_z(WS_X0)), (WS_X1, canopy_z(WS_X1))
+        ws_pts = [p0, p1, (p1[0] + inward[0], p1[1] + inward[1]), (p0[0] + inward[0], p0[1] + inward[1])]
+        glass = []
+        ws = (cq.Workplane("XZ").polyline([(_mm(x), _mm(z)) for x, z in ws_pts]).close().extrude(_mm(WS_HW), both=True))
+        glass.append(("glazing_windscreen", ws))
+        for sy, ya, yb in (("P", HW_FULL - GLASS_T, HW_FULL), ("N", -HW_FULL, -HW_FULL + GLASS_T)):
+            sw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(SW_X1 - SW_X0), _mm(yb - ya), _mm(SW_Z1 - SW_Z0),
+                                                        cq.Vector(_mm(SW_X0), _mm(ya), _mm(SW_Z0))))
+            glass.append((f"glazing_side_{sy}", sw))
+        for sy, ya in (("P", CAN_HW - GLASS_T), ("N", -CAN_HW)):
+            cw = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(CSW_X1 - CSW_X0), _mm(GLASS_T), _mm(CSW_Z1 - CSW_Z0),
+                                                        cq.Vector(_mm(CSW_X0), _mm(ya), _mm(CSW_Z0))))
+            glass.append((f"glazing_canopy_{sy}", cw))
+        hatch = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(HATCH_X1 - HATCH_X0), _mm(2 * HATCH_HW), _mm(GLASS_T),
+                                                       cq.Vector(_mm(HATCH_X0), _mm(-HATCH_HW), _mm(CAN_Z - GLASS_T))))
+        grilles = []                                          # combustion air intakes, flush in the body sides
+        for sy, ya in (("P", HW_FULL - GLASS_T), ("N", -HW_FULL)):
+            gr = cq.Workplane("XY").add(cq.Solid.makeBox(_mm(GRILLE_X1 - GRILLE_X0), _mm(GLASS_T), _mm(GRILLE_Z1 - GRILLE_Z0),
+                                                        cq.Vector(_mm(GRILLE_X0), _mm(ya), _mm(GRILLE_Z0))))
+            grilles.append((f"grille_{sy}", gr))
+        for _, g in glass + grilles:
+            hull = hull.cut(g)
+        hull = hull.cut(hatch)
+        for d in DETAILS:                                    # openings for the explosion relief hatches (drawn as details)
+            if d.tag == "relhatch":
+                x0, x1, y0, y1, z0, z1 = d.aabb
+                hull = hull.cut(cq.Workplane("XY").add(cq.Solid.makeBox(
+                    _mm(x1 - x0), _mm(y1 - y0), _mm(z1 - z0), cq.Vector(_mm(x0), _mm(y0), _mm(z0)))))
+        if hull.solids().size() != 1:
+            problems.append(f"shell: expected one solid, got {hull.solids().size()}")
+        add(hull.val(), "shell_carbon", (0.85, 0.87, 0.90), 0.55)
+        add(hatch.val(), "hatch_canopy", (0.85, 0.20, 0.15))
+        for name, g in glass:
+            add(g.val(), name, (0.1, 0.15, 0.25), 0.8)
+        for name, g in grilles:
+            add(g.val(), name, (0.12, 0.12, 0.13))
+
+    if body == "casing":
+        import casing_geometry
+        equipment = assy
+        parts = casing_geometry.casing_parts(BODY_VARIANT)
+        assy = casing_geometry.body_model(BODY_VARIANT, equipment, parts, lin=1.0, ang=0.3)
+        left = casing_geometry.check_caps(parts, lambda n: equipment.objects[n].obj)
+        if left > 0:
+            problems.append(f"end caps: {left} litres of buffer and draw hook stick out of them")
     compound = assy.toCompound()
-    notes = ["hollow carbon shell (30 mm along y and z), open underneath, wedge nose with chamfered corners, boat-tail, "
-             "raised cockpit canopy with an escape hatch panel, air intake grille each side, four explosion relief "
-             "hatches in the roof",
-             f"{len(DETAILS)} detail shapes (wheels, axles, axleboxes, springs, dampers, frames, discs, callipers, "
-             f"final drives, buffers, couplers, deck, boiler casings, dividing walls, burners, relief panels, tube bank "
-             f"zones, flue passages, fans) replace "
-             f"{len(REPLACED)} checked envelopes; other equipment and the remaining chassis members are still "
-             f"bounding boxes",
-             "buffers shown extended (rail-running); shroud/retract mechanism not modelled",
-             "diffuser: no useful underbody upsweep fits above the 0.98 m keep-out; omitted"]
+    detail_note = (f"{len(DETAILS)} detail shapes (wheels, axles, axleboxes, springs, dampers, frames, discs, callipers, "
+                   f"final drives, buffers, couplers, deck, boiler casings, dividing walls, burners, relief panels, tube bank "
+                   f"zones, flue passages, fans) replace {len(REPLACED)} checked envelopes; other equipment and the "
+                   f"remaining chassis members are still bounding boxes")
+    if body == "legacy":
+        notes = ["the earlier body: hollow carbon shell (30 mm along y and z), open underneath, wedge nose with chamfered "
+                 "corners, boat-tail, raised cockpit canopy with an escape hatch panel, air intake grille each side, "
+                 "four explosion relief hatches in the roof",
+                 detail_note,
+                 "buffers shown extended (rail-running); shroud/retract mechanism not modelled",
+                 "diffuser: no useful underbody upsweep fits above the 0.98 m keep-out; omitted"]
+    elif body == "casing":
+        notes = ["streamlined casing (casing_geometry.py, CASING.md): smooth sides, skirts, belly pan, teardrop canopy and "
+                 "removable end caps over the buffers and draw hooks, with flush glazing, air intake grilles, an escape "
+                 "hatch, relief hatches and the parachute canister's door; skin only, with no frames, fixings, hinges or "
+                 "access doors",
+                 detail_note,
+                 "buffers shown extended (rail-running) inside the end caps; shroud/retract mechanism not modelled"]
+    else:
+        notes = [detail_note, "no body: equipment, chassis and bogies only"]
     return assy, compound, notes, problems
 
 
@@ -1842,10 +1898,15 @@ SCAD_TEMPLATE = r'''// =========================================================
 // Preliminary open-source concept study. NOT a certified design. No affiliation with,
 // or endorsement by, any railway operator, manufacturer or heritage body.
 //
-// Same assembly as steam170_cad.py.  The parameter block and the two tables below are
+// Same equipment, chassis and bogies as steam170_cad.py.  The parameter block and the two tables below are
 // generated from that script (python steam170_cad.py --emit-scad steam170.scad);
 // verify with --check-scad.  Units: metres in the parameter block; the model is scaled
 // to millimetres at the end so STL export matches the CadQuery file.
+//
+// THE BODY DRAWN HERE IS THE EARLIER WEDGE-NOSE SHELL, NOT THE STREAMLINED CASING.  The casing (the body of the
+// design, casing_geometry.py and CASING.md) is built in CadQuery only.  It contains this shell's envelope, which
+// the checks below still use for the equipment, and the parachute canister sits in the casing's rear end cap, so it
+// is drawn here behind the shell.
 //
 // --check-scad proves that the parameters and both tables match the Python script; it cannot prove
 // that OpenSCAD accepts or renders the file.  The assert() checks and the detail shapes have been run
@@ -2223,6 +2284,8 @@ def check_scad(path: str) -> bool:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Steam 170-PWR (Power-to-Weight Ratio) parametric CAD (CadQuery)")
     ap.add_argument("--skip-build", action="store_true", help="run checks and the mass report only")
+    ap.add_argument("--body", choices=("casing", "legacy", "none"), default="casing",
+                    help="body to build: the streamlined casing (default), the earlier wedge-nose shell, or none")
     ap.add_argument("--emit-scad", metavar="PATH", help="write the OpenSCAD file and exit")
     ap.add_argument("--check-scad", metavar="PATH", help="verify an OpenSCAD file against this script and exit")
     args = ap.parse_args(argv)
@@ -2235,7 +2298,13 @@ def main(argv=None) -> int:
 
     print("STEAM 170-PWR (POWER-TO-WEIGHT RATIO) -- steam170_cad.py (rev E).  Preliminary concept study; not a "
           "certified design.")
-    print(f"Envelope: LOA {LOA:.2f} m (body {BODY_L:.2f} m), width {BODY_W:.2f} m, height {BODY_H:.2f} m; "
+    try:
+        import casing_geometry
+        st = casing_geometry.STATIONS[BODY_VARIANT]
+        caps = f"; {st[-1][0] - st[0][0]:.2f} m long with the end caps on"
+    except ImportError:
+        caps = ""
+    print(f"Envelope: LOA {LOA:.2f} m over buffers{caps}, width {BODY_W:.2f} m, height {BODY_H:.2f} m; "
           f"Bo-Bo, bogie centres +/-{BOGIE_X} m, axles at +/-{AXLE_IN:.1f} and +/-{AXLE_OUT:.1f} m")
     try:
         run_checks()
@@ -2247,7 +2316,7 @@ def main(argv=None) -> int:
         print("Build skipped (--skip-build).  CAD geometry was NOT built or exported in this run.")
         return 0
     try:
-        assy, compound, notes, problems = build_geometry()
+        assy, compound, notes, problems = build_geometry(args.body)
     except ImportError as exc:
         print(f"CadQuery is not installed ({exc}).  Checks passed, but geometry was NOT built or exported.",
               file=sys.stderr)

@@ -2,7 +2,7 @@
 
 Give an assistant this whole file. It describes what has been designed. **It is a paper study: nothing has been built or tested, and nothing has been independently checked.**
 
-There have been two bodies. This brief describes the **current** one: a longer body with a roomier cockpit, space set aside for safety systems, and boilers redrawn to take burners and keep them apart. A short comparison with the original is near the end.
+This brief describes the **current** design: a streamlined casing over a roomier cockpit, space set aside for safety systems, and boilers redrawn to take burners and keep them apart. The casing replaced an earlier wedge-nose body. A short comparison with the original body is near the end.
 
 ## The idea
 
@@ -10,7 +10,7 @@ A British, open-source concept for a light, 170 mph, flash-steam turbine rail ve
 
 ## Rules the author works to
 
-- One vehicle only: the full 170 mph design, two crew, 20 t ceiling.
+- One vehicle only: the full 170 mph design, two crew, 20.5 t ceiling.
 - Do not name real locomotives, classes or operators.
 - No cost estimates.
 - The author is not a rail engineer. Say what is verified and what is assumed.
@@ -21,9 +21,10 @@ A British, open-source concept for a light, 170 mph, flash-steam turbine rail ve
 |---|---|
 | Wheels | Bo-Bo, 4 driven axles, 1,435 mm gauge, 914 mm wheels |
 | Bogies | centres at x = ±2.8 m, wheelbase 2.2 m |
-| Size | 10.70 m over buffers (body 9.50 m), 2.28 m wide, 2.10 m high at a raised canopy |
-| Mass | 20,000 kg ready to run, 5,000 kg per axle |
-| Aerodynamics (a target, not measured) | Cd 0.52, frontal area 4.45 m² |
+| Size | 10.70 m over buffers (12.90 m with the end caps on), 2.28 m wide, 2.10 m high at a raised canopy |
+| Body | Smooth carbon casing: skirts down to 0.20 m hide the bogies, a belly pan closes the underside, a teardrop canopy over the crew, and removable end caps over the buffers and draw hooks. A shape only: no panel, fixing or door is designed |
+| Mass | 20,500 kg ready to run, 5,125 kg per axle |
+| Aerodynamics (a target, not measured) | Cd 0.52, frontal area 4.45 m². The casing is drawn to meet it. A coarse airflow model puts the casing nearer Cd 0.28 (about 0.64 for the earlier body), but that is unchecked and is not used for any figure here |
 | Boilers | 4 monotube flash boilers, two to a casing, 68.9 bar, 450 °C, 1.70 kg/s in total |
 | Turbine | impulse type, 895 kW at the shaft, 788 kW at the rail, 24,000 rpm at 150 mph |
 | Drive | slipping start clutch, forward/reverse box, reduction gear (17.13:1 overall), cardan shafts, axle final drives |
@@ -36,7 +37,7 @@ Position x in metres from mid-length, positive toward the cab. Height z above ra
 
 | Item | x | z |
 |---|---|---|
-| Drag parachute | -4.64 to -4.40 | 1.12 to 1.38 |
+| Drag parachute (in the rear end cap) | -6.55 to -6.31 | 0.67 to 0.93 |
 | Fuel tanks (LPG) | -3.85 to -2.95 | 1.03 to 1.37 |
 | Fire suppression and breathing air | -2.88 to -2.34 | 1.02 to 1.30 |
 | LPG vaporiser, gas valve unit above it | -2.22 to -1.94 | 1.05 to 1.62 |
@@ -45,20 +46,20 @@ Position x in metres from mid-length, positive toward the cab. Height z above ra
 | Water tanks (split, drive shaft between) | -1.22 to -0.02 | 0.30 to 1.00 |
 | Reduction gearbox | +0.03 to +0.71 | 0.40 to 1.00 |
 | Clutch box | +0.73 to +1.21 | 0.53 to 1.03 |
-| Ballast (lead, 36 kg) | +1.04 to +1.20 | 0.23 to 0.38 |
+| Ballast (lead, 39 kg) | +1.04 to +1.20 | 0.23 to 0.38 |
 | Turbine | +1.05 to +1.85 | 1.05 to 1.55 |
 | Combustion air fans, one each side | +1.15 to +1.65 | 1.10 to 1.55 |
 | Air brake equipment | +1.90 to +2.30 | 1.05 to 1.45 |
 | Fire and blast bulkhead | +2.32 to +2.34 | 1.02 to 2.03 |
 | Cab, two crew side by side | +2.36 to +4.00 | floor 1.00 |
 | End crush zones | beyond 4.05 at each end | |
-| Body ends | -4.75 and +4.75 | |
+| Casing ends, caps on | -6.55 and +6.35 | |
 
 ## Mass (kg)
 
-Structure and couplings 3,830; bogies, wheelsets, axleboxes 6,140; drive 1,190; steam plant 2,149 (boilers 1,514); body, shielding and cab 1,450; fluids 1,840; brakes and systems 760; safety systems 600; crew 190. Subtotal **18,149**, contingency 1,815, ballast 36, total **20,000**. Centre of gravity: mid-length, 0.866 m high. Load moved between bogies at full pull: 464 kg.
+Structure and couplings 3,830; bogies, wheelsets, axleboxes 6,140; drive 1,190; steam plant 2,149 (boilers 1,514); body, shielding and cab 1,953 (the casing's skin is 1,403 of it); fluids 1,840; brakes and systems 760; safety systems 600; crew 190. Subtotal **18,652**, contingency 1,809 (9.7 %), ballast 39, total **20,500**. Centre of gravity: mid-length, 0.8625 m high. Load moved between bogies at full pull: 474 kg.
 
-The ballast is almost used up: more than about 30 kg of further additions would eat into the 10 % contingency.
+The room under the 20.5 t ceiling is 1,848 kg (9.9 % of the calculated mass): 1,809 kg of growth allowance and a 39 kg ballast plug. The casing's skin took 503 kg of the room under the earlier 20 t ceiling (1,851 kg, 10.2 %), and rather than cut any water the ceiling was raised by 500 kg: the skin weight (14 kg/m², 8 to 20 possible) is a judgement, and at the heavy end the room would be 8.7 %. More than about 35 kg of further additions would use up the ballast and eat into the allowance. The pumps were moved 0.91 m forward to balance the casing's tail-heavy skin.
 
 ## Simulated performance
 
@@ -66,15 +67,17 @@ Standing start, 175 mph governor, including the drag of taking the burners' air 
 
 | | Bank | Level |
 |---|---|---|
-| 126 mph | 84.9 s, 2.69 km | 86.4 s, 2.77 km |
-| 170 mph | 188.7 s, 9.85 km | 250.6 s, 14.33 km |
-| Water used by 170 mph | 321 kg | 426 kg |
+| 126 mph | 86.9 s, 2.75 km | 88.5 s, 2.84 km |
+| 170 mph | 193.1 s, 10.09 km | 259.7 s, 14.90 km |
+| Water used by 170 mph | 328 kg | 441 kg |
 
-- Spare thrust at 170 mph on the level is 4 %. At a drag coefficient of 0.55 there would be none.
+- Spare thrust at 170 mph on the level is 4 %. At a drag coefficient of 0.54 there would be none.
+- The casing's own airflow figure (Cd about 0.28, unchecked) would reach 170 mph in about 138 s down the bank (6.3 km) and 148 s on the level (7.0 km), with 70 % spare thrust. None of that is counted above. The 170 mph claim fails if the real drag is more than about twice that figure (Cd 0.54 on the level, 0.61 down the bank).
+- The 1,200 kg of water is 2.7 times what the level run to 170 mph plus the 402 m timed section uses at Cd 0.52 (451 kg).
 - Peak speed down the model bank: 173 mph with the governor, 177 mph without.
-- Emergency stop from 175 mph with the drag parachute (drag area 2.5 m², assumed): 3.0 km dry, 3.8 km damp, 4.5 km wet. If it fails: 3.6, 4.8 and 5.9 km.
+- Emergency stop from 175 mph with the drag parachute (drag area 2.5 m², assumed): 3.0 km dry, 3.9 km damp, 4.5 km wet. If it fails: 3.6, 4.9 and 5.9 km.
 - With a 240 t train behind it: peaks at 103 mph and never reaches 126 mph.
-- Start clutch: slips for 33 s up to 60 mph and absorbs 9.3 MJ.
+- Start clutch: slips for 34 s up to 60 mph and absorbs 9.5 MJ.
 
 ## Boilers and burners: a space study
 
@@ -94,37 +97,38 @@ Crash absorbers 200; turbine and clutch burst shields 120; fire suppression and 
 
 | | Original | Current |
 |---|---|---|
-| Size | 9.75 m over buffers, 1.88 m high | 10.70 m, 2.10 m at the canopy |
+| Size | 9.75 m over buffers, 1.88 m high | 10.70 m (12.90 m with end caps), 2.10 m at the canopy |
 | Frontal area (Cd 0.52 for both) | 4.10 m² | 4.45 m² |
 | Cab clear height | 0.85 m falling to 0.52 m | 1.07 m over the seats |
 | Crush zones | none | 0.62 m at both ends |
 | Boilers | four units in a 1.6 m block, 1,450 kg, no room for a burner | two divided casings, 1,514 kg |
-| Ballast; centre of gravity height | 1,487 kg; 0.794 m | 36 kg; 0.866 m |
-| 170 mph, bank | 168.1 s, 8.42 km | 188.7 s, 9.85 km |
-| 170 mph, level | 196.7 s, 10.43 km | 250.6 s, 14.33 km |
+| Ballast; centre of gravity height | 1,487 kg; 0.794 m | 39 kg; 0.8625 m |
+| 170 mph, bank | 168.1 s, 8.42 km | 193.1 s, 10.09 km |
+| 170 mph, level | 196.7 s, 10.43 km | 259.7 s, 14.90 km |
 | Spare thrust at 170 mph, level | 14 % | 4 % |
 | Emergency stop from 175 mph, dry / wet | 3.6 / 6.0 km | 3.0 / 4.5 km with the parachute |
 
-The original's figures, as first published, leave out the drag of the burners' air.
+The original's figures, as first published, leave out the drag of the burners' air and are for 20 t (the current design is 20.5 t). Both columns are at Cd 0.52.
 
 ## Steam catapult: looked at, advised against
 
-- Possible on paper: 323 m at 0.5 g reaches 126 mph, 589 m reaches 170 mph; about 115 kN; about 350 kg of steam per 170 mph shot.
+- Possible on paper: 323 m at 0.5 g reaches 126 mph, 589 m reaches 170 mph; about 115 kN; about 360 kg of steam per 170 mph shot.
 - Not needed: the model reaches 126 mph by itself in about 3 km, even climbing 1 in 200.
 - Very unlikely to count (a judgement): released at 128 mph with the engine off, it would still "set" the record. No rail rule either way was found; car record rules require propulsion controlled by the driver on board.
 - UK law: it would be a steam pressure system and new railway equipment, each needing approval.
 
 ## Open problems
 
-1. **Eligibility (can end the record aim).** Does a flash-steam turbine vehicle count as a "steam locomotive"? Must it haul a train? Is 20 t a locomotive? What timing method is accepted? The record page gives no definition.
+1. **Eligibility (can end the record aim).** Does a flash-steam turbine vehicle count as a "steam locomotive"? Must it haul a train? Is 20.5 t a locomotive? What timing method is accepted? The record page gives no definition.
 2. **Boilers and burners.** First-order sizing only (about 1.4 to 1.75 t for four). No burner is designed; whether one burns cleanly, stays lit and spares the tubes is untested. Not designed: the fans' electricity (about 10 kW) and the vaporiser's heat source (about 51 kW).
 3. **Gas safety.** The two burners in a casing are walled apart, but the relief panels are not sized, no control system is designed, the two flues of a casing are side by side on the roof, and one failed casing can still take out two boilers.
 4. **Coil wall.** 2.6 mm on 25.4 mm tube rests on second-hand stress figures.
-5. **At speed.** The 0.52 drag figure is a target, not a measurement, and there is little thrust to spare at 170 mph. Bogie hunting (sideways instability), aerodynamic lift and crosswind are not simulated.
+5. **At speed.** The 0.52 drag figure is a target, not a measurement, and there is little thrust to spare at 170 mph. The casing is drawn to meet it and a coarse, unvalidated airflow model says it does (Cd about 0.28), but nothing measured backs that and the 170 mph claim fails if the real drag is about twice it. Bogie hunting (sideways instability), aerodynamic lift and crosswind are not properly studied.
 6. **Pressure and fire safety.** About 60 MJ is stored in the boiler water; LPG on board; certification not started.
 7. **Cab and crew.** There is room, and space allowed for safety systems, but no seat, escape route, heat protection or crash structure is designed.
-8. **Site.** UK main lines are limited to 125 mph, so it needs a test track or an overseas site. Stoke Bank today has overhead power lines, which the roof openings and parachute would have to be assessed against.
+8. **The casing.** A shape, not a design: no panel, fixing, hinge, access door, bogie cooling or turbine exhaust route is designed, and a loose end cap at 170 mph would be a hazard. The buffers and draw hooks stay fitted under the caps, which come off for coupling or rescue; whether that satisfies the main-line rules has not been checked by anyone qualified.
+9. **Site.** UK main lines are limited to 125 mph, so it needs a test track or an overseas site. Stoke Bank today has overhead power lines, which the roof openings and parachute would have to be assessed against.
 
 ## Files in the repository
 
-`README.md` (summary), `DETAILS.md` (results, assumptions, how to run), `CAB_VARIANT.md`, `BOILER_REDRAW.md`, `CATAPULT.md`, `engineering_challenges.md` (risks), `mass_budget.md` (weights and positions), `RECORD_RULES_AND_CLASSIFICATION.md`, `stoke_bank_sim.py` (performance), `catapult_study.py`, `steam170_cad.py` (3D model and layout checks), `boiler_sizing.py`, `risk_numbers.py`.
+`README.md` (summary), `DETAILS.md` (results, assumptions, how to run), `CASING.md` (the streamlined casing: shape, airflow study, weight and water), `CAB_VARIANT.md`, `BOILER_REDRAW.md`, `CATAPULT.md`, `engineering_challenges.md` (risks), `mass_budget.md` (weights and positions), `RECORD_RULES_AND_CLASSIFICATION.md`, `stoke_bank_sim.py` (performance), `catapult_study.py`, `steam170_cad.py` (3D model and layout checks), `casing_geometry.py` (the casing's shape and checks), `casing_water.py` (water and weight figures), `boiler_sizing.py`, `risk_numbers.py`.

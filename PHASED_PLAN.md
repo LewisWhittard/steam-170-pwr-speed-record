@@ -10,7 +10,7 @@
 
 1. **Do the cheap things first (Stage 0).** Ask Guinness the eligibility questions and validate the simulator. If a train is required, the model says this vehicle fails (it peaks at 103 mph with a 240 t load, see `engineering_challenges.md` risk 6) and nothing below matters.
 2. **Build the plant on a test stand before any vehicle (Stage 1).** It is the point where measurements start to replace the model's assumptions.
-3. **The starting clutch is a main risk.** The model has it slipping for about 33 s, up to 60 mph, and absorbing about 9.3 MJ on every start. [Model]
+3. **The starting clutch is a main risk.** The model has it slipping for about 34 s, up to 60 mph, and absorbing about 9.5 MJ on every start. [Model]
 4. **Neither of the two high-speed test venues I checked is rated for 170 mph** (section 4). Run-up length and curves also matter. [Reported]
 
 ---
@@ -23,7 +23,7 @@ Times are for a team working without delays and assume each gate is passed the f
 |---|---|---|---|
 | 0 | Eligibility ruling, simulator validation, target speed | 1–3 months | Guinness accepts a trainless turbine vehicle (or says what it needs); the simulator reproduces a documented vehicle |
 | 1 | Plant on a test stand: flash generator, turbine, starting clutch, reduction gear; scale wind-tunnel test | 9–15 months | Measured shaft power, steam flow and clutch heat match the model within agreed limits; pressure-equipment approval route is clear |
-| 2 | Vehicle build: bogies, chassis, shell, cab, tanks, ballast, controls | 9–15 months | Weighed mass and balance match `mass_budget.md`; brake and stability analyses accepted |
+| 2 | Vehicle build: bogies, chassis, streamlined casing, cab, tanks, ballast, controls | 9–15 months | Weighed mass and balance match `mass_budget.md`; brake and stability analyses accepted |
 | 3 | Low-speed trials and rework | 3–6 months | Adhesion, clutch, brakes, stability and controls proven at the speeds the trial line allows |
 | 4 | High-speed venue campaign and record attempt | 6–12 months | Venue rated above the target speed with margin; independent timing agreed with the record body |
 
@@ -35,7 +35,7 @@ Overall, roughly 28–48 months. Stages 1 and 2 can overlap in design work, but 
 
 ### Stage 0: eligibility and validation (1–3 months)
 
-- **Ask Guinness** the four questions listed in `DETAILS.md` (is a flash-steam turbine vehicle a "steam locomotive", must it haul a train, is a 20 t vehicle a locomotive, what timing method applies: peak or sustained, number of runs, direction). Get the answers in writing and record them in `RECORD_RULES_AND_CLASSIFICATION.md`. The 1938 run was timed over 402 m [Reported]; whether a new attempt needs the same, or runs in both directions, is **[Unverified]**.
+- **Ask Guinness** the four questions listed in `DETAILS.md` (is a flash-steam turbine vehicle a "steam locomotive", must it haul a train, is a 20.5 t vehicle a locomotive, what timing method applies: peak or sustained, number of runs, direction). Get the answers in writing and record them in `RECORD_RULES_AND_CLASSIFICATION.md`. The 1938 run was timed over 402 m [Reported]; whether a new attempt needs the same, or runs in both directions, is **[Unverified]**.
 - **Validate the simulator.** Do a hand power balance at the target speed, then replay a documented vehicle's acceleration and top speed with its own inputs and record the error. Until then every result is a model output.
 - **Fix the target.** The design aims at 170 mph. The official figure to beat is 126 mph (ratified 125 mph, brief reading 126 mph). **[Reported]** Neither venue in section 4 is rated for 170 mph, so decide early whether the first campaign aims only to beat 126 mph.
 - **Stop or redesign if:** a train is required, or the vehicle is ruled out.
@@ -47,16 +47,16 @@ Build the real plant and run it against a brake or dynamometer. Measure:
 - one boiler's heat output, pressure drop and weight, against `boiler_sizing.py` (the boiler mass in the budget rests on that estimate);
 - the burner: whether 1.6 MW a boiler can be burned cleanly in its half of the redrawn casing (`BOILER_REDRAW.md`, `engineering_challenges.md` 7.9);
 - gas safety: that losing one flame in a casing shuts its gas and leaves the other burner unaffected, and that the explosion relief works. The relief has to be sized first (`engineering_challenges.md` 7.10);
-- the starting clutch: the model gives about 9.3 MJ per start, slipping for about 33 s up to 60 mph;
+- the starting clutch: the model gives about 9.5 MJ per start, slipping for about 34 s up to 60 mph;
 - coil metal temperature and creep margin. The study assumes a 2.6 mm wall on 25.4 mm tube, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
 - safe shutdown and tube-failure behaviour;
-- drag on a scale model in a wind tunnel, to check the Cd target of 0.52. CFD alone is not a measurement.
+- drag on a scale model of the streamlined casing in a wind tunnel, with its end caps on, to check the Cd target of 0.52. The coarse airflow model puts the casing at about 0.28 and the 170 mph claim fails above about 0.54 to 0.61 ([CASING.md](CASING.md)), but CFD alone is not a measurement. A known test shape run through the same set-up would also show how far off that model is.
 
 Proposed pass criteria, to be agreed before testing [Proposal]: shaft power at the turbine's best speed within 15 % of the model, steam flow and fuel use within 15 % at the same power, repeated starts without clutch fade, pressure-equipment approval route agreed with an approved body. **Stop if** shaft power is 25 % or more below the model.
 
 ### Stage 2: vehicle build
 
-Bogies, chassis, carbon shell, cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two adults fit under the canopy); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`. Brake design must absorb about 6.6 MJ per disc from 175 mph, the case where the parachute fails. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
+Bogies, chassis, carbon casing (skin, skirts, belly pan and removable end caps), cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two adults fit under the canopy); the casing's panels, end-cap fixings, access doors, bogie cooling and turbine exhaust route ([CASING.md](CASING.md)); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`; the casing's skin is carried at 14 kg/m² (8 to 20 possible) and the growth allowance left under the 20.5 t ceiling is 9.7 %, so the skin is the first thing to weigh. Brake design must absorb about 6.8 MJ per disc from 175 mph, the case where the parachute fails. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
 
 ### Stage 3: low-speed trials
 
@@ -85,7 +85,7 @@ Other high-speed test tracks exist; I have not researched them.
 | 126 mph (203 km/h) | over by 3 km/h | within | within |
 | 170 mph (274 km/h) | over | over | over (until any expansion is confirmed) |
 
-Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track the model needs about 2.8 km to reach 126 mph and 14.3 km to reach 170 mph (at the 0.52 drag target), then 0.4 km to be timed (402 m in 1938) and about 3.0 km to stop from 175 mph with the drag parachute, or 3.6 km if it fails. [Model]
+Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track the model needs about 2.8 km to reach 126 mph and 14.9 km to reach 170 mph (at the 0.52 drag target), then 0.4 km to be timed (402 m in 1938) and about 3.0 km to stop from 175 mph with the drag parachute, or 3.6 km if it fails. [Model]
 
 ---
 

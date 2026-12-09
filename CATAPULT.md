@@ -1,6 +1,6 @@
 # Could a steam catapult launch it?
 
-A paper estimate for the current design ([the cockpit variant](CAB_VARIANT.md)), at the 0.52 drag target with the drag of the burners' air intake included. Not a design, and not legal advice. Numbers come from `python catapult_study.py`; the rules and law linked here were read in December 2026.
+A paper estimate for the current design ([the cockpit variant](CAB_VARIANT.md) under the [streamlined casing](CASING.md), 20.5 t), at the 0.52 drag target with the drag of the burners' air intake included. Not a design, and not legal advice. Numbers come from `python catapult_study.py`; the rules and law linked here were read in December 2026.
 
 ## Short answer
 
@@ -17,7 +17,7 @@ They are different kinds of help.
 |---|---|---|
 | What it is | The track itself | A machine putting energy in from outside |
 | Size of the push | 1 in 200: about 1 kN | About 115 kN for 12 to 16 s |
-| With the engine off | The slope alone takes the vehicle to about 28 mph | Release at 128 mph and the 402 m timed section still averages 126 mph |
+| With the engine off | The slope alone takes the vehicle to about 29 mph | Release at 128 mph and the 402 m timed section still averages 126 mph |
 | Used before | By the 1938 record | No example found |
 
 The engine-off row is the problem: a catapult could take the record with nothing on board working. Released at 170 mph with the engine off, the vehicle stays above 126 mph for 3.8 km on the level.
@@ -26,9 +26,9 @@ The slope is not needed either. From a standing start:
 
 | Model result | 126 mph | 170 mph | Water used by 170 mph |
 |---|---|---|---|
-| Down the bank | 84.9 s, 2.69 km | 188.7 s, 9.85 km | 321 kg |
-| Flat track | 86.4 s, 2.77 km | 250.6 s, 14.33 km | 426 kg |
-| Up the bank (1 in 200) | 93.4 s, 3.03 km | not reached | |
+| Down the bank | 86.9 s, 2.75 km | 193.1 s, 10.09 km | 328 kg |
+| Flat track | 88.5 s, 2.84 km | 259.7 s, 14.90 km | 441 kg |
+| Up the bank (1 in 200) | 95.9 s, 3.11 km | not reached | |
 
 ## The nearest written rules
 
@@ -51,18 +51,18 @@ Constant acceleration on level track:
 
 | Release speed | Acceleration | Length | Time | Energy | Peak force |
 |---|---|---|---|---|---|
-| 126 mph | 0.5 g | 323 m | 11.5 s | 35 MJ | 112 kN |
-| 126 mph | 1.0 g | 162 m | 5.7 s | 35 MJ | 218 kN |
-| 170 mph | 0.5 g | 589 m | 15.5 s | 66 MJ | 116 kN |
-| 170 mph | 1.0 g | 294 m | 7.7 s | 64 MJ | 221 kN |
+| 126 mph | 0.5 g | 323 m | 11.5 s | 36 MJ | 114 kN |
+| 126 mph | 1.0 g | 162 m | 5.7 s | 36 MJ | 223 kN |
+| 170 mph | 0.5 g | 589 m | 15.5 s | 67 MJ | 118 kN |
+| 170 mph | 1.0 g | 294 m | 7.7 s | 66 MJ | 227 kN |
 
 For scale, an aircraft carrier's steam catapult is about 93 m long ([US Navy training manual](https://navyaviation.tpub.com/14310/css/Chapter-4-Steam-Powered-Catapults-135.htm)).
 
 What limits it:
 
 - **Wheel skid.** The rail has to spin up the wheels and drive line. Beyond about 1.0 g dry or 0.5 g wet they skid and get damaged, so half a g is already at the wet-rail limit.
-- **Where the push goes in.** A shuttle at rail level would move 1.4 t from the front bogie to the rear at 0.5 g. Pushing on the buffers moves only 0.33 t, the other way.
-- **Steam.** One 170 mph shot needs about 350 kg of steam even with no losses or leaks, more than the 321 kg of water the vehicle uses to get there itself. About 7 % of the heat reaches the vehicle.
+- **Where the push goes in.** A shuttle at rail level would move 1.4 t from the front bogie to the rear at 0.5 g. Pushing on the buffers (with the end cap off) moves only 0.34 t, the other way.
+- **Steam.** One 170 mph shot needs about 360 kg of steam even with no losses or leaks, more than the 328 kg of water the vehicle uses to get there itself. About 7 % of the heat reaches the vehicle.
 
 Not estimated, and harder (judgement):
 
@@ -74,12 +74,12 @@ Not estimated, and harder (judgement):
 
 | Track needed to run 170 mph | Run-up | Timed section | Emergency stop | Total |
 |---|---|---|---|---|
-| No launch | 9.85 km | 0.40 km | 2.99 km | 13.24 km |
-| Catapult at 0.5 g | 0.59 km | 0.40 km | 2.99 km | 3.98 km |
+| No launch | 10.09 km | 0.40 km | 3.01 km | 13.49 km |
+| Catapult at 0.5 g | 0.59 km | 0.40 km | 3.01 km | 4.00 km |
 
-The stop is the same either way. A catapult to 126 mph, then full steam, reaches 170 mph at 7.72 km instead of 9.85 km.
+The stop is the same either way. A catapult to 126 mph, then full steam, reaches 170 mph at 7.89 km instead of 10.09 km.
 
-A far smaller help does something useful: a push to 60 mph over about 370 m (a winch or another vehicle) spares the start clutch its 9.3 MJ of heat on every run. It saves only about 5 s, and it would need the record body's agreement.
+A far smaller help does something useful: a push to 60 mph over about 370 m (a winch or another vehicle) spares the start clutch its 9.5 MJ of heat on every run. It saves only about 6 s, and it would need the record body's agreement.
 
 ## Verdict
 

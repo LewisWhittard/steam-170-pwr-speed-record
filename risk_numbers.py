@@ -53,7 +53,7 @@ def main() -> int:
 
     # ------------------------------------------------------------------ R2
     hdr("R2  AERODYNAMIC LIFT: q * A_plan * C_L  (C_L and A_plan are ASSUMED; no CFD, no tunnel data)")
-    w_n = 20000.0 * G
+    w_n = C.OPERATING_MASS * G
     a_hi = C.BODY_L * 2 * C.HW_FULL                      # plan rectangle of the body
     a_lo = a_hi * 17.0 / 19.5                            # allowance for the tapered ends (ASSUMED)
     print(f"  Weight = {w_n/1e3:.1f} kN.  Plan area {a_lo:.1f} to {a_hi:.1f} m2 ({C.BODY_L:.2f} m x {2*C.HW_FULL:.2f} m "
@@ -139,8 +139,8 @@ def main() -> int:
     # ------------------------------------------------------------------ R5
     led = C.ledger()
     hdr(f"R5  TRACK-CIRCUIT SHUNTING: built light, with no contingency or ballast (m = {led['sub_kg']:,.0f} kg), dry rail")
-    print(f"  The 20,000 kg holds {led['cont']:,.0f} kg of contingency and {led['ballast']:,.0f} kg of ballast.")
-    for m in (20000.0, led["sub_kg"]):
+    print(f"  The {C.OPERATING_MASS:,.0f} kg holds {led['cont']:,.0f} kg of contingency and {led['ballast']:,.0f} kg of ballast.")
+    for m in (C.OPERATING_MASS, led["sub_kg"]):
         pp = S.finalise(replace(S.Params(), m=m))
         r = S.run_accel(pp)
         e = r["ev"]
@@ -183,7 +183,7 @@ def main() -> int:
     # ------------------------------------------------------------------ eligibility (b)
     hdr("ELIGIBILITY (b): 240 t TRAILING LOAD, rated power and steam flow scaled together (INDICATIVE)")
     print("  k = multiple of the 895 kW / 1.70 kg/s plant (same turbine efficiency); 175 mph governor not applied.")
-    print("  Coach resistance is ASSUMED (1.5 N/kN + 0.03 N/kN per m/s, extra CdA 2.4 m2); adhesion is that of the 20 t vehicle.")
+    print("  Coach resistance is ASSUMED (1.5 N/kN + 0.03 N/kN per m/s, extra CdA 2.4 m2); adhesion is that of the vehicle alone.")
     print("  Part 1: the 1,200 kg water and 130 kg fuel limits kept (as built).")
     for k in (1.0, 2.0, 3.0):
         cyc = replace(p.cycle, p_shaft_w=p.cycle.p_shaft_w * k, mdot_full=p.cycle.mdot_full * k)
@@ -203,7 +203,7 @@ def main() -> int:
         s126 = (f"126 mph at t = {e126['t']:6.1f} s, d = {e126['x']/MILE:5.2f} mi, water {e126['water']:6.0f} kg, "
                 f"fuel {e126['fuel']:5.1f} kg" if e126 else "126 mph not reached")
         print(f"  k = {k:3.1f}: peak {r['peak_v']/MPH:6.1f} mph, status {r['status']:<14s} {s126}")
-    ke = 0.5 * (1.08 * 20000.0 + 1.05 * 240000.0) * (126 * MPH) ** 2
+    ke = 0.5 * (1.08 * C.OPERATING_MASS + 1.05 * 240000.0) * (126 * MPH) ** 2
     e_water = 1200.0 / 6.84 * 3.6 * 0.88      # MJ at the rail from 1,200 kg at 6.84 kg/kWh, 88 % transmission
     print(f"  Energy check: kinetic energy at 126 mph = {ke/1e6:5.0f} MJ; 1,200 kg of water at 6.84 kg/kWh delivers "
           f"{e_water:5.0f} MJ at the rail before any resistance or clutch loss.")

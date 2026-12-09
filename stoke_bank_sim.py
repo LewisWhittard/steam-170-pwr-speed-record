@@ -23,7 +23,8 @@ What it does
 
 Model summary (every assumption is a named parameter in `Params`)
 -----------------------------------------------------------------
-* Vehicle: 20,000 kg, +8 % effective mass for rotating inertia, A = 4.45 m2,
+* Vehicle: 20,500 kg (20,000 kg before the streamlined casing), +8 % effective mass for
+  rotating inertia, A = 4.45 m2,
   rho = 1.225 kg/m3, g = 9.81 m/s2.
 * Intake drag: the burners' air is taken aboard at road speed, a drag of
   (air flow) x v while firing.  Air flow = fuel flow x 15.6 x 1.15 excess air.
@@ -31,7 +32,7 @@ Model summary (every assumption is a named parameter in `Params`)
   a MODEL assumption; the real bank is not uniform.  Lead-in length is also an
   assumption (2.0 km).
 * Rolling resistance: Davis form R = A + B v (aero v^2 term is handled
-  explicitly through Cd).  Two sets:
+  explicitly through Cd).  Two sets, quoted for a 20,000 kg vehicle (M_REF):
     HEAVY = Davis (1926) coefficients for plain-bearing stock, converted to SI:
             1.3 lb/ton (rolling) + 29 lb/axle x 4 axles  -> A = 643 N;
             0.045 lb/ton/mph -> B = 9.87 N per m/s (for 20 t).
@@ -39,6 +40,9 @@ Model summary (every assumption is a named parameter in `Params`)
             B = 5.5 N per m/s (about 40 % / 56 % of HEAVY).  Not derived from a
             test; it is the optimistic bound of the sensitivity.
   HEAVY is the baseline because it is the conservative, published form.
+  For another vehicle mass the weight-dependent parts are scaled with it: all of B, and the rolling
+  share of A (127.5 of the 643 N; the 29 lb/axle journal term stays fixed).  LIGHT is scaled the same
+  way, a judgement.  At 20,500 kg that adds about 22 N at 170 mph (0.2 % of the total resistance).
 * Adhesion: design mu(0) = 0.15 (dry, conservative).  Speed dependence follows
   the shape of the Curtius-Kniffler dry-rail curve, normalised to mu(0) = 0.15:
       mu(V) = 0.15 * (0.161 + 7.5/(V+44)) / (0.161 + 7.5/44),  V in km/h.
@@ -294,19 +298,21 @@ RESIST_SETS = {
     "heavy": (643.0, 9.87),   # A [N], B [N per m/s]   Davis (1926), plain bearings
     "light": (250.0, 5.5),    # roller bearings, welded track (judgement values)
 }
+M_REF = 20000.0               # kg, the vehicle mass the coefficients above are quoted for
+A_MASS_SHARE = 127.5 / 643.0  # share of A that grows with weight: the 1.3 lb/ton rolling term (the 29 lb/axle does not)
 
 
 @dataclass(frozen=True)
 class Params:
     # vehicle
-    m: float = 20000.0
+    m: float = 20500.0                # kg, the ceiling in mass_budget.md (20,000 kg before the streamlined casing)
     rot: float = 1.08                 # +8 % rotating inertia
     area: float = 4.45                # m2, cockpit variant (4.1 for the original body)
     rho: float = 1.225
     cd: float = 0.52                  # design target, not measured (rev E assumed 0.30)
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.866              # m, from mass_budget.md
+    h_cog: float = 0.8625             # m, from mass_budget.md (0.8625)
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15
@@ -408,6 +414,8 @@ def drive_full(v: float, p: Params):
 
 def resist_mech(v: float, p: Params) -> float:
     a, b = RESIST_SETS[p.resist]
+    k = p.m / M_REF                  # the coefficients are quoted for M_REF; the weight-dependent parts scale with mass
+    a, b = a * (1.0 + A_MASS_SHARE * (k - 1.0)), b * k
     ramp = min(1.0, v / 0.5)         # avoid a discontinuity at standstill
     r = (a + b * v) * ramp
     if p.m_train > 0.0:
@@ -847,9 +855,9 @@ def report_sensitivity(base: Params, bm: BrakeModel = BrakeModel()) -> list:
 
 
 def report_plausibility(base: Params) -> None:
-    # the bands were written for rev E's own body and drag figure, so check the model there
-    base = replace(base, cd=0.30, area=4.1, h_cog=0.794, air_per_fuel=0.0)
-    hdr(f"6. PLAUSIBILITY BANDS (crude rev E review; NOT targets), for rev E's body at its Cd {base.cd:.2f}")
+    # the bands were written for rev E's own body, drag figure and 20 t, so check the model there
+    base = replace(base, cd=0.30, area=4.1, h_cog=0.794, air_per_fuel=0.0, m=20000.0)
+    hdr(f"6. PLAUSIBILITY BANDS (crude rev E review; NOT targets), for rev E's body at its Cd {base.cd:.2f} and 20 t")
     r = run_accel(base, record=False)
     e125, e170 = r["ev"].get("125"), r["ev"].get("170")
     print(f"  Where the difference comes from (same Cd, {base.resist.upper()} resistance, grade and lead-in in "
@@ -914,7 +922,7 @@ def report_trailing(p: Params, tonnes: float = 240.0) -> None:
     pp = replace(p, m_train=tonnes * 1000.0)
     r = run_accel(pp, record=False)
     print("  Coach resistance (assumed, unverified): 1.5 N/kN + 0.03 N/kN per m/s, plus an extra CdA of "
-          "2.4 m2.\n  Adhesion still limited to the 20 t vehicle's weight.  Same drive, 175 mph "
+          "2.4 m2.\n  Adhesion still limited to the vehicle's own weight.  Same drive, 175 mph "
           "governor not applied.")
     for mph in MILESTONES_MPH:
         print(milestone_line(f"{mph:g} mph", r["ev"].get(f"{mph:g}")))
