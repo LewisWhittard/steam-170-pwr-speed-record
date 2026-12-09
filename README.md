@@ -6,7 +6,7 @@
 
 > **A concept on paper, not a certified design.** Nothing has been built or tested, and every number is a model output for stated assumptions, not a measurement. Nothing here is an engineering approval, a safety case or regulatory advice. No affiliation with, or endorsement by, any railway operator, manufacturer or heritage body is claimed.
 
-More detail: [record eligibility](DETAILS.md#gating-risk-record-eligibility) · [results](DETAILS.md#headline-results) · [what was run](DETAILS.md#status-what-was-and-was-not-executed) · [how to run](DETAILS.md#how-to-run) · [risks](engineering_challenges.md) · [the casing](CASING.md) · [mass budget](mass_budget.md) · [plan](PHASED_PLAN.md) · [short brief for AI tools](AI_BRIEF.md) · [licence](#licence-notice)
+More detail: [record eligibility](DETAILS.md#gating-risk-record-eligibility) · [results](DETAILS.md#headline-results) · [what was run](DETAILS.md#status-what-was-and-was-not-executed) · [how to run](DETAILS.md#how-to-run) · [risks](engineering_challenges.md) · [aerodynamics](#aerodynamics) · [the casing](CASING.md) · [mass budget](mass_budget.md) · [plan](PHASED_PLAN.md) · [short brief for AI tools](AI_BRIEF.md) · [licence](#licence-notice)
 
 **This page shows the current layout:** a [roomier cockpit](CAB_VARIANT.md) with space set aside for safety systems, [boilers redrawn](BOILER_REDRAW.md) to make room for burners and keep them apart, and a [streamlined casing](CASING.md) that closes in the bogies and underframe, with removable end caps over the buffers and draw hooks. The first layout was smaller and, on paper, quicker. The casing is what the drag target is aimed at: the speeds below use the 0.52 target and take no credit for the casing doing better. A [steam catapult](CATAPULT.md) was looked at and advised against.
 
@@ -38,6 +38,28 @@ Time and distance from a standing start, with a drag coefficient of 0.52 plus th
 - The **1,200 kg of water** is sized for the 0.52 target: it is 2.7 times what the flat 170 mph run and the 402 m timed section use (451 kg). The casing's skin adds about 500 kg. That is paid for by raising the weight ceiling from 20 t to 20.5 t, which keeps the room left for growth at about 10 %, not by carrying less water.
 - An emergency stop from 175 mph on dry rail takes about 3.0 km with the drag parachute, or 3.6 km if it fails.
 - It **cannot haul a train** at record speed. With 240 t behind it the model peaks at 103 mph, so if the record rules require a train, this design is not a candidate.
+
+## Aerodynamics
+
+At speed, air drag is most of what the vehicle is fighting, so the body is a casing drawn to cut it. It runs the full width, hides the bogies and underframe behind side skirts and a belly pan, blends the cockpit into the roof, and covers the buffers with removable rounded caps that reach 1.0 m past them at the front and 1.2 m at the back.
+
+![Airflow simulation: a slice through the wheels of the earlier body and two casing shapes, with the side covers outlined](renders/casing/Steam170_PWR_casing_flow_wheels.png)
+
+*The airflow simulation, sliced lengthways through the wheels, with the vehicle travelling to the right. The side covers were part of the test: the dashed line shows where they sit, just in front of the slice, hiding each wheel except the bottom 20 cm. Blue is air being dragged along with the vehicle, red is air squeezed faster. The earlier body's short covers (top) reached none of the wheels. The design, with its caps on (bottom), shelters all of them and leaves a much smaller wake.*
+
+| Aerodynamic spec | |
+|---|---|
+| **Drag coefficient (Cd) behind the speeds** | 0.52, a target: a drag area of 2.31 m² on the simulator's 4.45 m² |
+| **Cd from the airflow simulation** | 0.28 (drag area 1.24 m²), against 0.64 and 0.56 for the earlier body on two meshes. Not counted in the speeds |
+| **Frontal area of the casing** | 4.27 m² |
+| **Drag at 170 mph, at Cd 0.52** | 8.2 kN, 85 % of the road resistance, plus 0.19 kN from taking in the burners' air |
+| **What drag costs** | each extra 0.01 of Cd needs another 12 kW at 170 mph |
+| **Most drag that still reaches 170 mph** | Cd 0.54 on flat track, 0.61 down the bank |
+| **Lift at 170 mph** | about 200 kg upward in the simulation, 1 % of the weight. The [risk register](engineering_challenges.md#2-aerodynamic-ground-effect-lift-on-a-light-low-vehicle) allows for 340 to 1,560 kg until it is tested |
+| **Braking** | a drag parachute with a drag area of 2.5 m² (assumed). Stopping distances count no more than Cd 0.30 from the body |
+| **Not studied** | crosswind, panel gaps and cap joints, cooling openings, the exhaust |
+
+The simulation is OpenFOAM: half the vehicle at 76 m/s (170 mph), moving ground, turning wheels, about half a million cells. That is good for comparing shapes and rough for exact figures, and nothing has been checked in a wind tunnel. [The full airflow study](CASING.md#what-the-airflow-model-says).
 
 ## A closer look
 

@@ -18,7 +18,7 @@ AREA = 4.45                 # m2, the simulator's reference area; Cd in CASING.m
 CASING_CDA = 1.244          # m2, covered casing, main airflow mesh (CASING.md)
 CURRENT_CDA = 2.861         # m2, the body as drawn, main airflow mesh (CASING.md)
 OLD_FLOOR_CD = 0.52         # the project's least acceptable drag, and the drag the published figures assume
-ADDED_SKIN_M2 = 35.9        # 78.3 m2 of skin against 42.4 m2 on the current body (casing_geometry.py)
+ADDED_SKIN_M2 = 35.9        # 78.3 m2 of skin against 42.4 m2 on the earlier body (casing_geometry.py)
 SKIN_KG_M2 = (8.0, 20.0)    # range of the weight estimate: a judgement, not a calculation
 WATER_NOW = 1200.0          # kg carried by the published design
 FUEL_NOW = 130.0            # kg of Bio-LPG carried by the published design
@@ -168,7 +168,7 @@ def main() -> int:
     print("4. SPEED FIGURES (the table in CASING.md; no governor, 1,200 kg of water)")
     heavy_kg = MASS + (SKIN_KG_M2[1] - SKIN_PICK_KG_M2) * ADDED_SKIN_M2     # the skin at the top of its range, not at 14
     for label, cda, mass in (("Published, Cd 0.52", OLD_FLOOR_CD * AREA, MASS),
-                             ("Current body as measured", CURRENT_CDA, MASS),
+                             ("Earlier body as measured", CURRENT_CDA, MASS),
                              (f"Casing, {MASS / 1000:g} t", CASING_CDA, MASS),
                              (f"Casing, {heavy_kg / 1000:.1f} t", CASING_CDA, heavy_kg)):
         print(f"   {label:<24} CdA {cda:4.2f} (Cd {cda / AREA:.2f}) {mass:6.0f} kg | {speed_line(cda, mass)}")

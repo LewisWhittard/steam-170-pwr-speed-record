@@ -82,7 +82,7 @@ Three things stand out:
 
 ![Air speed in a slice down the middle of the vehicle](renders/casing/Steam170_PWR_casing_flow.png)
 
-*Slice down the middle, vehicle travelling to the right. Blue is air being dragged along with the vehicle; red is air squeezed faster than the vehicle. The earlier body leaves a long, deep wake. The casing's is much shorter.*
+*Slice down the middle, vehicle travelling to the right. Blue is air being dragged along with the vehicle; red is air squeezed faster than the vehicle. The earlier body leaves a long, deep wake. The casing's is much shorter. The dashed line marks the side covers, which stand at the sides, in front of this slice; the small squares under the body are the axles.*
 
 A matching slice through the wheels is in `renders/casing/Steam170_PWR_casing_flow_wheels.png`.
 

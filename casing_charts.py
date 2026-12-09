@@ -4,7 +4,7 @@ casing_charts.py  --  Steam 170-PWR: charts of the casing study's airflow result
     python casing_charts.py --current RUN --casing RUN --casing_covered RUN --out renders/casing
 
 RUN is a run folder written by casing_cfd.py.  Draws the drag area by group of parts against the two
-targets, and a slice of the air speed beside each shape.  Needs matplotlib and scipy.
+targets, and slices of the air speed through each shape with its side covers outlined.  Needs matplotlib and scipy.
 """
 from __future__ import annotations
 
@@ -19,17 +19,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.tri import Triangulation  # noqa: E402
 from scipy.spatial import Delaunay, cKDTree  # noqa: E402
 
 SIM_AREA = 4.45
 IDEAL, MINIMUM = 0.30, 0.52
-NAMES = {"current": "Current body", "casing": "Casing, buffers showing",
+NAMES = {"current": "Earlier body", "casing": "Casing, buffers showing",
          "casing_covered": "Casing, buffers covered"}
 GROUPS = [("body", "Body and canopy", "#257de0"), ("skirts_pans", "Skirts and belly pans", "#f47230"),
           ("underframe", "Underframe", "#00b894"), ("bogies", "Bogies and wheels", "#f2a600"),
           ("buffers", "Buffers", "#ee7fac")]
 INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
+COVER = "#f47230"          # the side covers, in the drag chart's colour for skirts
 plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": INK, "font.size": 11})
 
@@ -96,6 +98,22 @@ def triangulate(x, z):
     return Triangulation(x, z, tri[keep])
 
 
+def side_covers(ax, run):
+    """Outline the side covers (skirts) from the run's own geometry.  They stand at the sides, in front of both slices."""
+    with open(os.path.join(run, "constant", "triSurface", "skirts.stl"), encoding="ascii") as f:
+        v = np.array([line.split()[1:4] for line in f if line.lstrip().startswith("vertex")], float)
+    gx, gz = np.meshgrid(np.arange(-7.0, 7.0, 0.01), np.arange(0.0, 1.5, 0.005))
+    inside = np.zeros(gx.shape, bool)
+    for a, b, c in v.reshape(-1, 3, 3)[:, :, [0, 2]]:          # each face seen from the side
+        det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(det) < 1e-9:                                     # edge-on
+            continue
+        s = ((b[0] - gx) * (c[1] - gz) - (c[0] - gx) * (b[1] - gz)) / det
+        t = ((c[0] - gx) * (a[1] - gz) - (a[0] - gx) * (c[1] - gz)) / det
+        inside |= (s >= -1e-6) & (t >= -1e-6) & (s + t <= 1 + 1e-6)
+    ax.contour(gx, gz, inside, levels=[0.5], colors=COVER, linewidths=1.3, linestyles="--")
+
+
 def flow_chart(runs, path, plane):
     cmap = LinearSegmentedColormap.from_list(
         "slow_fast", [(0.0, "#0e3d7e"), (0.27, "#338ced"), (0.5, "#efefef"), (1.0, "#dc3c3d")], N=256)
@@ -108,6 +126,7 @@ def flow_chart(runs, path, plane):
         x, z, speed = x[near], z[near], speed[near]
         ax.set_facecolor("#3a3a3a")                     # whatever the air does not reach shows as the solid
         m = ax.tripcolor(triangulate(x, z), speed, shading="gouraud", cmap=cmap, norm=norm, rasterized=True)
+        side_covers(ax, run)
         ax.set_xlim(-14.0, 8.0)
         ax.set_ylim(-0.17, 3.0)
         ax.set_aspect("equal")
@@ -117,6 +136,9 @@ def flow_chart(runs, path, plane):
         for s in ax.spines.values():
             s.set_visible(False)
     np.atleast_1d(axes)[-1].set_xlabel("distance from the middle of the vehicle (m); it is travelling to the right")
+    np.atleast_1d(axes)[0].legend(handles=[Line2D([], [], color=COVER, linestyle="--", linewidth=1.3)],
+                                  labels=["side covers (in front of the slice)"], loc="lower right",
+                                  bbox_to_anchor=(1.0, 1.0), borderaxespad=0.1, frameon=False, fontsize=10)
     bar = fig.colorbar(m, ax=axes, orientation="horizontal", fraction=0.045, pad=0.1, ticks=[0.2, 0.5, 1.0, 1.3])
     bar.set_label("air speed past the vehicle ÷ vehicle speed  (1.0 = undisturbed; blue = air dragged along)")
     bar.outline.set_visible(False)
