@@ -45,7 +45,11 @@ At speed, air drag is most of what the vehicle is fighting, so the body is a cas
 
 ![Airflow simulation: a slice through the wheels of the earlier body and two casing shapes, with the side covers outlined](renders/casing/Steam170_PWR_casing_flow_wheels.png)
 
-*The airflow simulation, sliced lengthways through the wheels, with the vehicle travelling to the right. The side covers were part of the test: the dashed line shows where they sit, just in front of the slice, hiding each wheel except the bottom 20 cm. Blue is air being dragged along with the vehicle, red is air squeezed faster. The earlier body's short covers (top) reached none of the wheels. The design, with its caps on (bottom), shelters all of them and leaves a much smaller wake.*
+*The airflow simulation, sliced lengthways through the wheels, with the vehicle travelling to the right. The side covers were part of the test: the dashed line shows where they sit, just in front of the slice, hiding each wheel except the bottom 20 cm. Blue is air being dragged along with the vehicle, red is air squeezed faster. The earlier body's short covers (top) reached none of the wheels. The design, with its caps on (bottom), shelters all of them and leaves a much smaller wake. Cd is the drag coefficient: lower is better.*
+
+![Graph of the drag of each of the three shapes, split by the parts it comes from, with the two targets marked](renders/casing/Steam170_PWR_casing_drag.png)
+
+*The same three shapes as a graph: how much drag each has and which parts it comes from, in the simulation. Closing in the underframe and wheels is most of the saving. The two upright lines are the targets: "minimum" is the Cd 0.52 that the speeds are worked out with, and "ideal" is 0.30.*
 
 | Aerodynamic spec | |
 |---|---|
@@ -69,6 +73,10 @@ It was tried on the Ahmed body, a standard test shape (a car-like block with a s
 |---|---:|---:|---:|
 | Tail sloped 25° | 0.285 | 0.35 | 22 % high |
 | Tail sloped 35° | 0.260 | 0.33 | 28 % high |
+
+![Airflow simulation of the standard test shape with its tail sloped at 25 and 35 degrees, giving the wind-tunnel and simulated drag of each](renders/casing/Steam170_PWR_test_shape_flow.png)
+
+*The same simulation run on the test shape, sliced down the middle and travelling to the right. The dark blue behind each tail is the wake. The four short legs the shape stands on are to the sides of this slice.*
 
 So it read high, not low. That does **not** prove the casing is really below 0.28: it is a different sort of shape, and a real vehicle adds gaps, openings and crosswind. What matters is the room for error. No test run was out by more than about 1.5 times (the worst did not settle), while the 0.52 behind the speeds allows nearly 1.9 times the simulated figure. This casing has never been in a wind tunnel. [How the test was done, and its limits](CASING.md#checked-against-a-standard-test-shape).
 

@@ -88,13 +88,13 @@ def read_cut(run, plane):
     return d[:, 0], d[:, 2], np.linalg.norm(d[:, 3:6], axis=1) / 76.0
 
 
-def triangulate(x, z):
-    """Delaunay triangles of the slice points, dropping those that bridge across a solid."""
+def triangulate(x, z, reach=2.2):
+    """Delaunay triangles of the slice points, dropping those that bridge across a solid (longer than reach x the spacing)."""
     pts = np.column_stack([x, z])
     spacing = cKDTree(pts).query(pts, k=5)[0][:, -1]
     tri = Delaunay(pts).simplices
     edges = np.stack([np.linalg.norm(pts[tri[:, i]] - pts[tri[:, (i + 1) % 3]], axis=1) for i in range(3)], axis=1)
-    keep = edges.max(axis=1) <= 2.2 * np.median(spacing[tri], axis=1)
+    keep = edges.max(axis=1) <= reach * np.median(spacing[tri], axis=1)
     return Triangulation(x, z, tri[keep])
 
 
@@ -114,11 +114,16 @@ def side_covers(ax, run):
     ax.contour(gx, gz, inside, levels=[0.5], colors=COVER, linewidths=1.3, linestyles="--")
 
 
-def flow_chart(runs, path, plane):
+def speed_colours():
+    """Colours for air speed over vehicle speed: blue where air is dragged along, red where it is squeezed faster."""
     cmap = LinearSegmentedColormap.from_list(
         "slow_fast", [(0.0, "#0e3d7e"), (0.27, "#338ced"), (0.5, "#efefef"), (1.0, "#dc3c3d")], N=256)
     cmap.set_under("#0e3d7e")   # 0.5 is the undisturbed air speed, kept neutral grey
-    norm = TwoSlopeNorm(vmin=0.2, vcenter=1.0, vmax=1.3)
+    return cmap, TwoSlopeNorm(vmin=0.2, vcenter=1.0, vmax=1.3)
+
+
+def flow_chart(runs, path, plane):
+    cmap, norm = speed_colours()
     fig, axes = plt.subplots(len(runs), 1, figsize=(10.0, 2.25 * len(runs) + 0.7), dpi=160, sharex=True)
     for ax, (variant, run) in zip(np.atleast_1d(axes), runs.items()):
         x, z, speed = read_cut(run, plane)
@@ -130,7 +135,8 @@ def flow_chart(runs, path, plane):
         ax.set_xlim(-14.0, 8.0)
         ax.set_ylim(-0.17, 3.0)
         ax.set_aspect("equal")
-        ax.set_title(NAMES[variant], loc="left", fontsize=11)
+        cd = load(run)["total"]["cda"] / SIM_AREA
+        ax.set_title(f"{NAMES[variant]}  ·  simulated Cd {cd:.2f}", loc="left", fontsize=11)
         ax.set_yticks([])
         ax.tick_params(length=0)
         for s in ax.spines.values():

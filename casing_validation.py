@@ -2,7 +2,7 @@
 casing_validation.py  --  Steam 170-PWR: the casing study's airflow set-up tried on a shape with a measured drag
 
     python casing_validation.py --work RUNS                  (needs OpenFOAM, as casing_cfd.py)
-    python casing_validation.py --work RUNS --report-only
+    python casing_validation.py --work RUNS --report-only --picture renders/casing/Steam170_PWR_test_shape_flow.png
 
 RUNS must have no spaces in its path.  The Ahmed body is a standard car-like test shape (Ahmed, Ramm and
 Faltin, SAE 840300, 1984).  Here it is scaled up to the casing's frontal area and run through casing_cfd.py
@@ -147,12 +147,45 @@ def report(work):
                   f"{total:>11.3f}{measured:>10.3f}{(total / measured - 1) * 100:>+7.0f}%")
 
 
+def picture(work, path):
+    """The air down the middle of the test shape, drawn like the casing's slices.  Needs matplotlib and scipy."""
+    import casing_charts as charts
+    plt = charts.plt
+    cmap, norm = charts.speed_colours()
+    fig, axes = plt.subplots(len(MEASURED), 1, figsize=(10.0, 2.25 * len(MEASURED) + 0.7), dpi=160, sharex=True)
+    for ax, (angle, measured) in zip(axes, MEASURED.items()):
+        run = os.path.join(work, f"ahmed{angle}_same")
+        x, z, speed = charts.read_cut(run, "centre")
+        near = (x > -13) & (x < 8) & (z < 4.5)
+        x, z, speed = x[near], z[near], speed[near]
+        ax.set_facecolor("#3a3a3a")
+        mesh = ax.tripcolor(charts.triangulate(x, z, reach=3.5), speed, shading="gouraud", cmap=cmap, norm=norm, rasterized=True)
+        simulated = charts.load(run)["total"]["cda"] / (AREA * SCALE ** 2)
+        ax.set_title(f"Test shape, tail sloped {angle}°  ·  wind tunnel Cd {measured:.3f}, simulated {simulated:.2f}",
+                     loc="left", fontsize=11)
+        ax.set_xlim(-10.0, 6.0)
+        ax.set_ylim(-0.17, 3.0)
+        ax.set_aspect("equal")
+        ax.set_yticks([])
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    axes[-1].set_xlabel("distance from the middle of the shape (m, scaled up); it is travelling to the right")
+    bar = fig.colorbar(mesh, ax=axes, orientation="horizontal", fraction=0.06, pad=0.14, ticks=[0.2, 0.5, 1.0, 1.3])
+    bar.set_label("air speed past the shape ÷ its speed  (1.0 = undisturbed; blue = air dragged along)")
+    bar.outline.set_visible(False)
+    fig.savefig(path, facecolor="white", bbox_inches="tight", metadata={"Software": None})
+    plt.close(fig)
+    print("picture written to", path)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="airflow set-up tried on the Ahmed body")
     ap.add_argument("--work", required=True, help="folder for the runs, no spaces in the path")
     ap.add_argument("--layers", type=int, default=5)
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--picture", metavar="PNG", help="also draw the airflow down the middle of the shape")
     a = ap.parse_args(argv)
     work = os.path.abspath(a.work)
     if not a.report_only:
@@ -167,6 +200,8 @@ def main(argv=None):
                 print(f"\n=== {angle} deg, {mode} (nu {cfd.NU:.3g} m2/s)", flush=True)
                 cfd.main(["--stl", shape, "--work", case, "--layers", str(a.layers), "--procs", str(a.procs)])
     report(work)
+    if a.picture:
+        picture(work, a.picture)
     return 0
 
 

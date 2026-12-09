@@ -254,7 +254,7 @@ What would shrink the uncertainty further: a finer mesh of the casing, and a sca
 
 - `casing_geometry.py` builds the three shapes, their fit checks, and the simplified surfaces for the airflow model.
 - `casing_cfd.py` sets up and runs one shape in OpenFOAM and writes `results.json`.
-- `casing_validation.py` runs the standard test shape through `casing_cfd.py` and prints the comparison with the measured drag (about 50 minutes on a four-core laptop).
+- `casing_validation.py` runs the standard test shape through `casing_cfd.py` and prints the comparison with the measured drag (about 50 minutes on a four-core laptop); `--picture` also draws the air round it.
 - `casing_charts.py` and `casing_renders.py` draw the charts and pictures in `renders/casing/`.
 - `casing_water.py` runs the speed simulator to print the speed table above, the water a run needs, how wrong the drag could be before the claims fail, and where the casing's weight goes. It needs only numpy and scipy and takes about a minute (`python casing_water.py`).
 - `steam170_cad.py` builds the casing as the body, through `casing_geometry.py`, and runs the fit checks above with its other checks. `--body legacy` builds the earlier wedge-nose shell instead. The OpenSCAD file, `steam170.scad`, still draws the earlier shell round the same equipment, not the casing. [mass_budget.md](mass_budget.md) has the casing's weight and balance.
