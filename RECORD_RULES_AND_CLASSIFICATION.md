@@ -45,7 +45,7 @@
 |---|---|---|
 | Is a flash-steam turbine vehicle a "steam locomotive"? | Medium to high | Ask Guinness in writing and publish their reply in the repository. |
 | Does it need to haul a train, as the 1938 run did? | Medium to high | Same. If yes, add a load case to the simulator (for example 240 t). |
-| Is a 20.5 t vehicle a "locomotive" rather than a "steam-powered vehicle"? | Medium | Same. |
+| Is a 21.4 t vehicle a "locomotive" rather than a "steam-powered vehicle"? | Medium | Same. |
 | Is the measuring method accepted? | Medium | Agree GPS plus trackside timing and a measured distance in advance. |
 | Does a speed above the record need to beat 126 mph by a margin? | Unknown | Target well above 126 mph. |
 | Is any launch help (push or catapult) allowed, and must the run be made in both directions? | Catapult: high (a judgement). Directions: unknown | Ask in the same query. See `CATAPULT.md`. |

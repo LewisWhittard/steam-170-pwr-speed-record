@@ -23,7 +23,7 @@ What it does
 
 Model summary (every assumption is a named parameter in `Params`)
 -----------------------------------------------------------------
-* Vehicle: 20,500 kg (20,000 kg before the streamlined casing), +8 % effective mass for
+* Vehicle: 21,400 kg (20,000 kg before the streamlined casing, 20,500 kg before the safety kit), +8 % effective mass for
   rotating inertia, A = 4.45 m2,
   rho = 1.225 kg/m3, g = 9.81 m/s2.
 * Intake drag: the burners' air is taken aboard at road speed, a drag of
@@ -42,7 +42,7 @@ Model summary (every assumption is a named parameter in `Params`)
   HEAVY is the baseline because it is the conservative, published form.
   For another vehicle mass the weight-dependent parts are scaled with it: all of B, and the rolling
   share of A (127.5 of the 643 N; the 29 lb/axle journal term stays fixed).  LIGHT is scaled the same
-  way, a judgement.  At 20,500 kg that adds about 22 N at 170 mph (0.2 % of the total resistance).
+  way, a judgement.  At 21,400 kg that adds about 61 N at 170 mph (0.6 % of the total resistance).
 * Adhesion: design mu(0) = 0.15 (dry, conservative).  Speed dependence follows
   the shape of the Curtius-Kniffler dry-rail curve, normalised to mu(0) = 0.15:
       mu(V) = 0.15 * (0.161 + 7.5/(V+44)) / (0.161 + 7.5/44),  V in km/h.
@@ -305,14 +305,14 @@ A_MASS_SHARE = 127.5 / 643.0  # share of A that grows with weight: the 1.3 lb/to
 @dataclass(frozen=True)
 class Params:
     # vehicle
-    m: float = 20500.0                # kg, the ceiling in mass_budget.md (20,000 kg before the streamlined casing)
+    m: float = 21400.0                # kg, the ceiling in mass_budget.md (20,500 kg before the safety kit)
     rot: float = 1.08                 # +8 % rotating inertia
     area: float = 4.45                # m2, cockpit variant (4.1 for the original body)
     rho: float = 1.225
     cd: float = 0.52                  # design target, not measured (rev E assumed 0.30)
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.8649             # m, from mass_budget.md
+    h_cog: float = 0.8828             # m, from mass_budget.md
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15

@@ -4,15 +4,16 @@ A first paper estimate of the heat on one run and the air the [casing](CASING.md
 
 ## The short version
 
-- **No radiators and no large cooling openings.** The run is under six minutes, so the waste heat can go into the water on its way to the boilers, or sit in the metal until the vehicle has stopped.
+- **No radiators and no large cooling openings.** The burners are lit for only about five minutes, so the waste heat can go into the water on its way to the boilers, or sit in the metal until the vehicle has stopped.
 - **What has been added:** an oil cooler for the starting clutch and gearbox, cooled by that water; warm water to heat the LPG vaporiser; a steady stream of fresh air through the plant space and the cab; the turbine exhaust, out through the canopy; and heat shields, liners and lagging.
 - **On paper the brake discs soak up one stop** by themselves, then need about half an hour to cool.
+- **The floor above the discs** would reach about 60 to 80 °C with nothing added. Suggested: a thin aerogel blanket on it and fans once stopped ([options compared](#keeping-the-heat-off-the-floor)).
 - **The roof behind the flues** gets too hot for ordinary carbon fibre. Heat-proof carbon and a small metal plate would fit well within the 15 kg set aside for protecting it ([the sums](#the-roof-behind-the-flues)).
-- **It costs 253 kg**, end cap fixings included, taken from the room left for growth (9.7 % down to 8.2 %), **and about 8 seconds**: 170 mph on flat track after 267 s instead of 260 s. Both are in the published figures.
+- **It costs 253 kg**, end cap fixings included, which came out of the room left for growth (9.7 % down to 8.2 %; the [safety kit](SAFETY.md) and the 21.4 t ceiling since leave 8.6 %), **and about 9 seconds**: 170 mph on flat track after 286 s instead of 277 s. Both are in the published figures.
 
 ## Where the heat goes
 
-![Heat on one run by source: brake discs 45 MJ, drive-train losses 26 MJ, starting clutch 9.5 MJ, hot surfaces 8.4 MJ](renders/cooling/Steam170_PWR_heat.png)
+![Heat on one run by source: brake discs 48 MJ, drive-train losses 28 MJ, starting clutch 9.9 MJ, hot surfaces 9.0 MJ](renders/cooling/Steam170_PWR_heat.png)
 
 *The heat that has to be dealt with on one run. Half of the drive-train losses are assumed to be in the oil-cooled boxes and half in the axle drives.*
 
@@ -20,15 +21,15 @@ Far more heat leaves by itself and is not in the picture: about 4.5 MW in the tu
 
 ## Starting clutch and gearbox
 
-The clutch turns 9.5 MJ into heat in the first 34 seconds, at up to 550 kW. Its 80 kg of plates alone would rise by about 240 °C ([risk register](engineering_challenges.md#3-gear-ratio-selection-and-start-up-clutch)).
+The clutch turns 9.9 MJ into heat in the first 35 seconds, at up to 550 kW. Its 80 kg of plates alone would rise by about 250 °C ([risk register](engineering_challenges.md#3-gear-ratio-selection-and-start-up-clutch)).
 
 The proposal is a **wet clutch**, with oil pumped through the plates, sharing its oil with the reduction gearbox. The oil passes the heat to the feed water in a small cooler between the tank and the feed pumps, where the pressure is low. Assumed: 50 kg of oil, 3 kg/s through the clutch, and a cooler that passes 120 kW across a 40 °C difference.
 
 | One run | Hottest clutch plates | Hottest oil |
 |---|---:|---:|
-| Cooler working | 145 °C | 91 °C |
-| Half as much oil | 152 °C | 102 °C |
-| **Cooler failed** | **218 °C** | **221 °C** |
+| Cooler working | 147 °C | 92 °C |
+| Half as much oil | 154 °C | 103 °C |
+| **Cooler failed** | **228 °C** | **231 °C** |
 
 These are averages through the plates and the oil; the rubbing faces run hotter.
 
@@ -39,9 +40,45 @@ These are averages through the plates and the oil; the rubbing faces run hotter.
 
 ## Brakes
 
-Eight discs take 45 MJ in a stop from 175 mph, which would raise them to about 270 °C if none of the heat escaped, or about 320 °C if the parachute failed ([risk register](engineering_challenges.md#73-brake-energy-at-175-mph)). The stop lasts a minute and a half at most, so air would carry little away during it. The skirts that box in the bogies matter more **afterwards**: with an assumed cooling rate, a disc takes about 30 minutes to fall to 100 °C in still air, or about 10 with a fan on it. These are averages through the disc. The rubbing faces run hotter, and a proper thermal model is still needed.
+Eight discs take 48 MJ in a stop from 175 mph, which would raise them to about 290 °C if none of the heat escaped, or about 340 °C if the parachute failed ([risk register](engineering_challenges.md#73-brake-energy-at-175-mph)). The stop lasts a minute and a half at most, so air would carry little away during it. The skirts that box in the bogies matter more **afterwards**: with an assumed cooling rate, a disc takes about 30 minutes to fall to 100 °C in still air, or about 10 with a fan on it. These are averages through the disc. The rubbing faces run hotter, and a proper thermal model is still needed.
 
-A heat shield is allowed for under the floor above each bogie. How hot that floor gets has not been worked out.
+The weights allow 30 kg for heat protection at the floor over the bogies. What could fill it is compared below.
+
+### Keeping the heat off the floor
+
+Above each bogie the steel floor carries the crew at the front, and the fuel tank, vaporiser and batteries at the rear, 22 cm above the discs. With nothing added, a first estimate puts the floor above an axle at **about 60 to 80 °C** after a stop with the parachute failed. Batteries and gas tanks are better kept below about 50 °C (general knowledge), so something is worth fitting.
+
+Real asbestos [has been banned](https://www.gov.uk/chemical-risks-to-human-health/asbestos) in Great Britain since 1999, but an insulated floor is practical with modern materials:
+
+- **Silicate wool** (alkaline earth silicate) is the nearest thing to an asbestos blanket. A maker states that it is [not classed as a cause of cancer](https://www.alkegen.com/wp-content/uploads/2025/10/Insulfrax-RTW250-Blanket_A-5633_081125_FINAL.pdf).
+- **Aerogel blanket** conducts about half as much heat ([0.028](https://www.aerogel.com/wp-content/uploads/2021/06/Pyrogel_XTF_Datasheet_English_v5.1.pdf) against [0.06 W/(m·K)](https://alkegen.com/wp-content/uploads/product_Info_north%20america/Insulfrax/Insulfrax%20T%20Blanket_A-5256_0723.pdf) at 200 °C), so it can be much thinner.
+- **Refractory ceramic fibre** would also work, but is left out: [HSE guidance](https://www.hse.gov.uk/foi/internalops/ocs/200-299/267_3v2.htm) treats most of it as a cancer risk.
+- A **bright metal sheet** with an air gap uses no fibre at all, and throws the radiant heat back. A train builder's [patent](https://patents.google.com/patent/CA3027770A1/en) puts a screen of metal and insulation above a bogie, against fire.
+
+The hottest that the surface under the equipment gets, above an axle:
+
+| Option | Warm air escapes | Warm air trapped | Worse than assumed | The same, with fans | kg |
+|---|---:|---:|---:|---:|---:|
+| Nothing added | 61 °C | 80 °C | 126 °C | 75 °C | 0 |
+| **10 mm aerogel on top of the floor** | 42 °C | 49 °C | 67 °C | 44 °C | 33 |
+| Bright sheet under the floor, 25 mm gap | 38 °C | 48 °C | 72 °C | 43 °C | 31 |
+| 25 mm silicate wool under the floor | 35 °C | 40 °C | 52 °C | 36 °C | 42 |
+| 10 mm aerogel under the floor | 35 °C | 41 °C | 56 °C | 37 °C | 33 |
+| Sheet, gap and wool under the floor | 33 °C | 37 °C | 46 °C | 34 °C | 74 |
+
+*Weights are for 8 m², over the four axles. The air under the floor is assumed to start near 85 °C if it escapes and 180 °C if it is trapped. "Worse than assumed" takes a floor half as thick and the air under it nearly as hot as the discs. The fans stand on the ground and go under each bogie three minutes after the stop.*
+
+![Side view of one brake disc under the floor: a thin blanket on top of the floor, or a bright sheet under it, with a fan on the ground](renders/cooling/Steam170_PWR_floor.png)
+
+**Suggested: the thin aerogel blanket on top of the floor, and fans once the vehicle has stopped.**
+
+- Layers under the floor come out a few degrees cooler. But anything hung there is in the space the bogie moves in, and meets water, flying stones and gearbox oil, and an oil-soaked blanket near brakes is a fire risk.
+- Everything on that part of the floor stands at least 2 cm above it, so 10 mm fits. It needs gaps round the mountings, which will carry some heat.
+- At about 33 kg it is close to the 30 kg already in the weights, so no published figure changes.
+- The steel floor itself then runs warmer, about 60 to 85 °C, so nothing that minds heat should be fixed under it.
+- The fans also bring the discs down to 100 °C in about 10 minutes instead of 30.
+
+This is an estimate for one spot, with several assumed figures (the script lists them), nothing counted as being in the way of the discs' heat, and no test behind it. Heating a mock-up of one axle would settle it. Nothing here is designed.
 
 ### Brake drums, after McLaren's 2025 Formula 1 car
 
@@ -49,21 +86,21 @@ McLaren boxed the rear brakes of its 2025 car into drums, split the incoming air
 
 ![Side view of one brake disc as drawn now, with heat rising to the floor above, and inside a drum with split streams of cooling air](renders/cooling/Steam170_PWR_brake_drum.png)
 
-**Why it suits this vehicle.** There are no tyres to protect, but the discs have worse neighbours. Each is 5 cm from an axle gearbox, and 22 cm under a floor that carries the crew at the front, and the fuel tank, vaporiser and batteries at the rear. Just after a stop the four discs of one bogie give off about 15 kW, and nothing steers it away.
+**Why it suits this vehicle.** There are no tyres to protect, but the discs have worse neighbours. Each is 5 cm from an axle gearbox, and 22 cm under a floor that carries the crew at the front, and the fuel tank, vaporiser and batteries at the rear. Just after a stop the four discs of one bogie give off about 16 kW, and nothing steers it away.
 
 | Hottest disc, stop from 175 mph | Open disc | In a drum |
 |---|---:|---:|
-| Parachute works | 263 °C | 245 °C (229 to 253) |
-| Parachute fails | 309 °C | 283 °C (262 to 295) |
+| Parachute works | 276 °C | 257 °C (241 to 266) |
+| Parachute fails | 324 °C | 296 °C (274 to 308) |
 
-Both columns count some assumed cooling during the stop, so they are below the 272 and 322 °C used elsewhere. The figures in brackets are for drum cooling stronger or weaker than assumed.
+Both columns count some assumed cooling during the stop, so they are below the 286 and 338 °C used elsewhere. The figures in brackets are for drum cooling stronger or weaker than assumed.
 
 - **The cooling gain is small**, about 20 °C, because a stop is too short for air to do much. The reason to do it is to steer the heat away from the floor.
-- **One change from McLaren's design is needed.** Their intake is always open. Eight like it would add 400 N at 170 mph, more than all the thrust to spare, and flat track would top out at 169.4 mph. So ours has a shutter that opens when the brakes go on.
+- **One change from McLaren's design is needed.** Their intake is always open. Eight like it would add 400 N at 170 mph, more than all the thrust to spare, and flat track would top out at 169.1 mph. So ours has a shutter that opens when the brakes go on.
 - **At a standstill a drum holds the heat in**, so a blower has to be plugged in once it stops. That can be equipment on the ground.
 - **Catches:** the drums hide the discs and pads from inspection, reach to within about 10 cm of the rail so they must not be able to come loose, and add about 60 kg (assumed), partly on the axles.
 
-This is an idea on the list, not part of the design. A single run does not need it: the discs take the stop without cooling, and half an hour to cool afterwards is acceptable. It is not designed, and is in none of the figures elsewhere in this study.
+This is an idea on the list, not part of the design. For protecting the floor alone, the blanket above is simpler. A single run does not need the drums: the discs take the stop without cooling, and half an hour to cool afterwards is acceptable. It is not designed, and is in none of the figures elsewhere in this study.
 
 ## Plant space, gas and the cab
 
@@ -123,21 +160,21 @@ The flues, exhaust and burner grilles have been run in the airflow model ([wind 
 | Cab fresh air fans and ducts | 10 |
 | Battery cooling fans | 4 |
 | *Cooling and ventilation* | *168* |
-| Heat shields under the floor over the bogies | 30 |
+| Heat insulation on the floor over the bogies | 30 |
 | Metal liners round the flue outlets | 6 |
 | Heat barrier on the roof behind the outlets | 15 |
 | Lagging on the cab bulkhead | 10 |
 | End cap latches and locating pins | 24 |
 | **Total** | **253** |
 
-The weight comes out of the room left for growth, with the 20.5 t ceiling unchanged: the allowance goes from 1,809 kg (9.7 %) to 1,550 kg (8.2 %), and the ballast plug from 39 to 45 kg. The pumps moved 0.34 m back to keep the balance ([mass budget](mass_budget.md)).
+The weight came out of the room left for growth, with the ceiling, then 20.5 t, unchanged: the allowance went from 1,809 kg (9.7 %) to 1,550 kg (8.2 %), and the ballast plug from 39 to 45 kg. The pumps moved 0.34 m back to keep the balance. The [safety kit](SAFETY.md) has since moved them again and raised the ceiling to 21.4 t ([mass budget](mass_budget.md)).
 
-The plant-space and cab air make 53 N of drag together, which takes the thrust to spare at 170 mph on flat track from 389 N to 336 N.
+The plant-space and cab air make 53 N of drag together, which takes the thrust to spare at 170 mph on flat track from 349 N to 296 N.
 
 | Time and distance to 170 mph | Without that air | As published |
 |---|---|---|
-| Flat track | 259.7 s, 14.90 km | 267.4 s, 15.47 km |
-| Down the bank | 193.1 s, 10.09 km | 195.0 s, 10.22 km |
+| Flat track | 277.0 s, 15.98 km | 286.1 s, 16.66 km |
+| Down the bank | 201.3 s, 10.50 km | 203.3 s, 10.64 km |
 
 ## Future improvement, not counted
 
@@ -148,7 +185,7 @@ If the flues and the turbine exhaust pointed backwards instead of up, their jets
 - Everything added is an allowance. No cooler, pump, fan, duct, liner, shield or latch is chosen or designed, and the water pipes to the vaporiser, the wiring and the drain holes are not drawn.
 - At speed the airflow model found no flue gas or steam getting into the burners' intakes. Standing still they could draw it back in; that has not been studied. The jets also rise towards any overhead wires.
 - The plant-space temperature is one rough figure for the whole space.
-- How hot the floor above each bogie gets from the brake discs after a stop is not worked out.
+- The floor above each bogie has only a one-spot estimate, with assumed air temperatures under it. Nothing is tested, and no blanket is chosen.
 - The cooler adds resistance on the feed pumps' inlet, and whether the pumps can take that is not checked.
 - Warm-up, waiting with the boilers lit, hot weather, a quick second run, and heat soaking into the casing after shutdown are not covered.
 - The roof sums rest on assumed figures for how heat passes in and out. No plate, panel or joint is designed.
@@ -156,7 +193,7 @@ If the flues and the turbine exhaust pointed backwards instead of up, their jets
 ## To reproduce
 
 ```
-python cooling_study.py --chart renders/cooling/Steam170_PWR_heat.png --drum-picture renders/cooling/Steam170_PWR_brake_drum.png
+python cooling_study.py --chart renders/cooling/Steam170_PWR_heat.png --drum-picture renders/cooling/Steam170_PWR_brake_drum.png --floor-picture renders/cooling/Steam170_PWR_floor.png
 python roof_study.py --still RUN_still --yaw RUN_yaw --picture renders/cooling/Steam170_PWR_roof.png
 ```
 

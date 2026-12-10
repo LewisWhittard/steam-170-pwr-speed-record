@@ -2,7 +2,8 @@
 
 How much feedwater a run needs at the casing's drag and at worse drags, what carrying less of it would free,
 how wrong the drag could be before the 126 mph and 170 mph claims fail, and where the casing's weight went
-when the water was kept (the ceiling grew from 20 t to 20.5 t).  It runs stoke_bank_sim.py unchanged (numpy and
+when the water was kept (the ceiling grew from 20 t to 20.5 t,
+and later to 21.4 t for the safety kit).  It runs stoke_bank_sim.py unchanged (numpy and
 scipy only) and writes nothing.
 
     python casing_water.py
@@ -24,13 +25,16 @@ WATER_NOW = 1200.0          # kg carried by the published design
 FUEL_NOW = 130.0            # kg of Bio-LPG carried by the published design
 GOV_MPH = 175.0             # speed governor, as in the published figures
 TIMED_M = 402.0             # timed section after 170 mph, as in the published figures
-MASS = 20500.0              # kg, the ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
+MASS = 21400.0              # kg, the ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
+CEILING_CASING = 20500.0    # kg, the ceiling from the casing until the safety kit
 CEILING_BEFORE = 20000.0    # kg, the ceiling in mass_budget.md before the casing
 CALC_KG = 18149.0           # calculated mass without contingency (mass_budget.md before the casing)
 CONTINGENCY_BEFORE = 0.10   # growth allowance in mass_budget.md before the casing
 CONTINGENCY_CASING = 0.097  # growth allowance with the casing, before the cooling kit
 KIT_KG = 253.0              # kg of cooling kit, heat protection and end cap fixings added since (mass_budget.md)
-CONTINGENCY_NOW = 0.082     # growth allowance now (steam170_cad.py)
+CONTINGENCY_COOLING = 0.082 # growth allowance after the cooling kit
+SAFETY_KG = 760.0           # kg of safety kit added after that (mass_budget.md)
+CONTINGENCY_NOW = 0.086     # growth allowance now (steam170_cad.py)
 BALLAST_BEFORE = 36.0       # kg of lead ballast in mass_budget.md before the casing
 SKIN_PICK_KG_M2 = 14.0      # kg/m2 carried in the budget: the middle of the 8 to 20 range
 
@@ -122,8 +126,8 @@ def main() -> int:
     pub = res[("old floor", True)]
     print(f"   Check against the published figures (Cd 0.52, {MASS / 1000:g} t): to 170 mph "
           f"{res[('old floor', False)]['e170']['water']:.0f} kg down the bank and {pub['e170']['water']:.0f} kg flat "
-          f"(published 332 and 455); whole run down the bank "
-          f"{res[('old floor', False)]['whole']['water']:.0f} kg (published 592).\n")
+          f"(published 346 and 486); whole run down the bank "
+          f"{res[('old floor', False)]['whole']['water']:.0f} kg (published 598).\n")
 
     exp_flat = res[("casing as measured", True)]["timed"]["water"]
     pub_flat = pub["timed"]["water"]
@@ -198,23 +202,27 @@ def main() -> int:
           f"{CONTINGENCY_BEFORE * CALC_KG:.0f} kg + ballast {BALLAST_BEFORE:.0f} kg = {CEILING_BEFORE:.0f} kg; room under "
           f"the ceiling {room_before:.0f} kg ({room_before / CALC_KG:.1%} of the calculated mass).")
     print(f"   skin        added    calculated   room under {CEILING_BEFORE / 1000:g} t          "
-          f"room under {MASS / 1000:g} t          vehicle mass at a {CONTINGENCY_BEFORE:.0%} allowance")
+          f"room under {CEILING_CASING / 1000:g} t          vehicle mass at a {CONTINGENCY_BEFORE:.0%} allowance")
     for k in (SKIN_KG_M2[0], SKIN_PICK_KG_M2, SKIN_KG_M2[1]):
         add = k * ADDED_SKIN_M2
         calc = CALC_KG + add
-        r0, r1 = CEILING_BEFORE - calc, MASS - calc
+        r0, r1 = CEILING_BEFORE - calc, CEILING_CASING - calc
         print(f"   {k:4.0f} kg/m2  {add:5.0f} kg  {calc:7.0f} kg   {r0:6.0f} kg ({r0 / calc:4.1%})        "
               f"{r1:6.0f} kg ({r1 / calc:4.1%})        {calc * (1 + CONTINGENCY_BEFORE):7.0f} kg")
     calc_now = CALC_KG + skin_pick
     cont_now, cont_held = CONTINGENCY_CASING * calc_now, 0.07 * calc_now
     print(f"   Carried in the budget: {SKIN_PICK_KG_M2:.0f} kg/m2 = {skin_pick:.0f} kg (calculated {calc_now:.0f} kg).  "
           f"Held at {CEILING_BEFORE / 1000:g} t, the contingency would have been 7 % ({cont_held:.0f} kg) with "
-          f"{CEILING_BEFORE - calc_now - cont_held:.0f} kg of ballast; at {MASS / 1000:g} t it was {CONTINGENCY_CASING:.1%} "
-          f"({cont_now:.0f} kg) with {MASS - calc_now - cont_now:.0f} kg of ballast.")
+          f"{CEILING_BEFORE - calc_now - cont_held:.0f} kg of ballast; at {CEILING_CASING / 1000:g} t it was "
+          f"{CONTINGENCY_CASING:.1%} ({cont_now:.0f} kg) with {CEILING_CASING - calc_now - cont_now:.0f} kg of ballast.")
     calc_kit = calc_now + KIT_KG
     print(f"   Since then the cooling kit and end cap fixings added {KIT_KG:.0f} kg (calculated {calc_kit:.0f} kg): the "
-          f"allowance is now {CONTINGENCY_NOW:.1%} ({CONTINGENCY_NOW * calc_kit:.0f} kg) with "
-          f"{MASS - calc_kit * (1 + CONTINGENCY_NOW):.0f} kg of ballast.")
+          f"allowance was then {CONTINGENCY_COOLING:.1%} ({CONTINGENCY_COOLING * calc_kit:.0f} kg) with "
+          f"{CEILING_CASING - calc_kit * (1 + CONTINGENCY_COOLING):.0f} kg of ballast.")
+    calc_safe = calc_kit + SAFETY_KG
+    print(f"   Then the safety kit added {SAFETY_KG:.0f} kg (calculated {calc_safe:.0f} kg) and the ceiling went to "
+          f"{MASS / 1000:g} t: the allowance is now {CONTINGENCY_NOW:.1%} ({CONTINGENCY_NOW * calc_safe:.0f} kg) with "
+          f"{MASS - calc_safe * (1 + CONTINGENCY_NOW):.0f} kg of ballast.")
     print(f"   What the extra {MASS - CEILING_BEFORE:.0f} kg costs (Cd 0.52, the design basis):")
     for label, mass in (("before", CEILING_BEFORE), ("now", MASS)):
         print(f"   {mass / 1000:4.1f} t, {label:<6} CdA {OLD_FLOOR_CD * AREA:4.2f} (Cd {OLD_FLOOR_CD:.2f}) {mass:6.0f} kg | "

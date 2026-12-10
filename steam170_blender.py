@@ -113,6 +113,9 @@ PALETTE = {
     "airduct": (0.55, 0.75, 0.85), "flue": (0.40, 0.32, 0.30), "vaporiser": (0.45, 0.75, 0.30),
     "grille": (0.12, 0.12, 0.13), "divider": (0.45, 0.08, 0.08), "relpanel": (0.95, 0.50, 0.05),
     "relhatch": (0.95, 0.50, 0.05), "gas": (0.95, 0.85, 0.10),
+    "hoop": (0.82, 0.18, 0.18), "headrest": (0.82, 0.18, 0.18), "breathair": (0.85, 0.10, 0.10),
+    "guide": (0.82, 0.18, 0.18), "sensor": (0.20, 0.65, 0.35), "autostop": (0.20, 0.65, 0.35),
+    "protect": (0.40, 0.50, 0.65), "recorder": (0.95, 0.45, 0.05), "burst": (0.55, 0.12, 0.10),
 }
 # metallic factor per class (everything else is non-metallic)
 METALLIC = {"buffers": 0.9, "bogie": 0.9, "chassis": 0.9, "driveline": 0.9, "gearbox": 0.9, "clutch": 0.9,
@@ -139,7 +142,8 @@ def classify(name: str) -> str:
         return "bogie"                                  # dark steel draw hook
     for key in ("boiler", "tank", "ballast", "turbine", "gearbox", "clutch", "lpg", "cab", "crew", "crush",
                 "bulkhead", "firesys", "chute", "vent", "hatch", "casing", "burner", "coilsh", "coilev", "coileco",
-                "fan", "airduct", "flue", "vaporiser", "grille", "divider", "relpanel", "relhatch", "gas"):
+                "fan", "airduct", "flue", "vaporiser", "grille", "divider", "relpanel", "relhatch", "gas",
+                "hoop", "headrest", "breathair", "guide", "sensor", "autostop", "protect", "recorder", "burst"):
         if n.startswith(key):
             return key
     if n.startswith(("headstock", "step", "deck", "girder", "rung")):

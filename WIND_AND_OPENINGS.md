@@ -5,7 +5,7 @@ First estimates of what the drag runs on the [casing](CASING.md) left out: wind 
 ## The short version
 
 - **Wind decides the day.** At the 0.52 drag target, a headwind of 3 mph takes all the thrust to spare on level track, and a side wind adds drag too. A record run needs calm air or a following wind, unless the casing proves as good as simulated.
-- **A side wind does not look like tipping it over.** With a 46 mph wind across the track, the upwind wheels of the worse bogie lose 36 % of their load, against a usual approval limit of 90 %.
+- **A side wind does not look like tipping it over.** With a 46 mph wind across the track, the upwind wheels of the worse bogie lose 34 % of their load, against a usual approval limit of 90 %.
 - **The open outlets cost no drag that the model can see,** and at speed the burner air intakes took in no flue gas or steam.
 - **The roof behind the outlets gets too hot for ordinary carbon fibre,** back to about 3 m behind the middle. [Heat-proof carbon and a small metal plate](COOLING.md#the-roof-behind-the-flues) would deal with it within the weight set aside.
 - **Each end cap needs fixings for about 52 kN:** six latches of about 10 kN each.
@@ -14,25 +14,25 @@ First estimates of what the drag runs on the [casing](CASING.md) left out: wind 
 
 | Wind | To 170 mph, level track | To 170 mph, down the bank |
 |---|---|---|
-| 3 m/s from behind | 211.7 s, 11.43 km | 176.1 s, 8.91 km |
-| Still air (the published figures) | 267.4 s, 15.47 km | 195.0 s, 10.22 km |
-| 1 m/s headwind | 324.3 s, 19.69 km | 203.9 s, 10.84 km |
-| 3 m/s headwind | not reached (peaks at 167.9 mph) | 229.5 s, 12.66 km |
-| 5 m/s headwind | not reached (peaks at 165.5 mph) | 288.6 s, 16.98 km |
+| 3 m/s from behind | 223.2 s, 12.09 km | 183.6 s, 9.29 km |
+| Still air (the published figures) | 286.1 s, 16.66 km | 203.3 s, 10.64 km |
+| 1 m/s headwind | 362.0 s, 22.31 km | 212.4 s, 11.28 km |
+| 3 m/s headwind | not reached (peaks at 167.7 mph) | 239.0 s, 13.17 km |
+| 5 m/s headwind | not reached (peaks at 165.2 mph) | 299.8 s, 17.62 km |
 
-At the 0.52 drag target, **a headwind of 1.5 m/s (3 mph) takes all the thrust to spare on level track**, and 5.9 m/s (13 mph) does so down the bank. If the casing really does as well as the airflow model says (Cd 0.28), it would take 29 m/s (65 mph). So on paper a record run needs a calm day or a following wind, unless the casing proves as good as simulated. What a record body allows by way of wind was not looked up.
+At the 0.52 drag target, **a headwind of 1.3 m/s (3 mph) takes all the thrust to spare on level track**, and 5.9 m/s (13 mph) does so down the bank. If the casing really does as well as the airflow model says (Cd 0.28), it would take 29 m/s (65 mph). So on paper a record run needs a calm day or a following wind, unless the casing proves as good as simulated. What a record body allows by way of wind was not looked up.
 
 ## Panel joints and cap joints
 
 The airflow model's skin is smooth. A real casing has joints: assume 8 panel joints and the 2 cap joints, 74 m of joint across the airflow. A step of 1 mm facing forwards round every one would add at most 0.074 m² of drag area, or about 0.025 m² once the slowed air next to the skin is allowed for.
 
-| Allowance for steps and sealed gaps (assumed) | Drag area | Drag at 170 mph | Share of the 336 N to spare on level track |
+| Allowance for steps and sealed gaps (assumed) | Drag area | Drag at 170 mph | Share of the 296 N to spare on level track |
 |---|---:|---:|---:|
-| Low | 0.02 m² | 71 N | 21 % |
-| **Carried** | **0.05 m²** | **177 N** | **53 %** |
-| High | 0.15 m² | 531 N | 158 % |
+| Low | 0.02 m² | 71 N | 24 % |
+| **Carried** | **0.05 m²** | **177 N** | **60 %** |
+| High | 0.15 m² | 531 N | 179 % |
 
-It is not added to the published speeds: the 2.31 m² they use is a target that has to cover it, and the airflow model's 1.24 m² leaves room. But if the real shape only just meets the target, the joints would take about half of what is left. So they need to be sealed and flush to within about a millimetre.
+It is not added to the published speeds: the 2.31 m² they use is a target that has to cover it, and the airflow model's 1.24 m² leaves room. But if the real shape only just meets the target, the joints would take more than half of what is left. So they need to be sealed and flush to within about a millimetre.
 
 ## End cap fixings
 
@@ -46,6 +46,8 @@ A cap that came loose at 170 mph could derail the vehicle. The weights now allow
 | Total | 17.4 kN | 16.7 kN |
 | Times 3 for safety | 52 kN | 50 kN |
 | **For each of 6 latches, with one left undone** | **10.4 kN** | **10.0 kN** |
+
+These leave out the [crush nose](REAR_CAB.md#the-crush-nose-instead) now inside the front cap, which is meant to bolt to the chassis by a mounting of its own. If the cap's latches had to hold its 220 kg as well, the front cap's knock would be about 10 kN instead of 3.6 kN, and each latch about 14 kN.
 
 In still air the model has the front cap pushed on to the vehicle and the rear one pulled off it, each by about 1 kN. The side wind pushes the front cap sideways with about 4.5 kN, so locating pins have to take that. No latch is chosen, and the 24 kg has not been checked against real ones.
 
@@ -72,19 +74,19 @@ Common carbon-fibre resins soften somewhere around 120 to 180 °C. In still air 
 
 One further run took the whole vehicle at 170 mph with a 20.4 m/s (46 mph) wind straight across the track, so the air meets it 15° off the nose. Figures for other wind speeds are drawn as straight lines between this run and the still-air one.
 
-![Chart of the load lost from the upwind wheels of the worse bogie against side wind speed: 36 % at 20 m/s, reaching the 90 % limit only at about 44 m/s](renders/wind/Steam170_PWR_crosswind.png)
+![Chart of the load lost from the upwind wheels of the worse bogie against side wind speed: 34 % at 20 m/s, reaching the 90 % limit only at about 45 m/s](renders/wind/Steam170_PWR_crosswind.png)
 
 | At 170 mph with a 46 mph side wind | |
 |---|---:|
 | Sideways force | 14.7 kN |
-| Upward lift (1.9 kN in still air) | 21.9 kN, about 11 % of the weight |
-| Load lost from the upwind wheels: front bogie | 36 % |
+| Upward lift (1.9 kN in still air) | 21.9 kN, about 10 % of the weight |
+| Load lost from the upwind wheels: front bogie | 34 % |
 | Load lost from the upwind wheels: rear bogie | 5 % |
 | Extra drag along the track | 1.6 kN |
 
-**Staying on the track.** The usual approval limit is that the upwind wheels keep at least a tenth of their load, that is, lose no more than 90 % ([as described in a study for a new British high-speed line](https://learninglegacy.hs2.org.uk/document/an-automated-digital-method-for-the-assessment-of-crosswind-safety-for-the-hs2-route/); the standard itself was not read). Carried past the run, the straight line reaches that at about 44 m/s (98 mph): a guide only. This is a steady-wind sum. It leaves out gusts, curves, track faults, the body leaning on its springs and [bogie hunting](engineering_challenges.md#1-high-speed-bogie-hunting-at-51-t-axle-load-and-22-m-wheelbase), all of which a real assessment would include.
+**Staying on the track.** The usual approval limit is that the upwind wheels keep at least a tenth of their load, that is, lose no more than 90 % ([as described in a study for a new British high-speed line](https://learninglegacy.hs2.org.uk/document/an-automated-digital-method-for-the-assessment-of-crosswind-safety-for-the-hs2-route/); the standard itself was not read). Carried past the run, the straight line reaches that at about 45 m/s (101 mph): a guide only. This is a steady-wind sum. It leaves out gusts, curves, track faults, the body leaning on its springs and [bogie hunting](engineering_challenges.md#1-high-speed-bogie-hunting-at-54-t-axle-load-and-22-m-wheelbase), all of which a real assessment would include.
 
-**Speed.** The side wind's extra 1.6 kN of drag is far more than the 336 N to spare on level track, and more than the 1,341 N down the bank. Lighter winds were not run. A straight line gives about 300 N at 5 m/s (11 mph), which is probably high, since drag usually rises slowly at first.
+**Speed.** The side wind's extra 1.6 kN of drag is far more than the 296 N to spare on level track, and more than the 1,346 N down the bank. Lighter winds were not run. A straight line gives about 300 N at 5 m/s (11 mph), which is probably high, since drag usually rises slowly at first.
 
 ## How far to trust it
 
