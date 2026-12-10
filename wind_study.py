@@ -83,7 +83,7 @@ def run_to_170(headwind, flat, cd=S.Params.cd):
 
 
 def along_the_track():
-    print("\n1. Wind along the track (20.5 t; + is a headwind, - a following wind)")
+    print(f"\n1. Wind along the track ({C.OPERATING_MASS / 1000:g} t; + is a headwind, - a following wind)")
     print(f"   thrust to spare at 170 mph in still air: {spare_n(0.0, 0.0):.0f} N level, "
           f"{spare_n(0.0, S.Params.grade):.0f} N down the 1 in 200 bank")
     for label, cd in (("at the design drag, Cd 0.52", S.Params.cd), ("at the simulated drag, Cd 0.28", CASING_CDA / 4.45)):

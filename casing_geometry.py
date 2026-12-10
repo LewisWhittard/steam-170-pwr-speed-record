@@ -407,6 +407,26 @@ def chute_position(variant):
     return dict(fits=bool(fits), centre_x=round((x0 + x1) / 2, 3), centre_z=round((z0 + z1) / 2, 3))
 
 
+def check_crush_nose(variant):
+    """The crush nose, as the main CAD places it ahead of the headstock: is it inside the front end cap, with 20 mm
+    to spare above and below and clear of the rounded corners?"""
+    st = STATIONS[variant]
+    fits = True
+    for s in cad.SOLIDS:
+        if not s.name.startswith("crush_nose"):
+            continue
+        x0, x1, y0, y1, z0, z1 = s.aabb
+        ym = max(abs(y0), abs(y1))
+        for x in linspace(x0, x1, 25):
+            b = at(st, x)
+            if b is None:
+                fits = False
+                continue
+            _, w, t, bottom, rt = b
+            fits = fits and z0 >= bottom + cad.CLR and _under_roof(ym, z1, w - cad.CLR, t - cad.CLR, rt - cad.CLR)
+    return bool(fits)
+
+
 def check_caps(parts, part):
     """Volume of buffer and draw hook left sticking out of the end caps, litres (0 = fully covered)."""
     skin = parts["upper"].fuse(parts["nose"]).fuse(parts["tail"])
@@ -539,6 +559,8 @@ def body_checks(variant="casing_covered"):
     chute = chute_position(variant)
     if not chute["fits"]:
         fails.append("CASING: the parachute canister does not fit inside the rear cap")
+    if variant in COVERED and not check_crush_nose(variant):
+        fails.append("CASING: the crush nose does not fit inside the front cap")
     room = check_bogie_room(variant)
     if room["min_gap_mm"] < cad.CLR * 1000.0:
         fails.append(f"CASING: {room['part']} swings to {room['min_gap_mm']:.1f} mm from the skirts on a "
@@ -618,6 +640,14 @@ def body_model(variant, assy_main, parts, lin=None, ang=None):
     put(prism_xz(front, 0.56), name="glazing_windscreen", color=dark)
     put(box(cad.HATCH_X0, cad.HATCH_X1, -0.66, 0.66, cad.CAN_Z - 0.004, cad.CAN_Z + e), name="hatch_canopy",
         color=cq.Color(0.85, 0.20, 0.15))
+    for side, s in ("P", 1.0), ("N", -1.0):             # the side exits, drawn as red frames round the side windows
+        ya, yb = sorted((s * (cad.HW_FULL - 0.002), s * (cad.HW_FULL + e)))
+        t = 0.03
+        for edge, x0, x1, z0, z1 in (("top", cad.EXIT_X0, cad.EXIT_X1, cad.EXIT_Z1 - t, cad.EXIT_Z1),
+                                     ("sill", cad.EXIT_X0, cad.EXIT_X1, cad.EXIT_Z0, cad.EXIT_Z0 + t),
+                                     ("aft", cad.EXIT_X0, cad.EXIT_X0 + t, cad.EXIT_Z0 + t, cad.EXIT_Z1 - t),
+                                     ("fore", cad.EXIT_X1 - t, cad.EXIT_X1, cad.EXIT_Z0 + t, cad.EXIT_Z1 - t)):
+            put(box(x0, x1, ya, yb, z0, z1), name=f"hatch_side_{edge}_{side}", color=cq.Color(0.85, 0.20, 0.15))
     for d in cad.DETAILS:
         if d.tag == "relhatch":
             x0, x1, y0, y1, _, _ = d.aabb

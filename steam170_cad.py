@@ -41,7 +41,7 @@ Checks that fail loudly (exit code 2, nothing is built):
   * the water tank (less its flange pockets) holds the water, and the ballast pocket holds the
     lead at 92 % fill;
   * every mass item's centre of gravity inside its host solids;
-  * longitudinal CoG within 1.5 mm of zero, bogie loads within 25 kg of half the operating mass (10,250 kg).
+  * longitudinal CoG within 1.5 mm of zero, bogie loads within 25 kg of half the operating mass (10,700 kg).
 """
 from __future__ import annotations
 
@@ -286,8 +286,8 @@ LPG_L = 0.9
 LPG_W = 1.6
 LPG_H = 0.34
 # Air brake equipment 0.4 x 1.8 x 0.4 at (+2.10, 1.25)
-ABRK_CX = 2.10
-ABRK_CZ = 1.25
+ABRK_CX = -2.64          # air brake equipment at the back, over the fire bottles (2.10 before the safety kit): it
+ABRK_CZ = 1.53           # balances the crush nose and roll hoops, and being near the gas needs a spark-proof motor
 ABRK_L = 0.4
 ABRK_W = 1.8
 ABRK_H = 0.4
@@ -298,15 +298,15 @@ BAL_W = 2.0              # spec 1.8; widened so the lead fits at 92 % fill (40 m
 BAL_Z0 = 0.225
 BAL_Z1 = 0.375
 # Instrumentation, train protection and event recorder: two racks in the cab, outboard of the crew
-INS_X0 = 2.42
+INS_X0 = 2.45            # clear of the main roll hoop
 INS_X1 = 3.32
 INS_Y0 = 0.67
 INS_Y1 = 0.97
 INS_Z0 = 1.02
-INS_Z1 = 1.42
+INS_Z1 = 1.26            # under the side exits; part of the equipment moved to the back (protect_*)
 # Cab: raised floor (floor top 1.00 m), crew in reclined bucket seats under a raised canopy
 CAB_X0 = 2.36            # cab face of the fire bulkhead
-CAB_X1 = 4.00            # front of the survival cell (footwell)
+CAB_X1 = 4.05            # front of the survival cell (footwell); 4.00 before the seats moved 6 cm forward
 CAB_HW = 1.00
 CAB_Z0 = 1.02
 CAB_Z1 = 1.46
@@ -314,14 +314,14 @@ CAB_Z1 = 1.46
 CREW_Y0 = 0.08
 CREW_Y1 = 0.64
 CREW_Z0 = 1.04           # seat surface
-CREW_B_X0 = 2.39
-CREW_B_X1 = 3.15
+CREW_B_X0 = 2.45         # seats 6 cm forward for the head restraints
+CREW_B_X1 = 3.21
 CREW_B_Z1 = 2.02
-CREW_T_X1 = 3.52
+CREW_T_X1 = 3.58
 CREW_T_Z1 = 1.49
-CREW_S_X1 = 3.84
+CREW_S_X1 = 3.90
 CREW_S_Z1 = 1.43
-CREW_F_X1 = 3.99
+CREW_F_X1 = 4.05
 CREW_F_Z1 = 1.33
 # Thermal shield (behind boilers), battery and pump/pipe lanes beside the boilers
 SHLD_X0 = -1.90
@@ -335,8 +335,8 @@ LANE_Z0 = 1.02
 LANE_Z1 = 1.20
 BATT_X0 = -2.20
 BATT_X1 = -1.60
-PUMP_X0 = -0.40          # -0.06 to 0.30 before the cooling kit: moved back 0.34 m to balance it, most of it forward
-PUMP_X1 = -0.04
+PUMP_X0 = -1.44          # -0.40 to -0.04 before the safety kit, whose weight is mostly at the front
+PUMP_X1 = -1.08
 # Cooling and ventilation (COOLING.md): space allowances, not designs.  Oil cooler and oil pump beside the reduction
 # gearbox; fans for the plant space (in at the front, out low at the back), the cab and the battery
 OILC_X0 = 0.08
@@ -359,8 +359,8 @@ PFAN_Z0 = 1.49
 PFAN_Z1 = 1.77
 CFAN_X0 = 3.40           # cab fresh air fans, outboard of the crew's legs
 CFAN_X1 = 3.70
-CFAN_Y0 = 0.70
-CFAN_Y1 = 0.90
+CFAN_Y0 = 0.75           # outboard of the front roll hoop
+CFAN_Y1 = 0.95
 CFAN_Z0 = 1.05
 CFAN_Z1 = 1.25
 BFAN_X0 = -1.58          # outside air for the battery, which sits at the warm end of the plant space
@@ -447,10 +447,62 @@ VENT_X0 = -0.10          # boiler safety-valve vent through the roof, clear of t
 VENT_X1 = 0.10
 VENT_HW = 0.08
 VENT_Z0 = 1.68
+# safety kit (SAFETY.md, F1_COCKPIT.md, REAR_CAB.md): space and weight allowances; nothing is sized or designed
+HOOP_T = 0.07            # section of the roll hoops and halo bars
+HOOP_Y0 = 0.66           # hoop legs and side bars, outboard of each seat
+HOOP_Y1 = 0.73
+HOOP_X0 = 2.36           # main roll hoop, between the fire bulkhead and the heads
+HOOP_Z1 = 2.03
+HOOPF_X0 = 3.52          # front hoop, over the knees
+HOOPF_Z1 = 1.62
+HALO_X1 = 2.95           # halo bars: level to here, then down to the front hoop
+HALO_X2 = 3.25
+HALO_HW = 0.03           # half width of the bar between the two seats
+REST_Y0 = 0.22           # head restraint behind each helmet
+REST_Y1 = 0.50
+REST_Z0 = 1.74
+REST_Z1 = 1.92
+BAIR_X0 = 2.46           # the crew's breathing air, low between the seats
+BAIR_X1 = 2.96
+BAIR_HW = 0.06
+BAIR_Z0 = 1.04
+BAIR_Z1 = 1.16
+EXIT_X0 = 2.46           # a second way out in each side of the cab, round the side window
+EXIT_X1 = 3.16
+EXIT_Z0 = 1.28
+EXIT_Z1 = 1.76
+NOSE_X1 = 5.45           # crush nose in the front end cap, from the headstock to 1.25 m ahead of it
+NOSE_X2 = 6.00
+NOSE_Y0 = 0.10           # between the draw hook and the buffers
+NOSE_Y1 = 0.60
+NOSE_Z0 = 0.70           # the back block
+NOSE_Z1 = 1.18
+NOSE_TIP_Z0 = 0.60       # the front block, lower to stay inside the cap's falling roof
+NOSE_TIP_Z1 = 0.95
+AUTO_X0 = 1.95           # automatic stop and its own battery, where the air brake equipment was
+AUTO_X1 = 2.25
+AUTO_HW = 0.30
+AUTO_Z0 = 1.05
+AUTO_Z1 = 1.30
+PROT_X0 = -3.05          # train protection equipment, moved out of the cab to the back
+PROT_X1 = -2.45
+PROT_Z0 = 1.02
+PROT_Z1 = 1.70
+REC_X0 = -4.02           # data recorder and remote driving kit in the tail, where aircraft carry their recorder
+REC_X1 = -3.88
+REC_HW = 0.30
+REC_Z0 = 1.40
+REC_Z1 = 1.55
+GUIDE_HL = 0.10          # derailment guides under the axleboxes, outboard of the rail head
+GUIDE_Y0 = 0.865
+GUIDE_Y1 = 0.895
+GUIDE_Z0 = 0.08          # clearance above the rail (assumed)
+SENSOR_HL = 0.06         # shake sensors on top of each bogie side frame
 # Mass-model constants
 G0 = 9.81
-OPERATING_MASS = 20500.0   # kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
-CONTINGENCY = 0.082        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
+OPERATING_MASS = 21400.0   # kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it,
+                           # 20,500 kg until the safety kit added 760 kg)
+CONTINGENCY = 0.086        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
                            # cooling kit and end cap fixings came out of it); ballast takes the rest
 ADHESION_MU = 0.15
 # --- PARAM BLOCK END ---
@@ -732,6 +784,39 @@ box("firesys", "equip", "FIRE_X0", "FIRE_X1", "-FIRE_HW", "FIRE_HW", "FIRE_Z0", 
 box("chute", "equip", "CHUTE_X0", "CHUTE_X1", "-CHUTE_HW", "CHUTE_HW", "CHUTE_Z0", "CHUTE_Z1")   # in the rear cap: checked against the casing
 box("vent", "equip", "VENT_X0", "VENT_X1", "-VENT_HW", "VENT_HW", "VENT_Z0", "ROOF_FULL_Z")   # pierces roof
 
+# ---- safety kit: the Formula 1 cell's hoops and halo, head restraints, the crew's air, the crush nose, and the
+#      automatic stop, train protection and recorder.  Space allowances, not designs.
+_HX1, _HFX1 = "HOOP_X0+HOOP_T", "HOOPF_X0+HOOP_T"
+box_y("hoop_main_leg", "equip", "HOOP_X0", _HX1, "HOOP_Y0", "HOOP_Y1", "CAB_Z0", "HOOP_Z1-HOOP_T", inside=True,
+      tag="hoop")
+box("hoop_main_top", "equip", "HOOP_X0", _HX1, "-HOOP_Y1", "HOOP_Y1", "HOOP_Z1-HOOP_T", "HOOP_Z1", inside=True,
+    tag="hoop")
+for _part, _x0, _x1, _z0, _z1 in (("a", _HX1, "HALO_X1", "1.98", "2.05"), ("b", "HALO_X1", "HALO_X2", "1.78", "2.05"),
+                                  ("c", "HALO_X2", "HOOPF_X0", "1.58", "1.85")):
+    box_y(f"hoop_halo_{_part}", "equip", _x0, _x1, "HOOP_Y0", "HOOP_Y1", _z0, _z1, inside=True, tag="hoop")
+    box(f"hoop_halomid_{_part}", "equip", _x0, _x1, "-HALO_HW", "HALO_HW", _z0, _z1, inside=True, tag="hoop")
+box_y("hoop_front_leg", "equip", "HOOPF_X0", _HFX1, "HOOP_Y0", "HOOP_Y1", "CAB_Z0", "HOOPF_Z1-HOOP_T", inside=True,
+      tag="hoop")
+box("hoop_front_top", "equip", "HOOPF_X0", _HFX1, "-HOOP_Y1", "HOOP_Y1", "HOOPF_Z1-HOOP_T", "HOOPF_Z1",
+    inside=True, tag="hoop")
+box_y("headrest", "equip", "HOOP_X0", _HX1, "REST_Y0", "REST_Y1", "REST_Z0", "REST_Z1", inside=True)
+box("breathair", "equip", "BAIR_X0", "BAIR_X1", "-BAIR_HW", "BAIR_HW", "BAIR_Z0", "BAIR_Z1", inside=True)
+# the crush nose is beyond the headstock, inside the front end cap: casing_geometry.py checks that it fits there
+box_y("crush_nose_a", "equip", "HALF_L+CLR", "NOSE_X1", "NOSE_Y0", "NOSE_Y1", "NOSE_Z0", "NOSE_Z1", tag="crush")
+box_y("crush_nose_b", "equip", "NOSE_X1", "NOSE_X2", "NOSE_Y0", "NOSE_Y1", "NOSE_TIP_Z0", "NOSE_TIP_Z1",
+      tag="crush")
+box("autostop", "equip", "AUTO_X0", "AUTO_X1", "-AUTO_HW", "AUTO_HW", "AUTO_Z0", "AUTO_Z1", inside=True)
+box_y("protect", "equip", "PROT_X0", "PROT_X1", "LANE_Y0", "LANE_Y1", "PROT_Z0", "PROT_Z1", inside=True)
+box("recorder", "equip", "REC_X0", "REC_X1", "-REC_HW", "REC_HW", "REC_Z0", "REC_Z1", inside=True)
+for _t, _s in (("F", 1), ("R", -1)):
+    for _k, _xa in (("in", "AXLE_IN"), ("out", "AXLE_OUT")):
+        _g = (f"{_xa}-GUIDE_HL", f"{_xa}+GUIDE_HL")
+        box_y(f"guide_{_t}_{_k}", "bogie", *(_g if _s > 0 else (_neg(_g[1]), _neg(_g[0]))), "GUIDE_Y0", "GUIDE_Y1",
+              "GUIDE_Z0", "AXLEBOX_Z0", tag="guide")
+    _g = ("BOGIE_X-SENSOR_HL", "BOGIE_X+SENSOR_HL")
+    box_y(f"sensor_{_t}", "bogie", *(_g if _s > 0 else (_neg(_g[1]), _neg(_g[0]))), "SFRAME_Y0+0.02",
+          "SFRAME_Y1-0.02", "SFRAME_Z1", "SFRAME_Z1+0.04", tag="sensor")
+
 # ---- shell parts (skirts only inside the well; the shell envelope box is keep-out checked only)
 box_y("skirt", "skirt", "-GIRD_X", "GIRD_X", "SKIRT_Y0", "SKIRT_Y1", "SKIRT_Z0", "KEEP_Z")
 box("shellenv", "shell", "-HALF_L", "HALF_L", "-HW_FULL", "HW_FULL", "KEEP_Z", "ROOF_FULL_Z")
@@ -741,7 +826,8 @@ SELF_EXEMPT = ("chassis", "buffers", "bogie", "driveline", "shell", "ref")
 GROUP_EXEMPT = (("chassis", "buffers"), ("chassis", "skirt"), ("shell", "*"), ("ref", "*"))
 BONDED_TAGS = (("sec", "deck"), ("shaft", "fd"), ("shaft", "gearbox"), ("headstock", "buf"),
                ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"),
-               ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"), ("cabfan", "cab"))
+               ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"), ("cabfan", "cab"),
+               ("hoop", "hoop"), ("hoop", "cab"), ("headrest", "cab"), ("breathair", "cab"), ("crush", "crush"))
 NOT_BODY_MOUNTED = ("bogie", "driveline", "ref")      # exempt from the bogie keep-out
 # The spec keep-out (1.557 m) uses the TREAD radius.  The flange tip is FLANGE_H further out and
 # reaches x = +/-1.215 m, which the spec's tank face (x = -1.22 m) would touch.  For these tag pairs the
@@ -1113,6 +1199,21 @@ det_y("flue_fore", "equip", "flue", "box", (_DX1, "BOIL_CX+OUTLET_L/2", _BFY0, _
 det_y("fan", "equip", "fan", "cyl", ("(FAN_X0+FAN_X1)/2", "(FAN_Z0+FAN_Z1)/2", "(FAN_Z1-FAN_Z0)/2",
                                      "FAN_Y0", "FAN_Y1"), ["fan_{y}"])
 
+# ---- halo bars as they run, and the turbine shaft lying along the vehicle, so that a burst throws pieces sideways
+_HALO = (("a", (("HOOP_X0+HOOP_T", "1.99"), ("HALO_X1", "1.99"), ("HALO_X1", "2.05"), ("2.62", "2.05"),
+                ("HOOP_X0+HOOP_T", "2.04"))),
+         ("b", (("HALO_X1", "1.99"), ("HALO_X2", "1.79"), ("HALO_X2", "1.85"), ("HALO_X1", "2.05"))),
+         ("c", (("HALO_X2", "1.79"), ("HOOPF_X0", "1.61"), ("HOOPF_X0", "1.67"), ("HALO_X2", "1.85"))))
+for _part, _pts in _HALO:
+    det_y(f"hoop_bar_{_part}", "equip", "hoop", "polyy", ("HOOP_Y0", "HOOP_Y1", _pts), [f"hoop_halo_{_part}_{{y}}"])
+    det(f"hoop_barmid_{_part}", "equip", "hoop", "polyy", ("-HALO_HW", "HALO_HW", _pts), [f"hoop_halomid_{_part}"])
+det("turbine_case", "equip", "turbine", "ecx", ("TURB_CX-0.30", "TURB_CX+0.30", "0", "TURB_CZ", "0.22", "0.22"),
+    ["turbine"])
+det("burst_ring", "equip", "burst", "ecx", ("TURB_CX-0.09", "TURB_CX+0.09", "0", "TURB_CZ", "TURB_H/2", "TURB_H/2"),
+    ["turbine"])
+det("shaft_turbine", "equip", "tshaft", "ecx", ("TURB_CX-TURB_L/2", "TURB_CX+TURB_L/2", "0", "TURB_CZ", "0.05", "0.05"),
+    ["turbine"])
+
 # ---- tank wheel-flange relief: the tank is drawn as a main block plus a face strip that is notched where the flange
 #      of the inner wheel passes (flange y band +/- CLR, z up to TANK_RELIEF_Z1).  All pieces lie inside the tank envelope.
 _RY0, _RY1 = "(WHEEL_Y0-CLR)", "(WHEEL_Y0+FLANGE_T+CLR)"
@@ -1235,7 +1336,7 @@ def check_details() -> list[str]:
 # length as fractions of stature follow a published table; the shank, trunk, head and segment mass fractions were not
 # checked against a source, and the angles, radii and eye offset are choices.  All are assumptions.  This is a space
 # check with seat and safety allowances, not an ergonomic design.
-POSTURE = dict(stature=1.88, trunk_deg=55.0, thigh_deg=18.0, foot_deg=55.0, hip_x=2.98, hip_z=1.22, ankle_z=1.10,
+POSTURE = dict(stature=1.88, trunk_deg=55.0, thigh_deg=18.0, foot_deg=55.0, hip_x=3.04, hip_z=1.22, ankle_z=1.10,
                toe=0.23, r_head=0.14, r_trunk=0.16, r_thigh=0.095, r_shank=0.07, r_foot=0.06, shoulder_w=0.53)
 
 
@@ -1494,20 +1595,20 @@ ITEMS = [
          "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
     Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
     Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
-    Item("Pumps, piping, ducting", 300, -0.22, 1.10, "steam plant", ("pump_*",)),
+    Item("Pumps, piping, ducting", 300, -1.26, 1.10, "steam plant", ("pump_*",)),
     Item("LPG tanks (190) plus fuel (130)", 320, -3.40, 1.20, "fluids", ("lpg",), mode="box"),
-    Item("Air brake equipment", 300, 2.10, 1.25, "brakes and systems", ("airbrake",), mode="box"),
-    Item("Instrumentation and train protection", 220, 2.87, 1.22, "brakes and systems", ("instr_*",), mode="box"),
+    Item("Air brake equipment", 300, -2.64, 1.53, "brakes and systems", ("airbrake",), mode="box"),
+    Item("Instrumentation", 120, 2.885, 1.14, "brakes and systems", ("instr_*",), mode="box"),
+    Item("Train protection equipment", 100, -2.75, 1.36, "brakes and systems", ("protect_*",), mode="box"),
     Item("Battery and wiring", 240, -1.90, 1.10, "brakes and systems", ("batt_*",)),
     Item("Cab structure and survival cell", 380, 3.00, 1.30, "body, shielding and cab", ("cab",)),
-    Item("Crew x2", 190, 2.98, 1.41, "crew", ("crew_*",)),
+    Item("Crew x2", 190, 3.04, 1.41, "crew", ("crew_*",)),
     # safety systems: mass allowances (judgement); none of them is designed
     Item("Crash absorbers and anti-climbers, front", 100, 4.36, 1.12, "safety systems", ("crush_F_*",), mode="box"),
     Item("Crash absorbers and anti-climbers, rear", 100, -4.36, 1.12, "safety systems", ("crush_R_*",), mode="box"),
     Item("Fire and blast bulkhead", 50, 2.33, 1.45, "safety systems", ("bulkhead*",)),
-    Item("Fire detection, suppression and breathing air", 60, -2.61, 1.16, "safety systems", ("firesys",),
-         mode="box"),
-    Item("Seats and harnesses", 40, 2.75, 1.25, "safety systems", ("crew_*",)),
+    Item("Fire detection and suppression", 40, -2.61, 1.16, "safety systems", ("firesys",), mode="box"),
+    Item("Seats and harnesses", 40, 2.81, 1.25, "safety systems", ("crew_*",)),
     Item("Turbine and clutch burst shields", 120, 1.33, 1.17, "safety systems", ("turbine", "clutch")),
     Item("Boiler relief valves, vent and trips", 30, 0.0, 1.73, "safety systems", ("boiler_*", "vent")),
     Item("Drag parachute and release", 20, -6.43, 0.80, "safety systems", ("chute",), mode="box"),
@@ -1517,20 +1618,34 @@ ITEMS = [
     Item("Gas shut-off valves, flame and gas detectors", 32, -2.08, 1.525, "safety systems", ("gasvalves",),
          mode="box"),
     Item("Sleeved gas pipes to the four burners", 10, -0.68, 1.25, "safety systems", ("gasline_*", "gasstub_*")),
+    # the safety kit (SAFETY.md): judgement allowances; nothing is sized or designed
+    Item("Roll hoops, halo bars and cell stiffening", 250, 2.90, 1.65, "safety systems", ("hoop_*",)),
+    Item("Head restraints and lift-out seat fittings", 20, 2.40, 1.80, "safety systems", ("headrest_*",)),
+    Item("Second way out: a hatch in each cab side", 20, 2.81, 1.52, "safety systems", ("shellenv",)),
+    Item("Impact-tested screen: extra over plain glass", 50, 3.67, 1.80, "safety systems", ("shellenv",)),
+    Item("Crush nose in the front end cap, with its mounting", 220, 5.34, 0.88, "safety systems",
+         ("crush_nose_*",)),
+    Item("Fire wall brought up to the aircraft standard", 20, 2.33, 1.45, "safety systems", ("bulkhead*",)),
+    Item("Crew breathing air, in the cab", 20, 2.71, 1.10, "safety systems", ("breathair",), mode="box"),
+    Item("Cab sealing, so the crew's air stays in", 10, 3.00, 1.40, "safety systems", ("cab",)),
+    Item("Bogie shake sensors, automatic stop and its own battery", 30, 2.10, 1.17, "safety systems",
+         ("autostop", "sensor_*")),
+    Item("Data recorder and remote driving kit", 40, -3.95, 1.475, "safety systems", ("recorder",), mode="box"),
+    Item("Derailment guides under the axleboxes", 100, 0.0, 0.21, "safety systems", ("guide_*",), load="split"),
     # cooling and ventilation (COOLING.md): judgement allowances; nothing is designed
     Item("Oil-to-water cooler", 25, 0.30, 0.70, "cooling and ventilation", ("oilcooler",), mode="box"),
     Item("Oil pump and motor", 20, 0.50, 0.575, "cooling and ventilation", ("oilpump",), mode="box"),
     Item("Extra oil for the clutch and gearbox", 40, 0.37, 0.50, "cooling and ventilation", ("gearbox",)),
     Item("Cooling pipes, valves and thermostat", 20, 0.30, 0.80, "cooling and ventilation",
          ("oilcooler", "oilpump", "gearbox")),
-    Item("Warm water pipes to the LPG vaporiser", 8, -1.00, 1.10, "cooling and ventilation", ("pump_*", "vaporiser")),
+    Item("Warm water pipes to the LPG vaporiser", 8, -1.60, 1.10, "cooling and ventilation", ("pump_*", "vaporiser")),
     Item("Turbine exhaust duct through the canopy", 25, 1.45, 1.775, "cooling and ventilation", ("duct",), mode="box"),
     Item("Plant-space air fans and inlets", 14, 2.11, 1.63, "cooling and ventilation", ("plantfan_*",), mode="box"),
     Item("Cab fresh air fans and ducts", 10, 3.55, 1.15, "cooling and ventilation", ("cabfan_*",), mode="box"),
     Item("Battery cooling fans", 4, -1.52, 1.11, "cooling and ventilation", ("battfan_*",), mode="box"),
     Item("Plant-space air outlets", 2, -3.975, 1.12, "cooling and ventilation", ("shellenv",)),
     # heat protection and the end caps' fixings: judgement allowances
-    Item("Heat shields under the floor over the bogies", 30, 0.0, 0.98, "body, shielding and cab", ("deck_*",)),
+    Item("Heat insulation on the floor over the bogies", 30, 0.0, 0.99, "body, shielding and cab", ("deck_*",)),
     Item("Metal liners round the flue outlets", 6, -0.51, 1.86, "body, shielding and cab", ("flue_*",)),
     Item("Heat barrier on the roof behind the outlets", 15, -2.50, 1.87, "body, shielding and cab", ("shellenv",)),
     Item("Lagging on the cab bulkhead", 10, 2.33, 1.45, "body, shielding and cab", ("bulkhead*",)),
@@ -1644,17 +1759,17 @@ def mass_report(verbose: bool = True) -> dict:
     ok_x = abs(r["x_cg"]) <= 0.0015
     half = OPERATING_MASS / 2
     ok_bog = abs(r["front"] - half) <= 25 and abs(r["rear"] - half) <= 25
-    ok_sum = (abs(r["sub_kg"] - 18905) < 1e-6 and abs(r["cont"] - 1550.21) < 1e-6
-              and abs(r["ballast"] - 44.79) < 1e-6)
+    ok_sum = (abs(r["sub_kg"] - 19665) < 1e-6 and abs(r["cont"] - 1691.19) < 1e-6
+              and abs(r["ballast"] - 43.81) < 1e-6)
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
         fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of {half:,.0f} kg")
     if not ok_sum:
         fails.append("MASS: subtotal / contingency / ballast differ from the current-design figures "
-                     "(18,905 / 1,550.2 / 44.8 kg)")
-    if not (0.76 <= r["z_cg"] <= 0.87):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast
-        fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.87 m")
+                     "(19,665 / 1,691.2 / 43.8 kg)")
+    if not (0.76 <= r["z_cg"] <= 0.89):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast, and
+        fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.89 m")   # the roll hoops higher still
     b = ballast_check(r["ballast"])
     t = tank_check()
     if b["short_92"] > 0:
@@ -1697,7 +1812,9 @@ EQUIP_COLORS = {"boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "balla
                 "relief": (0.95, 0.50, 0.05), "gasvalves": (0.95, 0.85, 0.10), "gasline": (0.95, 0.85, 0.10),
                 "gasstub": (0.95, 0.85, 0.10), "duct": (0.70, 0.72, 0.76), "oilcooler": (0.62, 0.30, 0.70),
                 "oilpump": (0.45, 0.20, 0.55), "plantfan": (0.30, 0.80, 0.75), "cabfan": (0.30, 0.80, 0.75),
-                "battfan": (0.30, 0.80, 0.75)}
+                "battfan": (0.30, 0.80, 0.75), "hoop": (0.82, 0.18, 0.18), "headrest": (0.82, 0.18, 0.18),
+                "breathair": (0.85, 0.10, 0.10), "autostop": (0.20, 0.65, 0.35), "protect": (0.40, 0.50, 0.65),
+                "recorder": (0.95, 0.45, 0.05), "guide": (0.82, 0.18, 0.18), "sensor": (0.20, 0.65, 0.35)}
 
 
 DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle": (0.55, 0.55, 0.58), "axlebox": (0.22, 0.22, 0.25),
@@ -1707,7 +1824,8 @@ DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle"
                  "deck": (0.35, 0.35, 0.40), "casing": (0.62, 0.42, 0.34), "burner": (0.15, 0.40, 0.95),
                  "coilsh": (0.85, 0.12, 0.08), "coilev": (0.95, 0.45, 0.08), "coileco": (0.95, 0.78, 0.15),
                  "fan": (0.10, 0.55, 0.60), "divider": (0.45, 0.08, 0.08), "flue": (0.40, 0.32, 0.30),
-                 "relpanel": (0.95, 0.50, 0.05), "relhatch": (0.95, 0.50, 0.05)}
+                 "relpanel": (0.95, 0.50, 0.05), "relhatch": (0.95, 0.50, 0.05), "hoop": (0.82, 0.18, 0.18),
+                 "turbine": (0.90, 0.70, 0.15), "burst": (0.55, 0.12, 0.10), "tshaft": (0.60, 0.45, 0.15)}
 
 
 def _mm(x):
@@ -1791,7 +1909,8 @@ def build_geometry(body: str = "casing"):
             continue                                     # shell is built below; replaced envelopes are drawn as details
         if s.name == "chute" and body == "legacy":
             continue                                     # the canister is in the casing's rear cap, outside the old shell
-        col = EQUIP_COLORS.get(s.tag, COLORS[s.grp]) if s.grp == "equip" else COLORS[s.grp]
+        col = (EQUIP_COLORS.get(s.tag, COLORS[s.grp]) if s.grp == "equip" or s.tag in ("guide", "sensor")
+               else COLORS[s.grp])
         add(make_envelope(s), s.name, col)
     for d in DETAILS:
         try:

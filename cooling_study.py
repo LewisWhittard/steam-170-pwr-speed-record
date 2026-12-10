@@ -17,6 +17,8 @@ import math
 import os
 from dataclasses import replace
 
+import numpy as np
+
 import boiler_sizing as B
 import steam170_cad as C
 import stoke_bank_sim as S
@@ -49,6 +51,31 @@ DISC_H_DRUM = 120.0                # ASSUMED: in a drum with air led onto it
 DISC_H_DRUM_RANGE = (80.0, 200.0)  # how far out that could be
 DRUM_KG = 60                       # ASSUMED: eight drums, their ducts and four shutters
 
+# keeping the brake heat off the floor above each bogie after a stop
+DISC_EMISS = 0.8                       # ASSUMED: how well a used disc gives off radiant heat
+PAINT_EMISS, BRIGHT_EMISS = 0.9, 0.3   # ASSUMED: painted floor; thin stainless that is no longer clean
+PLATE_M = 0.006                        # ASSUMED: steel floor plate that has to be warmed, m
+PLATE_TOP_H, PLATE_TOP_C = 5.0, 30.0   # ASSUMED: from the top of the floor, with equipment standing on it
+BAY_H = 8.0                            # W/(m2 K), ASSUMED: between the air under the floor and what it touches
+BAY_SHARES = (0.2, 0.5)                # ASSUMED: that air's rise as a share of the discs' rise, vented to trapped
+FAN_SHARE, FAN_AFTER_S = 0.05, 180.0   # ASSUMED: with ground fans under the bogie, three minutes after the stop
+GAP_H = 3.0                            # W/(m2 K), ASSUMED: air stirring across a 25 mm gap
+WOOL_K, GEL_K = 0.06, 0.028            # W/(m K) at 200 C, makers' data: silicate wool and aerogel blankets
+WOOL_RHO, GEL_RHO = 128.0, 200.0       # kg/m3, the same
+SHEET_KG_M2, FOIL_KG_M2 = 3.9, 2.1     # 0.4 mm stainless with fixings; foil wrapping and fixings for a blanket
+COVER_M2 = 8.0                         # ASSUMED: 2 m across by 1 m along over each of the four axles
+PESSIMISTIC = (0.003, 0.8)             # floor plate m and share of the discs' rise, if the above has been too kind
+WOOL, GEL = (0.025, WOOL_K, WOOL_RHO), (0.010, GEL_K, GEL_RHO)   # blankets: thickness m, W/(m K), kg/m3
+FLOOR_OPTIONS = (                      # (name, metal sheet below an air gap, blanket, blanket on top of the floor)
+    ("nothing added", False, None, False),
+    ("10 mm aerogel blanket on the floor", False, GEL, True),
+    ("under it: bright sheet, 25 mm gap", True, None, False),
+    ("under it: 25 mm silicate wool", False, WOOL, False),
+    ("under it: 10 mm aerogel", False, GEL, False),
+    ("under it: sheet, gap and wool", True, WOOL, False),
+)
+SIGMA = 5.67e-8
+
 # hot surfaces
 CASING_W_M2 = 1500.0               # ASSUMED: heat through 50 mm of lagging to an outer skin near 190 C
 OTHER_HOT_KW = 6.0                 # ASSUMED: turbine casing and steam pipes
@@ -64,12 +91,13 @@ CAB_AIR_KG_S = 0.2                 # ASSUMED: fresh air for the cab
 EXHAUST_OLD_M2 = 0.04              # the 0.2 x 0.2 m turbine exhaust drawn before, to compare with the one drawn now
 
 GROWTH_BEFORE = (1809.0, 0.097)    # growth allowance in mass_budget.md before the cooling kit: kg and share
+GROWTH_AFTER = (1550.0, 0.082)     # and after it, before the safety kit
 
 
 def added_items():
     """The kit added for cooling, ventilation, heat and the end caps, as entered in steam170_cad.py."""
     return [i for i in C.ITEMS if i.group == "cooling and ventilation"
-            or i.name.startswith(("Heat shields", "Metal liners", "Heat barrier", "Lagging", "End cap latches"))]
+            or i.name.startswith(("Heat insulation", "Metal liners", "Heat barrier", "Lagging", "End cap latches"))]
 
 
 # --------------------------------------------------------------------------- the run
@@ -283,6 +311,169 @@ def drum_picture(path):
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- the floor above a bogie
+def floor_view(step=0.05):
+    """Largest share of a floor spot's view that the bogie's four brake discs fill, from the model's dimensions.
+    Nothing in the way (gearbox, wheel, caliper) is counted, so it errs on the high side."""
+    R, wide = C.DISC_R, C.DISC_Y1 - C.DISC_Y0
+    r, a = np.meshgrid((np.arange(24) + 0.5) * R / 24, (np.arange(72) + 0.5) * 2 * np.pi / 72)
+    face_x, face_z, face_a = (r * np.cos(a)).ravel(), (r * np.sin(a)).ravel(), (r * R / 24 * 2 * np.pi / 72).ravel()
+    rim_a, rim_y = (m.ravel() for m in np.meshgrid((np.arange(72) + 0.5) * 2 * np.pi / 72,
+                                                    C.DISC_Y0 + (np.arange(4) + 0.5) * wide / 4))
+    px, py = np.meshgrid(np.arange(-1.7, 1.7001, step), np.arange(-1.1, 1.1001, step))
+    view = np.zeros_like(px)
+
+    def add(qx, qy, qz, nx, ny, nz, area):
+        dx, dy = qx[:, None, None] - px, qy[:, None, None] - py
+        dz = (qz - C.KEEP_Z)[:, None, None]                            # the floor looks straight down
+        r2 = dx * dx + dy * dy + dz * dz
+        facing = np.clip(-(nx[:, None, None] * dx + ny[:, None, None] * dy + nz[:, None, None] * dz), 0, None)
+        view[...] += (np.clip(-dz, 0, None) * facing / (np.pi * r2 * r2) * area[:, None, None]).sum(axis=0)
+
+    zero = np.zeros_like(face_x)
+    for axle in (-C.WB / 2, C.WB / 2):
+        for side in (1, -1):
+            for y, out in ((C.DISC_Y0, -1.0), (C.DISC_Y1, 1.0)):
+                add(face_x + axle, zero + side * y, C.WHEEL_R + face_z, zero, zero + side * out, zero, face_a)
+            add(R * np.cos(rim_a) + axle, side * rim_y, C.WHEEL_R + R * np.sin(rim_a), np.cos(rim_a),
+                np.zeros_like(rim_a), np.sin(rim_a), np.full_like(rim_a, R * 2 * np.pi / 72 * wide / 4))
+    return float(view.max())
+
+
+def floor_peak_c(disc_c, view, share, sheet, blanket, on_top=False, plate_m=PLATE_M, fans=False, minutes=120.0, dt=1.0):
+    """Hottest that the surface things stand over gets after a stop, C: the floor plate, or the top of a blanket
+    laid on it.  At a spot where the discs fill `view` of what the floor looks at."""
+    bm = S.BrakeModel()
+    plate_j = 7850.0 * 470.0 * plate_m                                  # J/(m2 K)
+    under = blanket is not None and not on_top                          # a blanket the discs shine on
+    face_j = 1580.0 if sheet else 0.0                                   # the 0.4 mm sheet
+    wool_j = 0.0
+    if blanket:
+        wool_j = blanket[0] * blanket[2] * 1000.0
+        plate_j += wool_j / 2
+    disc, plate, face, mid = float(disc_c), PLATE_TOP_C, PLATE_TOP_C, PLATE_TOP_C
+    peak = plate
+    for i in range(int(minutes * 60 / dt)):
+        fanned = fans and i * dt >= FAN_AFTER_S
+        gas = AIR_C + (FAN_SHARE if fanned else share) * (disc - AIR_C)
+        looks = face if (sheet or under) else plate
+        emiss = BRIGHT_EMISS if (sheet or under) else PAINT_EMISS
+        into = (DISC_EMISS * emiss * SIGMA * view * ((disc + 273.15) ** 4 - (looks + 273.15) ** 4)
+                + BAY_H * (gas - looks))
+        out = PLATE_TOP_H * (plate - PLATE_TOP_C)
+        if sheet:
+            other = mid if blanket else plate
+            facing = BRIGHT_EMISS if blanket else PAINT_EMISS
+            across = (SIGMA * ((face + 273.15) ** 4 - (other + 273.15) ** 4) / (1 / BRIGHT_EMISS + 1 / facing - 1)
+                      + GAP_H * (face - other))
+            face += (into - across) * dt / face_j
+            if blanket:
+                through = blanket[1] / blanket[0] * (mid - plate)
+                mid += (across - through) * dt / (wool_j / 2 + 400.0)
+                plate += (through - out) * dt / plate_j
+            else:
+                plate += (across - out) * dt / plate_j
+        elif on_top:                                                    # mid is the top of the blanket
+            through = blanket[1] / blanket[0] * (plate - mid)
+            mid += (through - PLATE_TOP_H * (mid - PLATE_TOP_C)) * dt / (wool_j / 2 + 400.0)
+            plate += (into - through) * dt / plate_j
+        elif blanket:
+            through = blanket[1] / blanket[0] * (face - plate)
+            face += (into - through) * dt / (wool_j / 2 + 400.0)
+            plate += (through - out) * dt / plate_j
+        else:
+            plate += (into - out) * dt / plate_j
+        h = DISC_H_FAN if fanned else DISC_H_STILL
+        disc -= h * DISC_FACE_M2 * (disc - AIR_C) * dt / (bm.disc_mass_kg * bm.cp)
+        peak = max(peak, mid if on_top else plate)
+    return peak
+
+
+def floor_kg(sheet, blanket):
+    """Weight of an option over the area covered."""
+    per_m2 = SHEET_KG_M2 if sheet else 0.0
+    if blanket:
+        per_m2 += blanket[0] * blanket[2] + FOIL_KG_M2
+    return per_m2 * COVER_M2
+
+
+def floor_cases(disc_c):
+    """(name, vented, trapped, pessimistic, pessimistic with ground fans, kg) for each option, at the hottest spot."""
+    view = floor_view()
+    thin, share = PESSIMISTIC
+    rows = []
+    for name, sheet, blanket, on_top in FLOOR_OPTIONS:
+        temps = [floor_peak_c(disc_c, view, s, sheet, blanket, on_top) for s in BAY_SHARES]
+        temps += [floor_peak_c(disc_c, view, share, sheet, blanket, on_top, thin, fans) for fans in (False, True)]
+        rows.append((name, *temps, floor_kg(sheet, blanket)))
+    return view, rows
+
+
+def floor_picture(path):
+    """Side view of one disc to the 3D model's dimensions, with the two ways of protecting what is on the floor."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
+    plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "text.color": "#191919", "font.size": 11})
+    cool, hot, steel, line, wool = "#00a888", "#f47230", "#b9b9b9", "#333333", "#e0a800"
+    z, floor_lo, floor_hi = C.WHEEL_R, C.KEEP_Z, C.DECK_Z1
+    thick = 0.035                                                    # layers drawn thicker than they are
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.0), dpi=150)
+
+    def arrow(ax, a, b, colour, bend=0.0, width=2.4):
+        ax.add_patch(FancyArrowPatch(a, b, connectionstyle=f"arc3,rad={bend}", arrowstyle="-|>", mutation_scale=14,
+                                     linewidth=width, color=colour, zorder=6))
+
+    def label(ax, text, at, to, ha="left"):
+        ax.annotate(text, xy=to, xytext=at, ha=ha, va="center", fontsize=9.5,
+                    arrowprops=dict(arrowstyle="-", color="#666666", linewidth=0.9), zorder=8)
+
+    for ax, title in zip(axes, ("Suggested: blanket on the floor", "Other way: bright sheet under it")):
+        ax.set_xlim(-0.78, 0.78)
+        ax.set_ylim(-0.09, 1.27)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, fontsize=13, pad=4)
+        ax.add_patch(Rectangle((-0.78, -0.03), 1.56, 0.03, color="#777777"))                      # rail
+        ax.add_patch(Rectangle((-0.78, floor_lo), 1.56, floor_hi - floor_lo, color=line))         # floor
+        ax.add_patch(Circle((0, z), C.WHEEL_R, fill=False, linestyle=(0, (4, 4)), color="#aaaaaa", zorder=1))
+        ax.add_patch(Circle((0, z), C.DISC_R, color=steel, zorder=3))                             # disc
+        ax.add_patch(Circle((0, z), C.DISC_RING_R, color="#d4d4d4", zorder=3))
+        ax.add_patch(Circle((0, z), C.AXLE_R, color="#777777", zorder=3))
+        ax.add_patch(Rectangle((-C.CAL_HL, C.CAL_Z0), 2 * C.CAL_HL, C.CAL_Z1 - C.CAL_Z0, color="#555555", zorder=4))
+        ax.text(0.0, z - 0.14, "hot disc", ha="center", va="center", zorder=7)
+        ax.add_patch(Rectangle((-0.40, floor_hi + 0.06), 0.80, 0.19, fill=False, linewidth=1.4, color=line))
+        ax.text(0.0, floor_hi + 0.155, "fuel tank, batteries\nor crew floor", ha="center", va="center", fontsize=9.5)
+        ax.text(-0.77, -0.075, "rail", fontsize=9, color="#666666", va="center")
+
+    pick, other = axes
+    pick.add_patch(Rectangle((-0.78, floor_hi), 1.56, thick, color=wool, zorder=2))               # blanket on top
+    label(pick, "10 mm aerogel blanket,\nsealed in foil", (0.76, 0.86), (0.55, floor_hi + thick / 2), "right")
+    label(pick, "steel floor:\nit can take the heat", (-0.77, 0.86), (-0.55, floor_lo + 0.005))
+    for x in (-0.2, 0.2):
+        arrow(pick, (x, 0.74), (x * 1.5, 0.965), hot, -x * 0.7)
+    other.add_patch(Rectangle((-0.50, floor_lo - 0.048), 1.00, 0.014, color="#8f9aa6", zorder=5))  # sheet
+    label(other, "thin stainless sheet\nwith a 25 mm gap", (0.76, 0.82), (0.46, floor_lo - 0.042), "right")
+    for x in (-0.2, 0.2):
+        arrow(other, (x, 0.74), (x * 1.35, 0.89), hot, -x * 0.7)
+        arrow(other, (x * 1.45, 0.89), (x * 2.2, 0.66), hot, -x * 1.2, 1.4)
+    label(other, "turns the radiant\nheat back", (-0.77, 0.83), (-0.45, 0.70))
+    for ax in axes:
+        ax.text(0.40, 0.14, "dashed: the\nwheel behind", color="#666666", fontsize=9, va="center")
+        ax.add_patch(Rectangle((-0.77, 0.03), 0.13, 0.20, color=cool, zorder=5))                   # ground fan
+        for dz in (0.07, 0.17):
+            arrow(ax, (-0.62, dz), (-0.34, dz + 0.04), cool)
+        ax.text(-0.77, 0.30, "fan on the\nground, once\nit has stopped", fontsize=9.5, va="center")
+    fig.text(0.5, 0.02, "Side view. Disc, wheel and floor are to the 3D model's sizes; the layers are drawn thicker "
+             "than they are. A study only: nothing is designed.", ha="center", fontsize=9.5, color="#666666")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.07, wspace=0.04)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    fig.savefig(path, facecolor="white", metadata={"Software": None})
+    plt.close(fig)
+
+
 def heat_on_one_run(p, r, stop, rows, hot_kw, seconds, dt=0.1):
     """The heat that has to be put somewhere, MJ: (name, into the water, stays in the metal, blown out by air)."""
     clutch = r["ev"]["170"]["heat"] / 1e6
@@ -337,6 +528,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="heat and openings on one run")
     ap.add_argument("--chart", metavar="PNG")
     ap.add_argument("--drum-picture", metavar="PNG")
+    ap.add_argument("--floor-picture", metavar="PNG")
     a = ap.parse_args(argv)
     p, r, stop, failed, hold_s, hold_n = the_run()
     dt = 0.1
@@ -424,6 +616,13 @@ def main(argv=None):
     compare(published, runs_with(duct_drag))
     print(f"  drums, ducts and shutters: about {DRUM_KG} kg")
 
+    view, floor_rows = floor_cases(failed["t_peak_c"])
+    print("\n5c. Floor above a bogie after a stop with the parachute failed (a study of options, none of them chosen)")
+    print(f"  the discs fill at most {view:.2f} of what a spot on the floor looks at; hottest surface things stand over, C:")
+    print(f"  {'':<38}{'vented':>8}{'trapped':>9}{'pessimistic':>13}{'with fans':>11}{'kg':>6}")
+    for name, vented, trapped, worst, fanned, kg in floor_rows:
+        print(f"  {name:<38}{vented:>8.0f}{trapped:>9.0f}{worst:>13.0f}{fanned:>11.0f}{kg:>6.0f}")
+
     print("\n6. Openings")
     print(f"  combustion air in {f['air']:.2f} kg/s ({f['air_m3']:.2f} m3/s) through two grilles of "
           f"{o['grille_m2']:.2f} m2 ({f['air_m3'] / (2 * o['grille_m2']):.0f} m/s) into {o['intake_m2']:.2f} m2 of duct "
@@ -445,9 +644,10 @@ def main(argv=None):
     print("\n7. Weight added (allowances, nothing designed; in steam170_cad.py and mass_budget.md)")
     for item in added:
         print(f"  {item.name:<48}{item.kg:>4.0f} kg")
-    print(f"  total {sum(i.kg for i in added):.0f} kg.  Taken from the growth allowance, with the ceiling unchanged: "
-          f"{GROWTH_BEFORE[0]:,.0f} kg ({GROWTH_BEFORE[1] * 100:.1f} %) became {mass['cont']:,.0f} kg "
-          f"({mass['cont'] / mass['sub_kg'] * 100:.1f} %), with {mass['ballast']:.0f} kg of ballast")
+    print(f"  total {sum(i.kg for i in added):.0f} kg.  When added it was taken from the growth allowance: "
+          f"{GROWTH_BEFORE[0]:,.0f} kg ({GROWTH_BEFORE[1] * 100:.1f} %) became {GROWTH_AFTER[0]:,.0f} kg "
+          f"({GROWTH_AFTER[1] * 100:.1f} %).  Since the safety kit and the {C.OPERATING_MASS / 1000:g} t ceiling the allowance "
+          f"is {mass['cont']:,.0f} kg ({C.CONTINGENCY * 100:.1f} %), with {mass['ballast']:.0f} kg of ballast")
 
     if a.chart:
         chart(items, a.chart)
@@ -455,6 +655,9 @@ def main(argv=None):
     if a.drum_picture:
         drum_picture(a.drum_picture)
         print("brake drum picture written to", a.drum_picture)
+    if a.floor_picture:
+        floor_picture(a.floor_picture)
+        print("floor picture written to", a.floor_picture)
     return 0
 
 
