@@ -23,7 +23,7 @@ The first risk on the register is [the bogies hunting and derailing the vehicle]
 | Work up to full speed in steps | Each speed run clean before trying the next |
 | Sensors that act by themselves | Sensors on both bogies that shut off the steam and brake at the first sign of hunting, which [shows in the bogie's sideways shaking](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11398272/) |
 | A ground team watching live data | Someone outside who can call the run off |
-| Limits agreed before take-off | No run on wet rail, above a set side wind, or without the line walked |
+| Limits agreed before take-off | No run on wet rail, in gusts over 10 mph ([why](LIFT.md)), or without the line walked |
 | Two of everything vital | Brakes and parachute already; two shake sensors on each bogie, and a battery of its own for the automatic stop |
 | Closed airspace | Nothing else on the line: this vehicle [may not even show on the signalling](engineering_challenges.md#5-track-circuit-shunting-of-a-light-vehicle) |
 

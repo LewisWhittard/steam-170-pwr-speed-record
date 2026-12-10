@@ -34,7 +34,7 @@ Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 
 |---|---|---|---|
 | 6 | **Record eligibility (gating)** | Four questions (a)-(d) unanswered. With a 240 t train the model peaks at 103 mph (165 km/h) as built, and still does not reach 126 mph with 3 times the power and unlimited water (peak 123.8 mph). | **High. Cannot be reduced by engineering.** |
 | 1 | High-speed bogie hunting | Bogie kinematic frequency 2.6-7.4 Hz at 170 mph depending on wheel wear. A [first linear estimate](BOGIE_HUNTING.md) has weaving start anywhere from 125 mph to above 215 mph, depending on springs and dampers not yet designed. | High until tested |
-| 2 | Aerodynamic lift | 3.3-15.3 kN (1.6-7.3 % of weight) at 170 mph for an assumed C_L of 0.05-0.20. | Medium to high until wind-tunnel data |
+| 2 | Aerodynamic lift | 3.3-15.3 kN (1.6-7.3 % of weight) at 170 mph for an assumed C_L of 0.05-0.20. A [first estimate](LIFT.md) keeps every wheel loaded within suggested limits on gusts and bends. | Medium to high until wind-tunnel data |
 | 3 | Gear ratio and start-up clutch | 17.13 : 1. Clutch slips 35.2 s and dissipates 9.94 MJ per launch. Locking it earlier would cut that heat (a future improvement). | Medium |
 | 4 | PSSR 2000 and pressure equipment | About 60 MJ stored in the 170 kg boiler inventory, comparable with the vehicle's 71 MJ of kinetic energy at 175 mph. Coil stress figures are second-hand, not read from the design code. | High (programme), medium (technical) |
 | 5 | Track-circuit shunting | 5,350 kg per axle on paper; about 4,961 kg if the contingency and ballast are never added. | Low on a private test track, high on a signalled line |
@@ -93,13 +93,15 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
 - Wheel load falls by the same share, so braking force (adhesion-limited, see section 7.3) and lateral guidance margin fall by up to about 8 % at top speed for C_L 0.20. Traction is not the concern: the simulator shows 73 % adhesion margin at 170 mph.
 - If the centre of pressure lies ahead of the CoG (assumed), lift also unloads the leading bogie. For C_L 0.20 at 170 mph and a centre of pressure 1.0 m ahead of the CoG, about 279 kg moves off the leading bogie (139 kg at 0.5 m). The static load transfer at the adhesion limit is 505 kg, so the two add. [Verified: arithmetic]
 - The simulator does not include lift, crosswind or pitch.
+- A [first estimate of the wheel loads](LIFT.md) adds lift to everything else that takes weight off a wheel. Lift takes less off a wheel than rough track does, and bends matter most for the sideways force on a flange. With gusts of no more than 10 mph and bends of no more than 100 mm cant deficiency, the lightest wheel keeps 29 % of its weight even with the rest against it. [Model output on assumed values]
 
 **Mitigation.**
 1. Moving-belt wind-tunnel test with ground simulation of the underbody, skirts and well, before freezing the casing. The coarse CFD of the casing ([CASING.md](CASING.md)) is a first look only.
 2. Underbody shaping: the well is the only low volume, so the diffuser and skirt design must be done there. The casing's skirts and belly pan are a first step; the omission of a diffuser is a CAD limitation, not a design decision.
-3. Trim: nose-down centre-of-pressure placement, small downforce devices (each costs drag).
+3. Trim: nose-down centre-of-pressure placement, small downforce devices (each costs drag). The wheel-load estimate does not call for either.
 4. Weight is not a lever here: the vehicle is at its 21.4 t ceiling, with a 47 kg ballast plug and a 7.6 % growth allowance left.
 5. Speed build-up with wheel-load or suspension-deflection instrumentation.
+6. Limits for the day: gusts of no more than 10 mph, only gentle bends on the fast stretch, and the track measured beforehand ([LIFT.md](LIFT.md#what-to-do-about-it)).
 
 **Residual risk: medium to high** until measured C_L is available. The still-air estimate spans a factor of 4 in lift, and a side wind can add more than the top of it.
 
@@ -329,7 +331,7 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 | Diffuser | No useful upsweep fits above the 0.98 m keep-out. | Omitted from the CAD. Linked to risk 2. |
 | Load transfer | Under traction the **leading** bogie unloads and the trailing one carries the extra 505 kg. The spec's 10,416 / 9,584 kg figures (at its 20,000 kg) are the **braking** case. Usable adhesion falls 4.5 %, to 30.1 kN. | Documented in `mass_budget.md` section 4. |
 | 1 in 200 gradient | The 13 mile, 1 in 200 bank is a model assumption. The real bank is not uniform. | The 125 mph and 170 mph times include its assistance. |
-| Not modelled | In the simulator (crosswind has a separate first estimate, [WIND_AND_OPENINGS.md](WIND_AND_OPENINGS.md)): lift, crosswind, curves, bogie hunting (a separate [first estimate](BOGIE_HUNTING.md)), boiler warm-up, turbine and clutch dynamics, wet rail in the traction run, track-circuit shunting. | Each is a risk above. |
+| Not modelled | In the simulator (crosswind has a separate first estimate, [WIND_AND_OPENINGS.md](WIND_AND_OPENINGS.md)): lift (a separate [first estimate](LIFT.md)), crosswind, curves, bogie hunting (a separate [first estimate](BOGIE_HUNTING.md)), boiler warm-up, turbine and clutch dynamics, wet rail in the traction run, track-circuit shunting. | Each is a risk above. |
 
 ### 7.8 Boiler sizing and mass
 

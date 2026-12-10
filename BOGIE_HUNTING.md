@@ -63,7 +63,7 @@ The soft set with one thing changed at a time (speed at which weaving starts, mp
 
 - **Flange contact and the other non-linear effects.** A real bogie can start weaving below the speed a linear model gives, sometimes far below. This is the biggest gap.
 - Rough track, curves, up and down motion, the body flexing, and drive and brake forces.
-- Side wind and lift, which change the load on the wheels and so their grip.
+- The sideways push of a side wind. Side wind and lift also take weight off the wheels, and so some of their grip: taking up to 30 % off every wheel does not bring weaving any lower in this model ([LIFT.md](LIFT.md)).
 - Real wheel and rail shapes: conicity here is a single number.
 
 ## The dampers in the 3D model
