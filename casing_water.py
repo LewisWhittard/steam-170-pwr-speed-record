@@ -28,7 +28,9 @@ MASS = 20500.0              # kg, the ceiling (20,000 kg until the casing's skin
 CEILING_BEFORE = 20000.0    # kg, the ceiling in mass_budget.md before the casing
 CALC_KG = 18149.0           # calculated mass without contingency (mass_budget.md before the casing)
 CONTINGENCY_BEFORE = 0.10   # growth allowance in mass_budget.md before the casing
-CONTINGENCY_NOW = 0.097     # growth allowance now (steam170_cad.py)
+CONTINGENCY_CASING = 0.097  # growth allowance with the casing, before the cooling kit
+KIT_KG = 253.0              # kg of cooling kit, heat protection and end cap fixings added since (mass_budget.md)
+CONTINGENCY_NOW = 0.082     # growth allowance now (steam170_cad.py)
 BALLAST_BEFORE = 36.0       # kg of lead ballast in mass_budget.md before the casing
 SKIN_PICK_KG_M2 = 14.0      # kg/m2 carried in the budget: the middle of the 8 to 20 range
 
@@ -120,8 +122,8 @@ def main() -> int:
     pub = res[("old floor", True)]
     print(f"   Check against the published figures (Cd 0.52, {MASS / 1000:g} t): to 170 mph "
           f"{res[('old floor', False)]['e170']['water']:.0f} kg down the bank and {pub['e170']['water']:.0f} kg flat "
-          f"(published 328 and 441); whole run down the bank "
-          f"{res[('old floor', False)]['whole']['water']:.0f} kg (published 590).\n")
+          f"(published 332 and 455); whole run down the bank "
+          f"{res[('old floor', False)]['whole']['water']:.0f} kg (published 592).\n")
 
     exp_flat = res[("casing as measured", True)]["timed"]["water"]
     pub_flat = pub["timed"]["water"]
@@ -204,11 +206,15 @@ def main() -> int:
         print(f"   {k:4.0f} kg/m2  {add:5.0f} kg  {calc:7.0f} kg   {r0:6.0f} kg ({r0 / calc:4.1%})        "
               f"{r1:6.0f} kg ({r1 / calc:4.1%})        {calc * (1 + CONTINGENCY_BEFORE):7.0f} kg")
     calc_now = CALC_KG + skin_pick
-    cont_now, cont_held = CONTINGENCY_NOW * calc_now, 0.07 * calc_now
+    cont_now, cont_held = CONTINGENCY_CASING * calc_now, 0.07 * calc_now
     print(f"   Carried in the budget: {SKIN_PICK_KG_M2:.0f} kg/m2 = {skin_pick:.0f} kg (calculated {calc_now:.0f} kg).  "
           f"Held at {CEILING_BEFORE / 1000:g} t, the contingency would have been 7 % ({cont_held:.0f} kg) with "
-          f"{CEILING_BEFORE - calc_now - cont_held:.0f} kg of ballast; at {MASS / 1000:g} t it is {CONTINGENCY_NOW:.1%} "
+          f"{CEILING_BEFORE - calc_now - cont_held:.0f} kg of ballast; at {MASS / 1000:g} t it was {CONTINGENCY_CASING:.1%} "
           f"({cont_now:.0f} kg) with {MASS - calc_now - cont_now:.0f} kg of ballast.")
+    calc_kit = calc_now + KIT_KG
+    print(f"   Since then the cooling kit and end cap fixings added {KIT_KG:.0f} kg (calculated {calc_kit:.0f} kg): the "
+          f"allowance is now {CONTINGENCY_NOW:.1%} ({CONTINGENCY_NOW * calc_kit:.0f} kg) with "
+          f"{MASS - calc_kit * (1 + CONTINGENCY_NOW):.0f} kg of ballast.")
     print(f"   What the extra {MASS - CEILING_BEFORE:.0f} kg costs (Cd 0.52, the design basis):")
     for label, mass in (("before", CEILING_BEFORE), ("now", MASS)):
         print(f"   {mass / 1000:4.1f} t, {label:<6} CdA {OLD_FLOOR_CD * AREA:4.2f} (Cd {OLD_FLOOR_CD:.2f}) {mass:6.0f} kg | "

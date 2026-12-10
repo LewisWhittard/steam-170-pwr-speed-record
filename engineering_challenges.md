@@ -32,7 +32,7 @@ Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 
 
 | # | Risk | Headline number | Residual risk after the listed mitigation |
 |---|---|---|---|
-| 6 | **Record eligibility (gating)** | Four questions (a)-(d) unanswered. With a 240 t train the model peaks at 103 mph (166 km/h) as built, and still does not reach 126 mph with 3 times the power and unlimited water (peak 122.1 mph). | **High. Cannot be reduced by engineering.** |
+| 6 | **Record eligibility (gating)** | Four questions (a)-(d) unanswered. With a 240 t train the model peaks at 103 mph (166 km/h) as built, and still does not reach 126 mph with 3 times the power and unlimited water (peak 122.0 mph). | **High. Cannot be reduced by engineering.** |
 | 1 | High-speed bogie hunting | Bogie kinematic frequency 2.6-7.4 Hz at 170 mph depending on wheel wear. No stability analysis exists. | High until tested |
 | 2 | Aerodynamic lift | 3.3-15.3 kN (1.7-7.6 % of weight) at 170 mph for an assumed C_L of 0.05-0.20. | Medium to high until wind-tunnel data |
 | 3 | Gear ratio and start-up clutch | 17.13 : 1. Clutch slips 33.7 s and dissipates 9.52 MJ per launch. Locking it earlier would cut that heat (a future improvement). | Medium |
@@ -75,7 +75,7 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
 
 ## 2. Aerodynamic ground-effect lift on a light, low vehicle
 
-**Cause.** A flat-floored body close to the ground, with fast underbody flow, can generate net lift. Steam 170-PWR weighs only 201.1 kN (20.5 t), so the lift-to-weight ratio is much worse than for a heavy locomotive at the same speed. The casing's skirts reach z = 0.20 m, a belly pan closes the underside between the bogies, and the nose and tail are closed underneath; the body-mounted solids are at or above z = 0.98 m (the bogie frames and wheels are lower, inside the skirts). No diffuser fits above the 0.98 m keep-out, so the CAD omits it. The only airflow data are a coarse CFD study of the casing ([CASING.md](CASING.md)), which reports about 190 to 220 kgf of lift on it at 170 mph (about 1 % of its weight, against 730 to 740 kgf on the earlier body), with zero crosswind and no lift figure checked against a measurement. No wind-tunnel data exist for this shape. [Verified from the CAD; the airflow figures are model output]
+**Cause.** A flat-floored body close to the ground, with fast underbody flow, can generate net lift. Steam 170-PWR weighs only 201.1 kN (20.5 t), so the lift-to-weight ratio is much worse than for a heavy locomotive at the same speed. The casing's skirts reach z = 0.20 m, a belly pan closes the underside between the bogies, and the nose and tail are closed underneath; the body-mounted solids are at or above z = 0.98 m (the bogie frames and wheels are lower, inside the skirts). No diffuser fits above the 0.98 m keep-out, so the CAD omits it. The only airflow data are a coarse CFD study of the casing ([CASING.md](CASING.md)), which reports about 190 to 220 kgf of lift on it at 170 mph (about 1 % of its weight, against 730 to 740 kgf on the earlier body) in still air. With a 46 mph side wind it reports about 22 kN (11 % of the weight), more than the largest still-air case assumed below ([crosswind](WIND_AND_OPENINGS.md#crosswind)). No lift figure is checked against a measurement. No wind-tunnel data exist for this shape. [Verified from the CAD; the airflow figures are model output]
 
 **Quantified effect.** Lift = q · A_plan · C_L, with q = 3,538 Pa at 170 mph (3,749 Pa at 175 mph) and ρ = 1.225 kg/m³. C_L and A_plan are **assumed** (A_plan 18.9-21.7 m², the 9.50 m × 2.28 m rectangle of the earlier body being the upper bound; the casing is up to 12.90 m long with its end caps on, so up to 29.4 m², and the same C_L would give up to 35 % more lift). [Verified: arithmetic; C_L [Unverified]]
 
@@ -89,17 +89,17 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
 
 - Lift scales with v², so the penalty at 170 mph is 1.85 times that at 125 mph.
 - Wheel load falls by the same share, so braking force (adhesion-limited, see section 7.3) and lateral guidance margin fall by up to about 8 % at top speed for C_L 0.20. Traction is not the concern: the simulator shows 67 % adhesion margin at 170 mph.
-- If the centre of pressure lies ahead of the CoG (assumed), lift also unloads the leading bogie. For C_L 0.20 at 170 mph and a centre of pressure 1.0 m ahead of the CoG, about 279 kg moves off the leading bogie (139 kg at 0.5 m). The static load transfer at the adhesion limit is 474 kg, so the two add. [Verified: arithmetic]
+- If the centre of pressure lies ahead of the CoG (assumed), lift also unloads the leading bogie. For C_L 0.20 at 170 mph and a centre of pressure 1.0 m ahead of the CoG, about 279 kg moves off the leading bogie (139 kg at 0.5 m). The static load transfer at the adhesion limit is 475 kg, so the two add. [Verified: arithmetic]
 - The simulator does not include lift, crosswind or pitch.
 
 **Mitigation.**
 1. Moving-belt wind-tunnel test with ground simulation of the underbody, skirts and well, before freezing the casing. The coarse CFD of the casing ([CASING.md](CASING.md)) is a first look only.
 2. Underbody shaping: the well is the only low volume, so the diffuser and skirt design must be done there. The casing's skirts and belly pan are a first step; the omission of a diffuser is a CAD limitation, not a design decision.
 3. Trim: nose-down centre-of-pressure placement, small downforce devices (each costs drag).
-4. Weight is not a lever here: the vehicle is at its 20.5 t ceiling, with a 39 kg ballast plug and a 9.7 % growth allowance left.
+4. Weight is not a lever here: the vehicle is at its 20.5 t ceiling, with a 45 kg ballast plug and an 8.2 % growth allowance left.
 5. Speed build-up with wheel-load or suspension-deflection instrumentation.
 
-**Residual risk: medium to high** until measured C_L is available. The estimate spans a factor of 4 in lift.
+**Residual risk: medium to high** until measured C_L is available. The still-air estimate spans a factor of 4 in lift, and a side wind can add more than the top of it.
 
 ---
 
@@ -111,21 +111,21 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
 
 - **Selected ratio 17.13 : 1.** N_opt = 24,000 rpm is reached at 150 mph (241 km/h). Axle speed at 170 mph is 1,588 rpm.
 - **Turbine speed range** over the run: 9,600 rpm (clutch-held, 0.40 N_opt) to 27,674 rpm (1.15 N_opt). At 170 mph the turbine turns at 27,200 rpm (ν = 0.57) and delivers 879 kW (98 % of rated).
-- **Why this ratio.** Time to 170 mph: 216.4 s at 130 mph design speed, 202.8 s at 135 (the earlier 19.03 : 1), 196.3 s at 140, 193.1 s at 150 (selected), 196.2 s at 160. At 120 mph design speed or lower it never reaches 170. Against the earlier gear, 150 takes the spare thrust at 170 mph on level track from none (-1 %) to 4 %, at the price of 5 s more to 126 mph and more clutch heat. [Verified: `stoke_bank_sim.py` section 3, `risk_numbers.py`]
-- **Clutch heat is the sensitive variable.** Lock-up at 0.30 N_opt: 5.3 MJ, 191.4 s to 170 mph. At 0.40 (selected): 9.52 MJ, 193.1 s. At 0.65: 26.0 MJ, 202.3 s. In the model, locking at 0.30 is cooler and quicker, for about 6 % more launch force and torque. It is set aside as a future improvement (`DETAILS.md`).
-- **Duty at the selected lock-up:** the clutch slips for 33.7 s up to 60 mph (97 km/h). Heat 9.52 MJ, peak slip power 550 kW, mean 282 kW. For an 80 kg steel pack (cp 500 J/kgK) the adiabatic rise is 238 K per launch. That needs forced oil cooling and a cool-down interval.
+- **Why this ratio.** Time to 170 mph: 220.6 s at 130 mph design speed, 205.7 s at 135 (the earlier 19.03 : 1), 198.7 s at 140, 195.0 s at 150 (selected), 198.0 s at 160. At 120 mph design speed or lower it never reaches 170. Against the earlier gear, 150 takes the spare thrust at 170 mph on level track from none (-2 %) to 3 %, at the price of 5 s more to 126 mph and more clutch heat. [Verified: `stoke_bank_sim.py` section 3, `risk_numbers.py`]
+- **Clutch heat is the sensitive variable.** Lock-up at 0.30 N_opt: 5.3 MJ, 193.3 s to 170 mph. At 0.40 (selected): 9.52 MJ, 195.0 s. At 0.65: 26.1 MJ, 204.2 s. In the model, locking at 0.30 is cooler and quicker, for about 6 % more launch force and torque. It is set aside as a future improvement (`DETAILS.md`).
+- **Duty at the selected lock-up:** the clutch slips for 33.7 s up to 60 mph (97 km/h). Heat 9.52 MJ, peak slip power 550 kW, mean 283 kW. For an 80 kg steel pack (cp 500 J/kgK) the adiabatic rise is 238 K per launch. That needs forced oil cooling and a cool-down interval.
 - **Launch torque.** The clutch carries 570 N·m at 9,600 rpm, 1.6 times the 356 N·m rated shaft torque at N_opt. At the axles the launch is 8.59 kN·m in total, 2.15 kN·m per axle. The gearbox, cardans and final drives are sized by this launch torque, not by the cruise torque. [Verified: `risk_numbers.py`]
 - **At a standstill the launch is power-limited on dry rail** (18.8 kN against 28.8 kN usable adhesion) and, only just, on damp rail (19.5 kN at μ₀ 0.10). On wet rail (14.7 kN at μ₀ 0.075) adhesion limits it. Adhesion falls with speed, so wheel-slip protection is needed in the launch path anyway.
 - **Turbine rotor.** The full isentropic drop of 879 kJ/kg gives a spouting velocity of 1,326 m/s. With textbook blade-speed ratios the wheel diameter comes out at about 0.26 m (velocity-compounded) to 0.37 m (two pressure stages), with tip speeds of about 330-470 m/s at 24,000 rpm and up to about 540 m/s at 1.15 N_opt. The 0.8 × 0.5 × 0.5 m turbine box leaves little room for casing, nozzle ring and exhaust around a 0.37 m wheel. [Unverified: blade-speed ratios; no rotor-stress or critical-speed analysis]
 
 **Mitigation.**
-1. Wet multi-plate clutch with forced oil cooling and a thermal model built from the 9.52 MJ launch duty, plus a defined cool-down time between runs. A fluid coupling is the alternative in the spec. Its slip heat and torque curve are not modelled here.
+1. Wet multi-plate clutch with forced oil cooling and a thermal model built from the 9.52 MJ launch duty, plus a defined cool-down time between runs. A first estimate, with the feed water taking the heat, is in [COOLING.md](COOLING.md#starting-clutch-and-gearbox). A fluid coupling is the alternative in the spec. Its slip heat and torque curve are not modelled here.
 2. Wheel-slip protection and torque limiting in the launch.
 3. Freeze the ratio late, once the drag has been measured. On the bank, a 10 mph change in design speed either way moves the 170 mph time by up to about 3 s at the target drag.
 4. Rotor-dynamic and stress analysis at 28,000 rpm, with an overspeed trip and a throttle governor. The simulator already caps the run at 175 mph.
 5. Torsional vibration analysis of the whole drive line, including the clutch lock-up transient.
 
-**Residual risk: medium.** The ratio matters little on the bank and more on level track, where thrust to spare is short. The larger risk sits in clutch cooling, lock-up transient loads and rotor mechanics, none of which are modelled.
+**Residual risk: medium.** The ratio matters little on the bank and more on level track, where thrust to spare is short. The larger risk sits in clutch cooling (only a first estimate), lock-up transient loads and rotor mechanics (neither modelled).
 
 ---
 
@@ -162,8 +162,8 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
 **Cause.** Track circuits detect a vehicle through the low-resistance path its wheelsets form across the rails. A light vehicle, with few axles and contaminated or oxidised rail heads, can fail to shut the circuit reliably, leaving the signalling system showing the line as clear while the vehicle occupies it. Disc-only braking (the case here) provides no tread cleaning. [Unverified: general knowledge; no network standard was read]
 
 **Quantified effect.**
-- Axle load is 5,125 kg on 4 axles (20,500 kg). The 20.5 t is a budget, not a weighing: it holds 1,809 kg of contingency and 39 kg of ballast. A vehicle built to the calculated 18,652 kg with nothing added would load each axle with 4,663 kg (-9.0 %). [Verified: `mass_budget.md`, `risk_numbers.py`]
-- The simulator's dry-rail run is *faster* when light: 178.1 s to 170 mph against 193.1 s, and 80.0 s to 125 mph against 85.8 s. Weight is wanted for shunting and adhesion margin, not for performance. Usable launch adhesion falls from 28.83 kN to 26.23 kN. [Verified: `risk_numbers.py`]
+- Axle load is 5,125 kg on 4 axles (20,500 kg). The 20.5 t is a budget, not a weighing: it holds 1,550 kg of contingency and 45 kg of ballast. A vehicle built to the calculated 18,905 kg with nothing added would load each axle with 4,726 kg (-7.8 %). [Verified: `mass_budget.md`, `risk_numbers.py`]
+- The simulator's dry-rail run is *faster* when light: 181.7 s to 170 mph against 195.0 s, and 80.7 s to 125 mph against 85.9 s. Weight is wanted for shunting and adhesion margin, not for performance. Usable launch adhesion falls from 28.83 kN to 26.59 kN. [Verified: `risk_numbers.py`]
 - Any minimum axle load or wheel-rail contact requirement that the infrastructure manager applies is **[Unverified]**. No value is quoted here.
 
 **Mitigation.**
@@ -191,12 +191,12 @@ The 1938 benchmark and its figures, as given in rev E section 2: 125 mph (201.16
 
 **Quantified effect.**
 - **Question (b), 240 t trailing load, first screen.** With coach resistance assumed (1.5 N/kN plus 0.03 N/kN per m/s, plus an extra CdA of 2.4 m²) and the adhesion of the 20.5 t vehicle alone:
-  - As built (1,200 kg water): **peak 102.8 mph (165.4 km/h), water exhausted at 706 s, 126 mph never reached.**
-  - Scaling rated power and steam flow together by 2 or 3 does not help: peak 102.9 mph, water exhausted at 625 s. The run is limited by water and, once power is raised, by adhesion (2 times and 3 times the power give the same result), not by power.
-  - With unlimited water and fuel and 1 to 3 times the power, the peak over the 13 mile model bank is 117.7 to 122.1 mph. 126 mph is still not reached.
+  - As built (1,200 kg water): **peak 102.7 mph (165.3 km/h), water exhausted at 706 s, 126 mph never reached.**
+  - Scaling rated power and steam flow together by 2 or 3 does not help: peak 102.8 mph, water exhausted at 626 s. The run is limited by water and, once power is raised, by adhesion (2 times and 3 times the power give the same result), not by power.
+  - With unlimited water and fuel and 1 to 3 times the power, the peak over the 13 mile model bank is 117.7 to 122.0 mph. 126 mph is still not reached.
   - Energy check: 435 MJ of kinetic energy at 126 mph against 556 MJ at the rail from all 1,200 kg of water (6.84 kg/kWh, 88 % transmission), before any resistance or clutch loss. [Verified: `risk_numbers.py`; the coach resistance is [Unverified]]
   - **If the record body requires a train, Steam 170-PWR as specified is not a candidate.** It would need more adhesion weight and more water, which is a different vehicle.
-- **Question (d), timing.** The 402 m timed section takes 7.1 s at 126 mph (56.3 m/s) and 5.3 s at 170 mph (76.0 m/s). The modelled vehicle reaches 126 mph at 86.9 s and 2.75 km (1.71 mi) and 170 mph at 193.1 s and 10.09 km (6.27 mi) on the model bank. [Verified: `stoke_bank_sim.py`; the bank gradient is a model assumption]
+- **Question (d), timing.** The 402 m timed section takes 7.1 s at 126 mph (56.3 m/s) and 5.3 s at 170 mph (76.0 m/s). The modelled vehicle reaches 126 mph at 87.1 s and 2.76 km (1.72 mi) and 170 mph at 195.0 s and 10.22 km (6.35 mi) on the model bank. [Verified: `stoke_bank_sim.py`; the bank gradient is a model assumption]
 - **UK network.** The main line is limited to 125 mph, so a test track or overseas site is needed [Reported, rev E section 2], plus regulator approval and certification (risk 4).
 
 **Mitigation.** There is no engineering mitigation. The only action is administrative:
@@ -222,14 +222,14 @@ Simulator cost of drag (uncapped, to the end of the bank, HEAVY set): [Verified]
 
 | Cd | Time to 170 mph | Peak speed |
 |---|---|---|
-| 0.24 | 133.5 s | 210.2 mph |
-| 0.30 | 140.4 s | 201.6 mph |
-| 0.40 | 156.2 s | 189.3 mph |
-| 0.50 | 184.1 s | 179.1 mph |
-| **0.52 (target)** | **193.1 s** | **177.3 mph** |
-| 0.60 | 303.9 s | 170.5 mph |
+| 0.24 | 134.0 s | 209.8 mph |
+| 0.30 | 141.0 s | 201.2 mph |
+| 0.40 | 157.0 s | 189.0 mph |
+| 0.50 | 185.6 s | 178.8 mph |
+| **0.52 (target)** | **195.0 s** | **177.0 mph** |
+| 0.60 | 329.0 s | 170.2 mph |
 
-Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s between 0.24 and 0.30, about 4.5 s around the target and about 14 s between 0.52 and 0.60. At the target, aerodynamic drag is 85 % of the road resistance at 170 mph and only 4 % of the thrust is spare on level track; at a Cd of 0.54 none is. [Verified: `stoke_bank_sim.py`, `risk_numbers.py`]
+Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s between 0.24 and 0.30, about 5 s around the target and about 17 s between 0.52 and 0.60. At the target, aerodynamic drag is 85 % of the road resistance at 170 mph and only 3 % of the thrust is spare on level track; at a Cd of 0.54 none is. A headwind of 1.5 m/s (3 mph) on level track, or 5.9 m/s (13 mph) down the bank, also leaves none. [Verified: `stoke_bank_sim.py`, `risk_numbers.py`, `wind_study.py`]
 
 **Mitigation.** Shroud or retract the buffers for the record run (the casing's removable end caps do this; rescue and towing need the buffers for non-record running), close the aperture gaps (the casing's skirts fair the bogies), and measure Cd in a tunnel. **Residual: medium to high** until measured. The 0.52 target asks less of the shape than rev E's 0.30, but it is undemonstrated, and a true figure only a little above it costs the 170 on level track.
 
@@ -264,7 +264,8 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 | Wet, parachute failed | 5.95 km (3.69 mi) | 155 s | 0.052 g | 5.82 MJ | 279 °C |
 
 - Energy split on the dry case: discs 45.4 MJ, parachute 11.5 MJ, aerodynamic 7.3 MJ, rolling 3.5 MJ. Eight ventilated discs of 45 kg friction ring each (360 kg in total) absorb 5.67 MJ each, or 6.80 MJ if the parachute fails: size them for that.
-- The adiabatic peak ignores conduction, cooling, hot bands and the rise of cp with temperature, so the real surface peak is higher. A thermal disc model is required before any design. The 360 kg of friction rings sits inside the 1,750 kg per bogie allowance. Whether it fits there is not checked. [Unverified]
+- The adiabatic peak ignores conduction, cooling, hot bands and the rise of cp with temperature, so the real surface peak is higher. A thermal disc model is required before any design. Rough cool-down times are in [COOLING.md](COOLING.md#brakes). The 360 kg of friction rings sits inside the 1,750 kg per bogie allowance. Whether it fits there is not checked. [Unverified]
+- After the stop the discs give off their heat 22 cm under the floor, below the crew at the front and the fuel tank, vaporiser and batteries at the rear. How hot that floor gets is not worked out; [brake drums](COOLING.md#brake-drums-after-mclarens-2025-formula-1-car) are one way to steer the heat away. [Unverified]
 - The launch clutch dissipates 9.52 MJ, more than one disc's braking energy, so its cooling and thermal-cycling problem is at least as big.
 - On wet rail the stop is 50 % longer with the parachute and 65 % longer without it. The run needs run-off distance for the failed-parachute case beyond the 13 mile model bank, or a speed-dependent abort point.
 
@@ -286,7 +287,7 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 
 - **Design choice: 2.6 mm wall on the 25.4 mm tube.** 450 °C is the *steam* outlet temperature; the tube metal in the fired section runs hotter, 538 °C at the superheater's hot end on the estimate in section 7.8. A 2.6 mm wall needs 51 MPa, which by the table holds to about 580 °C. It would not hold at 600 °C. [Verified: arithmetic, `stoke_bank_sim.py` section 1; the metal temperature [Unverified]]
 - Stabilised grades (321H and 347H) are preferred over 316H where sensitisation, intergranular corrosion and chloride stress-corrosion cracking are concerns. [Unverified: general metallurgy]
-- A run fires the boilers for roughly 3 to 6 minutes in the model (193 s to 170 mph, 359 s to the end of the bank) and 11.8 minutes at the very most, and the vehicle is a single-run, low-duty machine, so the creep life needed is hours, not the 100,000 h of the usual allowable-stress basis. Thermal-cycle fatigue (20 °C to 450 °C every run) is the more likely life limiter. A short-life design basis might allow a thinner wall, but only if the approval body accepts it. [Unverified]
+- A run fires the boilers for roughly 3 to 6 minutes in the model (195 s to 170 mph, 360 s to the end of the bank) and 11.8 minutes at the very most, and the vehicle is a single-run, low-duty machine, so the creep life needed is hours, not the 100,000 h of the usual allowable-stress basis. Thermal-cycle fatigue (20 °C to 450 °C every run) is the more likely life limiter. A short-life design basis might allow a thinner wall, but only if the approval body accepts it. [Unverified]
 
 **Mitigation.** Before ordering tube, read the allowable stress for the chosen grade and code edition at the design metal temperature: it must be at least 51 MPa. Measure the metal temperature on the test stand, trip the burners on it, test a coil sample to burst and to thermal cycling, and control feedwater chemistry. **Residual: medium.**
 
@@ -305,7 +306,7 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 
 **Cause.** The feedwater is 1,200 kg and the fuel is 130 kg. At full steam flow (1.70 kg/s, 0.139 kg/s of Bio-LPG) that is **11.8 min of water** and **15.6 min of fuel**. [Verified: `stoke_bank_sim.py` section 1] This is a **single-run vehicle** that has to be refilled between runs.
 
-**Quantified effect.** The baseline run to 170 mph (193 s) uses 328 kg of water (27 %) and 26.9 kg of fuel (21 %); on level track it takes 441 kg of water. The 175 mph-governed run to the end of the 13 mile model bank (359 s) uses 590 kg of water (49 %) and 48.3 kg of fuel (37 %). So the single-run margin is about 2 times on water. [Verified]
+**Quantified effect.** The baseline run to 170 mph (195 s) uses 332 kg of water (28 %) and 27.1 kg of fuel (21 %); on level track it takes 455 kg of water. The 175 mph-governed run to the end of the 13 mile model bank (360 s) uses 592 kg of water (49 %) and 48.4 kg of fuel (37 %). So the single-run margin is about 2 times on water. [Verified]
 
 **What it means.**
 - A record attempt that needs two runs in opposite directions (question (d)) needs a turn-round with a refill of 1,200 kg of water and 130 kg of fuel, plus clutch and disc cool-down (sections 3 and 7.3).
@@ -318,14 +319,14 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 
 | Item | Finding | Status |
 |---|---|---|
-| P2: ballast pocket | At the spec's 1.8 m width the pocket was 116 kg short at a practical 92 % fill, so it was widened to 2.0 m. Heavier boilers, the cockpit variant, the redrawn boilers and the gas safety kit have since cut the ballast from 1,806 kg to 36 kg (it is now 39 kg: the casing's skin took room from the growth allowance, and raising the ceiling to 20.5 t gave most of it back), and the pocket is now 0.16 m long. | **Closed**, 462 kg to spare. It could not take the unused contingency as ballast. |
+| P2: ballast pocket | At the spec's 1.8 m width the pocket was 116 kg short at a practical 92 % fill, so it was widened to 2.0 m. Heavier boilers, the cockpit variant, the redrawn boilers and the gas safety kit have since cut the ballast from 1,806 kg to 36 kg (39 kg with the casing, whose skin took room from the growth allowance until raising the ceiling to 20.5 t gave most of it back; 45 kg with the cooling kit), and the pocket is now 0.16 m long. | **Closed**, 456 kg to spare. It could not take the unused contingency as ballast. |
 | Boiler mass | The spec's 1,160 kg for four boilers is not enough to hold the coil the heat transfer needs. | **Budget corrected** to 1,450 kg on a first-order estimate (7.8); 1,514 kg with the casings redrawn for a burner (7.9). |
 | Wheel flange relief | The keep-out uses the tread radius. The flange tip is 28 mm further out and reaches x = ±1.215 m, so the tank faces at x = ∓1.22 m are **5 mm inside the flange**. The check passes against the tread radius only. | Each tank unit needs a pocket at least 25 mm deep and 70 mm wide in its wheel-side face (about 1 litre per unit). **Modelled in the CAD** (30 mm deep, 70 mm wide, up to z = 0.62 m); the pocketed tank clears the flange by 20 mm. The tank volume figures subtract the pocket. |
 | Clutch and gearbox | With the specified centres and boxes the two meet at x = 0.72 m with zero clearance. | CAD shortens them to 0.48 m and 0.68 m with the centres unchanged. Their lengths are a CAD choice, not a design result. |
 | Diffuser | No useful upsweep fits above the 0.98 m keep-out. | Omitted from the CAD. Linked to risk 2. |
-| Load transfer | Under traction the **leading** bogie unloads and the trailing one carries the extra 474 kg. The spec's 10,416 / 9,584 kg figures (at its 20,000 kg) are the **braking** case. Usable adhesion falls 4.4 %, to 28.8 kN. | Documented in `mass_budget.md` section 4. |
+| Load transfer | Under traction the **leading** bogie unloads and the trailing one carries the extra 475 kg. The spec's 10,416 / 9,584 kg figures (at its 20,000 kg) are the **braking** case. Usable adhesion falls 4.4 %, to 28.8 kN. | Documented in `mass_budget.md` section 4. |
 | 1 in 200 gradient | The 13 mile, 1 in 200 bank is a model assumption. The real bank is not uniform. | The 125 mph and 170 mph times include its assistance. |
-| Not modelled | Lift, crosswind, curves, bogie hunting, boiler warm-up, turbine and clutch dynamics, wet rail in the traction run, track-circuit shunting. | Each is a risk above. |
+| Not modelled | In the simulator (crosswind has a separate first estimate, [WIND_AND_OPENINGS.md](WIND_AND_OPENINGS.md)): lift, crosswind, curves, bogie hunting, boiler warm-up, turbine and clutch dynamics, wet rail in the traction run, track-circuit shunting. | Each is a risk above. |
 
 ### 7.8 Boiler sizing and mass
 
@@ -371,8 +372,8 @@ With 166 kg of casing, insulation, supports and fittings (judgement), one boiler
 | Combustion air | 2.5 kg/s (2.1 m³/s) | A grille, fan and duct each side |
 | Fans | About 10 kW, assuming 2 kPa for burners and ducts on top of 0.9 kPa across the tubes | Space and 40 kg; the electricity supply is not checked |
 | Flue | 4.3 m³/s at 306 °C | A roof passage for each boiler, 0.13 m² in total |
-| Drag of taking the air aboard | About 190 N at 170 mph, +0.012 on Cd | In the simulator. Spare thrust at 170 mph on level track is 4 %; it would be 6 % without this drag |
-| LPG vaporiser | About 51 kW of heat to turn the liquid into gas. Without it the tanks would chill and lose pressure [Unverified] | Space and 20 kg; its heat source is not designed |
+| Drag of taking the air aboard | About 190 N at 170 mph, +0.012 on Cd | In the simulator. Spare thrust at 170 mph on level track is 3 %; it would be 5 % without this drag |
+| LPG vaporiser | About 51 kW of heat to turn the liquid into gas. Without it the tanks would chill and lose pressure [Unverified] | Space and 20 kg; the warmed feed water is proposed as its heat (8 kg of pipes allowed, [COOLING.md](COOLING.md)), not designed |
 
 **Mitigation.** Ask burner makers whether this layout can be fired, then fire one casing on a stand. A round burner inside helical coils (the coil shape in the specification) would be another way; not sized. [Unverified] **Residual: high.** Every speed figure assumes this heat is released.
 
@@ -390,7 +391,7 @@ With 166 kg of casing, insulation, supports and fittings (judgement), one boiler
 - A flame detector for each burner, and two shut-off valves in series for its gas with a vent between them. Losing the flame shuts that burner's gas.
 - A fan purge of each chamber before it is lit.
 - All gas shut at an emergency stop, before the parachute is released.
-- Gas detectors and ventilation low down, because LPG is heavier than air, and a shut-off at the tanks.
+- Gas detectors and ventilation low down, because LPG is heavier than air, and a shut-off at the tanks. A first figure for the air flow is in [COOLING.md](COOLING.md#plant-space-gas-and-the-cab).
 
 **What it does not show.**
 - The relief panels are not sized. BS EN 14994 ([gas explosion venting](https://knowledge.bsigroup.com/products/gas-explosion-venting-protective-systems)) is a place to start, and EN 12952-8 ([firing systems for water-tube boilers](https://standards.iteh.ai/catalog/standards/cen/800f0a3c-4b17-4050-b3ad-a32615c83b90/en-12952-8-2022)) for the burner side. Neither was read for this study, and whether either applies as written to boilers this small on a vehicle is not known.
@@ -422,4 +423,4 @@ Only the 125 mph time is more than 25 % outside its band. The gap is explained b
 | B: A plus speed-dependent μ and load-transfer penalty | 72.0 s | 1.40 mi | 125.8 s | 3.64 mi |
 | C: B plus turbine power curve and starting clutch (full model) | 78.3 s | 1.48 mi | 132.7 s | 3.75 mi |
 
-Case A lands inside every band, so the bands assume constant rail power and flat adhesion. Most of the 125 mph gap (13 s of 19 s) comes from adhesion falling with speed and the load-transfer penalty. The rest comes from the turbine power curve, the clutch and the lower launch force of the taller gear. On rev E's body, Cd 0.24-0.40 gives 127.1 s to 144.7 s to 170 mph on the HEAVY set, so Cd 0.40 is about 11 % outside the band's upper edge. At the 0.52 target the current design gives 85.8 s to 125 mph and 193.1 s (6.27 mi) to 170 mph, 29 to 57 % beyond the bands.
+Case A lands inside every band, so the bands assume constant rail power and flat adhesion. Most of the 125 mph gap (13 s of 19 s) comes from adhesion falling with speed and the load-transfer penalty. The rest comes from the turbine power curve, the clutch and the lower launch force of the taller gear. On rev E's body, Cd 0.24-0.40 gives 127.1 s to 144.7 s to 170 mph on the HEAVY set, so Cd 0.40 is about 11 % outside the band's upper edge. At the 0.52 target the current design gives 85.9 s to 125 mph and 195.0 s (6.35 mi) to 170 mph, 29 to 59 % beyond the bands.

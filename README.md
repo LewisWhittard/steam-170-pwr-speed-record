@@ -28,14 +28,14 @@ Time and distance from a standing start, with a drag coefficient of 0.52 plus th
 
 | | Down the bank | Flat track |
 |---|---|---|
-| **126 mph** | 86.9 s, 2.75 km | 88.5 s, 2.84 km |
-| **170 mph** | 193.1 s, 10.09 km | 259.7 s, 14.90 km |
-| **Water used by 170 mph** | 328 kg | 441 kg |
+| **126 mph** | 87.1 s, 2.76 km | 88.7 s, 2.85 km |
+| **170 mph** | 195.0 s, 10.22 km | 267.4 s, 15.47 km |
+| **Water used by 170 mph** | 332 kg | 455 kg |
 
 "Down the bank" means 2 km of flat track and then a steady 1 in 200 descent. The two barely differ up to 126 mph, because most of that distance is on the flat part anyway. `python stoke_bank_sim.py` prints these figures (it needs Python 3.10+ with numpy and scipy, nothing else).
 
-- At the 0.52 target there is **little to spare**: at 170 mph on flat track the thrust is only 4 % more than what is holding it back. At the airflow model's 0.28 it would be about 70 %, and the 170 mph claim fails if the real drag is about twice that figure (Cd 0.54 to 0.61).
-- The **1,200 kg of water** is sized for the 0.52 target: it is 2.7 times what the flat 170 mph run and the 402 m timed section use (451 kg). The casing's skin adds about 500 kg. That is paid for by raising the weight ceiling from 20 t to 20.5 t, which keeps the room left for growth at about 10 %, not by carrying less water.
+- At the 0.52 target there is **little to spare**: at 170 mph on flat track the thrust is only 3 % more than what is holding it back, so a headwind of just 3 mph would stop it getting there (13 mph down the bank). At the airflow model's 0.28 it would be about 70 %, and the 170 mph claim fails if the real drag is about twice that figure (Cd 0.54 to 0.60). A [side wind](WIND_AND_OPENINGS.md#crosswind) adds drag too.
+- The **1,200 kg of water** is sized for the 0.52 target: it is 2.6 times what the flat 170 mph run and the 402 m timed section use (464 kg). The casing's skin adds about 500 kg, paid for by raising the weight ceiling from 20 t to 20.5 t rather than by carrying less water. The cooling equipment added since leaves about 8 % of the calculated weight as room for growth.
 - An emergency stop from 175 mph on dry rail takes about 3.0 km with the drag parachute, or 3.6 km if it fails.
 - It **cannot haul a train** at record speed. With 240 t behind it the model peaks at 103 mph, so if the record rules require a train, this design is not a candidate.
 
@@ -56,14 +56,30 @@ At speed, air drag is most of what the vehicle is fighting, so the body is a cas
 | **Drag coefficient (Cd) behind the speeds** | 0.52, a target: a drag area of 2.31 m² on the simulator's 4.45 m² |
 | **Cd from the airflow simulation** | 0.28 (drag area 1.24 m²), against 0.64 and 0.56 for the earlier body on two meshes. Not counted in the speeds |
 | **Frontal area of the casing** | 4.27 m² |
-| **Drag at 170 mph, at Cd 0.52** | 8.2 kN, 85 % of the road resistance, plus 0.19 kN from taking in the burners' air |
+| **Drag at 170 mph, at Cd 0.52** | 8.2 kN, 85 % of the road resistance, plus 0.24 kN from the air taken aboard (burners, plant space and cab) |
 | **What drag costs** | each extra 0.01 of Cd needs another 12 kW at 170 mph |
-| **Most drag that still reaches 170 mph** | Cd 0.54 on flat track, 0.61 down the bank |
-| **Lift at 170 mph** | about 200 kg upward in the simulation, 1 % of the weight. The [risk register](engineering_challenges.md#2-aerodynamic-ground-effect-lift-on-a-light-low-vehicle) allows for 340 to 1,560 kg until it is tested |
+| **Most drag that still reaches 170 mph** | Cd 0.54 on flat track, 0.60 down the bank |
+| **Lift at 170 mph** | about 200 kg upward in the simulation in still air, 1 % of the weight; about 2,200 kg with a 46 mph side wind. The [risk register](engineering_challenges.md#2-aerodynamic-ground-effect-lift-on-a-light-low-vehicle) allows for 340 to 1,560 kg in still air until it is tested |
 | **Braking** | a drag parachute with a drag area of 2.5 m² (assumed). Stopping distances count no more than Cd 0.30 from the body |
-| **Not studied** | crosswind, panel gaps and cap joints, cooling openings, the exhaust |
+| **Side wind of 46 mph** | the front bogie's upwind wheels lose 36 % of their load (usual approval limit 90 %), and drag along the track rises by 1.6 kN |
+| **Joints, end caps, roof outlets** | [first estimates](WIND_AND_OPENINGS.md) only |
 
 The simulation is OpenFOAM: half the vehicle at 76 m/s (170 mph), moving ground, turning wheels, about half a million cells. That is good enough to compare very different shapes and rough for exact figures. [The full airflow study](CASING.md#what-the-airflow-model-says).
+
+### Side wind and the roof outlets
+
+Two more airflow runs had the roof outlets working, one of them in a side wind.
+
+- **Side wind:** it does not look like tipping the vehicle over, but it adds drag that the design has no thrust to spare for. So a record run needs a calm day.
+- **Roof outlets:** no extra drag showed, and at speed the burners' air intakes took in no exhaust. The roof behind the outlets does get too hot for ordinary carbon fibre, so it needs [heat protection](COOLING.md#the-roof-behind-the-flues).
+
+![Where the hot gas goes: close over the roof in still air, and off to one side in a side wind](renders/wind/Steam170_PWR_hot_air.png)
+
+*The hot gas at 170 mph. Top: from the side in still air. Bottom: a slice across the vehicle in a 46 mph side wind blowing from left to right. The temperatures are upper estimates.*
+
+![Chart of the load lost from the upwind wheels against side wind speed, well under the 90 % limit at the speed that was run](renders/wind/Steam170_PWR_crosswind.png)
+
+*How much load the upwind wheels of the front bogie lose in a side wind at 170 mph. The marked point is from a run; the dashed part carries the line further than anything run. [Wind, joints, end caps and outlets](WIND_AND_OPENINGS.md).*
 
 ### How good is the simulation?
 
@@ -78,13 +94,41 @@ It was tried on the Ahmed body, a standard test shape (a car-like block with a s
 
 *The same simulation run on the test shape, sliced down the middle and travelling to the right. The dark blue behind each tail is the wake. The four short legs the shape stands on are to the sides of this slice.*
 
-So it read high, not low. That does **not** prove the casing is really below 0.28: it is a different sort of shape, and a real vehicle adds gaps, openings and crosswind. What matters is the room for error. No test run was out by more than about 1.5 times (the worst did not settle), while the 0.52 behind the speeds allows nearly 1.9 times the simulated figure. This casing has never been in a wind tunnel. [How the test was done, and its limits](CASING.md#checked-against-a-standard-test-shape).
+So it read high, not low. That does **not** prove the casing is really below 0.28: it is a different sort of shape, and a real vehicle adds gaps and gets side winds. What matters is the room for error. No test run was out by more than about 1.5 times (the worst did not settle), while the 0.52 behind the speeds allows nearly 1.9 times the simulated figure. This casing has never been in a wind tunnel. [How the test was done, and its limits](CASING.md#checked-against-a-standard-test-shape).
+
+## Cooling
+
+The run lasts under six minutes, so there are no radiators. The heat goes into the water on its way to the boilers, is blown out with a little air, or waits in the metal until the vehicle has stopped.
+
+![Heat on one run by source: brake discs 45 MJ, drive-train losses 26 MJ, starting clutch 9.5 MJ, hot surfaces 8.4 MJ](renders/cooling/Steam170_PWR_heat.png)
+
+*The heat that has to be dealt with on one run. The turbine exhaust and flue gas carry far more away by themselves and are not shown.*
+
+- **Starting clutch:** an oil cooler, cooled by the boilers' water, which also heats the fuel vaporiser. If the cooler failed, the oil would pass 200 °C, a fire risk.
+- **Brakes:** on paper the discs soak up one stop, reaching about 270 °C, then need about half an hour to cool.
+- **Plant space and cab:** fresh air through small vents on the sides, all the time, against heat and leaked gas.
+- **Exhaust:** the turbine's steam leaves through the canopy just behind the cab, and the flue gas through slots in the roof. The roof behind them needs [heat protection](COOLING.md#the-roof-behind-the-flues), covered below.
+- **What it costs:** 253 kg for this equipment, heat protection and the end cap fixings, from the room left for growth, and about 8 s to 170 mph on flat track. Both are in the weights and speeds above, as allowances with nothing yet designed.
+
+- **The hot roof:** only about 4 m² of it gets too hot for ordinary carbon fibre. Heat-proof carbon there, with a small metal plate behind the flues, would add about 4 kg of the 15 kg already set aside. A heat blanket over ordinary carbon would be about 21 kg. [The sums](COOLING.md#the-roof-behind-the-flues).
+
+![The roof seen from above, coloured by how hot the air next to it gets, with the metal plate marked behind the flue slots, and below it the added weight of the two ways of protecting it against the 15 kg set aside](renders/cooling/Steam170_PWR_roof.png)
+
+*A paper suggestion, not designed or tested. Above: how hot the air next to the roof gets. Below: what each way of dealing with it weighs.*
+
+- **An option: brake drums like McLaren's 2025 Formula 1 car**, with the air split into separate streams. A single run does not need them, and they would lower the disc temperature only a little, but they could steer brake heat away from the crew and fuel above. [How it works out](COOLING.md#brake-drums-after-mclarens-2025-formula-1-car).
+
+![Side view of one brake disc as drawn now, with heat rising to the floor above, and inside a drum with split streams of cooling air](renders/cooling/Steam170_PWR_brake_drum.png)
+
+*An option, not yet part of the design. Left: the discs as drawn, with their heat rising to the floor. Right: a drum that takes cool air in only while braking and sends the hot air out low.*
+
+This is a first paper estimate with assumed round numbers, not a design. [The cooling study](COOLING.md).
 
 ## A closer look
 
 ![Side view with the body see-through, showing the equipment layout](renders/streamlined_casing/Steam170_PWR_xray_side.png)
 
-*Side view with the body see-through, cab end on the right: the drag parachute canister (orange square) in the rear end cap, fuel (green) towards the back, a boiler casing cut open in the middle (blue burners, red to yellow coils, a dark red wall splitting it in two, and the yellow gas pipe running past), then the turbine (yellow) and the crew under the cockpit. The water tanks and ballast sit between the bogies, hidden behind the dark side girder. The body's skirts, faint in this view, hide the bogies and most of each wheel.*
+*Side view with the body see-through, cab end on the right: the drag parachute canister (orange square) in the rear end cap, fuel (green) towards the back, a boiler casing cut open in the middle (blue burners, red to yellow coils, a dark red wall splitting it in two, and the yellow gas pipe running past), then the turbine (yellow), with its exhaust duct (orange) rising through the roof, and the crew under the cockpit. The water tanks and ballast sit between the bogies, hidden behind the dark side girder. The body's skirts, faint in this view, hide the bogies and most of each wheel.*
 
 ![Plan view with the body removed](renders/streamlined_casing/Steam170_PWR_plan.png)
 
@@ -92,7 +136,7 @@ So it read high, not low. That does **not** prove the casing is really below 0.2
 
 ![Close-up of the nose and cockpit](renders/streamlined_casing/Steam170_PWR_cab.png)
 
-*The nose and cockpit, with the escape hatch (red) on top, an air intake on the side and the orange blow-out hatches on the roof behind. The rounded nose is the removable end cap over the buffers and draw hook; the long panel low on the side is the skirt that hides the bogie.*
+*The nose and cockpit, with the escape hatch (red) on top, an air intake and small cooling vents on the side, and the orange blow-out hatches on the roof behind. The rounded nose is the removable end cap over the buffers and draw hook; the long panel low on the side is the skirt that hides the bogie.*
 
 The equipment is drawn as plain blocks and the casing as a bare skin, with no panels, fixings or doors. These renders show how the space and weight are laid out, not a detailed design.
 
@@ -109,9 +153,9 @@ The big questions still open:
 1. **Eligibility:** would the record body accept a 20.5 t flash-steam turbine vehicle with no train?
 2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed.
 3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
-4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Stability, crosswind and the fixings that hold the end caps on at 170 mph are not studied.
-5. **Safety:** space and weight are set aside for crash absorbers, a fire wall, fire suppression and a drag parachute, but none of it is designed, and there is no heat protection or tested way out. No structure this small would protect the crew in a crash at 170 mph, so safety depends on not having one.
-6. **The casing itself:** its weight is a judgement (about 500 kg of skin), paid for by raising the weight ceiling from 20 t to 20.5 t. If the skin proves heavier, the room left for growth shrinks from about 10 % to 8.7 % at the heavy end of the estimate. No panel, hinge, access door or cooling duct is designed, and the bogies and brake discs sit boxed in with no heat check.
+4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) is not studied, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md).
+5. **Safety:** space and weight are set aside for crash absorbers, a fire wall, fire suppression and a drag parachute, but none of it is designed; the heat protection is only a weight allowance, and no way out is tested. No structure this small would protect the crew in a crash at 170 mph, so safety depends on not having one.
+6. **The casing itself:** its weight is a judgement (about 500 kg of skin), paid for by raising the weight ceiling from 20 t to 20.5 t. If the skin proves heavier, the room left for growth shrinks from about 8 % to 7 % at the heavy end of the estimate. No panel, hinge, access door or cooling duct is designed, and the bogies and brake discs sit boxed in, with only a [first estimate](COOLING.md) of their heat.
 
 ## About the name
 

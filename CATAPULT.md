@@ -26,9 +26,9 @@ The slope is not needed either. From a standing start:
 
 | Model result | 126 mph | 170 mph | Water used by 170 mph |
 |---|---|---|---|
-| Down the bank | 86.9 s, 2.75 km | 193.1 s, 10.09 km | 328 kg |
-| Flat track | 88.5 s, 2.84 km | 259.7 s, 14.90 km | 441 kg |
-| Up the bank (1 in 200) | 95.9 s, 3.11 km | not reached | |
+| Down the bank | 87.1 s, 2.76 km | 195.0 s, 10.22 km | 332 kg |
+| Flat track | 88.7 s, 2.85 km | 267.4 s, 15.47 km | 455 kg |
+| Up the bank (1 in 200) | 96.1 s, 3.12 km | not reached | |
 
 ## The nearest written rules
 
@@ -62,7 +62,7 @@ What limits it:
 
 - **Wheel skid.** The rail has to spin up the wheels and drive line. Beyond about 1.0 g dry or 0.5 g wet they skid and get damaged, so half a g is already at the wet-rail limit.
 - **Where the push goes in.** A shuttle at rail level would move 1.4 t from the front bogie to the rear at 0.5 g. Pushing on the buffers (with the end cap off) moves only 0.34 t, the other way.
-- **Steam.** One 170 mph shot needs about 360 kg of steam even with no losses or leaks, more than the 328 kg of water the vehicle uses to get there itself. About 7 % of the heat reaches the vehicle.
+- **Steam.** One 170 mph shot needs about 360 kg of steam even with no losses or leaks, more than the 332 kg of water the vehicle uses to get there itself. About 7 % of the heat reaches the vehicle.
 
 Not estimated, and harder (judgement):
 
@@ -74,10 +74,10 @@ Not estimated, and harder (judgement):
 
 | Track needed to run 170 mph | Run-up | Timed section | Emergency stop | Total |
 |---|---|---|---|---|
-| No launch | 10.09 km | 0.40 km | 3.01 km | 13.49 km |
+| No launch | 10.22 km | 0.40 km | 3.01 km | 13.63 km |
 | Catapult at 0.5 g | 0.59 km | 0.40 km | 3.01 km | 4.00 km |
 
-The stop is the same either way. A catapult to 126 mph, then full steam, reaches 170 mph at 7.89 km instead of 10.09 km.
+The stop is the same either way. A catapult to 126 mph, then full steam, reaches 170 mph at 8.02 km instead of 10.22 km.
 
 A far smaller help does something useful: a push to 60 mph over about 370 m (a winch or another vehicle) spares the start clutch its 9.5 MJ of heat on every run. It saves only about 6 s, and it would need the record body's agreement.
 

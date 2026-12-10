@@ -50,13 +50,13 @@ Build the real plant and run it against a brake or dynamometer. Measure:
 - the starting clutch: the model gives about 9.5 MJ per start, slipping for about 34 s up to 60 mph;
 - coil metal temperature and creep margin. The study assumes a 2.6 mm wall on 25.4 mm tube, using stress figures from a supplier's article and not the design code: read the code values before ordering tube;
 - safe shutdown and tube-failure behaviour;
-- drag on a scale model of the streamlined casing in a wind tunnel, with its end caps on, to check the Cd target of 0.52. The coarse airflow model puts the casing at about 0.28 and the 170 mph claim fails above about 0.54 to 0.61 ([CASING.md](CASING.md)), but CFD alone is not a measurement. On a standard test shape the same set-up [read 22 to 28 % high](CASING.md#checked-against-a-standard-test-shape), which says how rough it is, not what this shape does.
+- drag on a scale model of the streamlined casing in a wind tunnel, with its end caps on, to check the Cd target of 0.52. The coarse airflow model puts the casing at about 0.28 and the 170 mph claim fails above about 0.54 to 0.60 ([CASING.md](CASING.md)), but CFD alone is not a measurement. On a standard test shape the same set-up [read 22 to 28 % high](CASING.md#checked-against-a-standard-test-shape), which says how rough it is, not what this shape does.
 
 Proposed pass criteria, to be agreed before testing [Proposal]: shaft power at the turbine's best speed within 15 % of the model, steam flow and fuel use within 15 % at the same power, repeated starts without clutch fade, pressure-equipment approval route agreed with an approved body. **Stop if** shaft power is 25 % or more below the model.
 
 ### Stage 2: vehicle build
 
-Bogies, chassis, carbon casing (skin, skirts, belly pan and removable end caps), cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two adults fit under the canopy); the casing's panels, end-cap fixings, access doors, bogie cooling and turbine exhaust route ([CASING.md](CASING.md)); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`; the casing's skin is carried at 14 kg/m² (8 to 20 possible) and the growth allowance left under the 20.5 t ceiling is 9.7 %, so the skin is the first thing to weigh. Brake design must absorb about 6.8 MJ per disc from 175 mph, the case where the parachute fails. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
+Bogies, chassis, carbon casing (skin, skirts, belly pan and removable end caps), cab, tanks, ballast and controls, to the CAD in this repo. The CAD only blocks out space, so several things still have to be designed first: crew seats, controls, access, escape and crash structure (the cab check shows only that two adults fit under the canopy); the casing's panels, end-cap fixings, access doors and bogie cooling ([CASING.md](CASING.md)); the oil cooler, plant-space ventilation, exhaust duct and heat protection ([COOLING.md](COOLING.md)); the water tank's mountings; and the boiler coil, furnace and flue. Weigh the finished vehicle against `mass_budget.md`; the casing's skin is carried at 14 kg/m² (8 to 20 possible) and the growth allowance left under the 20.5 t ceiling is 8.2 %, so the skin is the first thing to weigh. Brake design must absorb about 6.8 MJ per disc from 175 mph, the case where the parachute fails. Hunting and stability analysis (see `engineering_challenges.md`) and rail-vehicle acceptance sit here.
 
 ### Stage 3: low-speed trials
 
@@ -85,7 +85,7 @@ Other high-speed test tracks exist; I have not researched them.
 | 126 mph (203 km/h) | over by 3 km/h | within | within |
 | 170 mph (274 km/h) | over | over | over (until any expansion is confirmed) |
 
-Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track the model needs about 2.8 km to reach 126 mph and 14.9 km to reach 170 mph (at the 0.52 drag target), then 0.4 km to be timed (402 m in 1938) and about 3.0 km to stop from 175 mph with the drag parachute, or 3.6 km if it fails. [Model]
+Both are loops. The simulator assumes a straight run and has no curves, so cant limits and curve speeds still need checking. A test track is unlikely to give the model's downhill bank: on level track in still air the model needs about 2.9 km to reach 126 mph and 15.5 km to reach 170 mph (at the 0.52 drag target), then 0.4 km to be timed (402 m in 1938) and about 3.0 km to stop from 175 mph with the drag parachute, or 3.6 km if it fails. [Model]
 
 ---
 

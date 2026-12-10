@@ -301,8 +301,44 @@ LANE_Z0 = 1.02;
 LANE_Z1 = 1.20;
 BATT_X0 = -2.20;
 BATT_X1 = -1.60;
-PUMP_X0 = -0.06;  // moved forward 0.91 m (was -0.97 to -0.61) to balance the casing's weight at the tail
-PUMP_X1 = 0.30;
+PUMP_X0 = -0.40;  // -0.06 to 0.30 before the cooling kit: moved back 0.34 m to balance it, most of it forward
+PUMP_X1 = -0.04;
+// Cooling and ventilation (COOLING.md): space allowances, not designs.  Oil cooler and oil pump beside the reduction
+// gearbox; fans for the plant space (in at the front, out low at the back), the cab and the battery
+OILC_X0 = 0.08;
+OILC_X1 = 0.52;
+OILC_Y0 = 0.45;
+OILC_Y1 = 0.75;
+OILC_Z0 = 0.55;
+OILC_Z1 = 0.85;
+OILP_X0 = 0.35;
+OILP_X1 = 0.65;
+OILP_Y0 = -0.72;
+OILP_Y1 = -0.48;
+OILP_Z0 = 0.45;
+OILP_Z1 = 0.70;
+PFAN_X0 = 1.95;  // plant-space air fans, above the air brake equipment, each behind a side vent
+PFAN_X1 = 2.27;
+PFAN_Y0 = 0.70;
+PFAN_Y1 = 1.05;
+PFAN_Z0 = 1.49;
+PFAN_Z1 = 1.77;
+CFAN_X0 = 3.40;  // cab fresh air fans, outboard of the crew's legs
+CFAN_X1 = 3.70;
+CFAN_Y0 = 0.70;
+CFAN_Y1 = 0.90;
+CFAN_Z0 = 1.05;
+CFAN_Z1 = 1.25;
+BFAN_X0 = -1.58;  // outside air for the battery, which sits at the warm end of the plant space
+BFAN_X1 = -1.46;
+BFAN_Y0 = 0.97;
+BFAN_Y1 = 1.08;
+BFAN_Z0 = 1.04;
+BFAN_Z1 = 1.18;
+POUT_X0 = -4.05;  // side louvres where the plant-space air leaves, behind the LPG tanks
+POUT_X1 = -3.90;
+POUT_Z0 = 1.04;
+POUT_Z1 = 1.20;
 // Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030;  // wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88;
@@ -321,10 +357,11 @@ DECK_EDGE = 0.010;  // deck outline inset from the shell skin
 SKIRT_Y0 = 1.10;
 SKIRT_Y1 = 1.14;
 SKIRT_Z0 = 0.20;
-DUCT_X0 = 1.35;
-DUCT_X1 = 1.55;
-DUCT_HW = 0.10;
+DUCT_X0 = 1.30;  // turbine exhaust, 0.3 x 0.3 m (was 0.2 x 0.2), up through the canopy fairing
+DUCT_X1 = 1.60;
+DUCT_HW = 0.15;
 DUCT_Z0 = 1.57;
+DUCT_Z1 = 1.98;  // its mouth, at the canopy skin
 GLASS_T = 0.008;
 WS_X0 = 3.34;  // windscreen on the sloping front of the cockpit canopy
 WS_X1 = 4.00;
@@ -379,7 +416,8 @@ VENT_Z0 = 1.68;
 // Mass-model constants
 G0 = 9.81;
 OPERATING_MASS = 20500.0;  // kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
-CONTINGENCY = 0.097;  // growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg); ballast takes the rest
+CONTINGENCY = 0.082;  // growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
+// cooling kit and end cap fixings came out of it); ballast takes the rest
 ADHESION_MU = 0.15;
 // ---- END PARAMETER BLOCK ---------------------------------------------------
 
@@ -554,7 +592,15 @@ SOLIDS = [
   ["batt_N", "equip", "batt", "box", BATT_X0, BATT_X1, -(LANE_Y1), -(LANE_Y0), LANE_Z0, LANE_Z1, true],
   ["pump_P", "equip", "pump", "box", PUMP_X0, PUMP_X1, LANE_Y0, LANE_Y1, LANE_Z0, LANE_Z1, true],
   ["pump_N", "equip", "pump", "box", PUMP_X0, PUMP_X1, -(LANE_Y1), -(LANE_Y0), LANE_Z0, LANE_Z1, true],
-  ["duct", "equip", "duct", "box", DUCT_X0, DUCT_X1, -DUCT_HW, DUCT_HW, DUCT_Z0, ROOF_FULL_Z, false],
+  ["oilcooler", "equip", "oilcooler", "box", OILC_X0, OILC_X1, OILC_Y0, OILC_Y1, OILC_Z0, OILC_Z1, true],
+  ["oilpump", "equip", "oilpump", "box", OILP_X0, OILP_X1, OILP_Y0, OILP_Y1, OILP_Z0, OILP_Z1, true],
+  ["plantfan_P", "equip", "plantfan", "box", PFAN_X0, PFAN_X1, PFAN_Y0, PFAN_Y1, PFAN_Z0, PFAN_Z1, true],
+  ["plantfan_N", "equip", "plantfan", "box", PFAN_X0, PFAN_X1, -(PFAN_Y1), -(PFAN_Y0), PFAN_Z0, PFAN_Z1, true],
+  ["cabfan_P", "equip", "cabfan", "box", CFAN_X0, CFAN_X1, CFAN_Y0, CFAN_Y1, CFAN_Z0, CFAN_Z1, true],
+  ["cabfan_N", "equip", "cabfan", "box", CFAN_X0, CFAN_X1, -(CFAN_Y1), -(CFAN_Y0), CFAN_Z0, CFAN_Z1, true],
+  ["battfan_P", "equip", "battfan", "box", BFAN_X0, BFAN_X1, BFAN_Y0, BFAN_Y1, BFAN_Z0, BFAN_Z1, true],
+  ["battfan_N", "equip", "battfan", "box", BFAN_X0, BFAN_X1, -(BFAN_Y1), -(BFAN_Y0), BFAN_Z0, BFAN_Z1, true],
+  ["duct", "equip", "duct", "box", DUCT_X0, DUCT_X1, -DUCT_HW, DUCT_HW, DUCT_Z0, DUCT_Z1, false],
   ["crush_F_P", "equip", "crush", "box", CRUSH_X0, HALF_L-HS_T-CLR, CRUSH_Y0, CRUSH_Y1, CRUSH_Z0, CRUSH_Z1, true],
   ["crush_F_N", "equip", "crush", "box", CRUSH_X0, HALF_L-HS_T-CLR, -(CRUSH_Y1), -(CRUSH_Y0), CRUSH_Z0, CRUSH_Z1, true],
   ["crush_R_P", "equip", "crush", "box", -(HALF_L-HS_T-CLR), -CRUSH_X0, CRUSH_Y0, CRUSH_Y1, CRUSH_Z0, CRUSH_Z1, true],
@@ -792,13 +838,13 @@ DETAILS = [
 REPLACED = ["wheel_F_in_P_tread", "wheel_F_in_P_flange", "wheel_F_in_N_tread", "wheel_F_in_N_flange", "axle_F_in", "axlebox_F_in_P", "axlebox_F_in_N", "pspring_F_in_P", "pspring_F_in_N", "pdamp_F_in_P", "pdamp_F_in_N", "fd_F_in", "disc_F_in_P", "disc_F_in_N", "calliper_F_in_P", "calliper_F_in_N", "wheel_F_out_P_tread", "wheel_F_out_P_flange", "wheel_F_out_N_tread", "wheel_F_out_N_flange", "axle_F_out", "axlebox_F_out_P", "axlebox_F_out_N", "pspring_F_out_P", "pspring_F_out_N", "pdamp_F_out_P", "pdamp_F_out_N", "fd_F_out", "disc_F_out_P", "disc_F_out_N", "calliper_F_out_P", "calliper_F_out_N", "sframe_F_P", "sframe_F_N", "bolster_F", "sec_F_1_P", "sec_F_1_N", "sec_F_2_P", "sec_F_2_N", "wheel_R_in_P_tread", "wheel_R_in_P_flange", "wheel_R_in_N_tread", "wheel_R_in_N_flange", "axle_R_in", "axlebox_R_in_P", "axlebox_R_in_N", "pspring_R_in_P", "pspring_R_in_N", "pdamp_R_in_P", "pdamp_R_in_N", "fd_R_in", "disc_R_in_P", "disc_R_in_N", "calliper_R_in_P", "calliper_R_in_N", "wheel_R_out_P_tread", "wheel_R_out_P_flange", "wheel_R_out_N_tread", "wheel_R_out_N_flange", "axle_R_out", "axlebox_R_out_P", "axlebox_R_out_N", "pspring_R_out_P", "pspring_R_out_N", "pdamp_R_out_P", "pdamp_R_out_N", "fd_R_out", "disc_R_out_P", "disc_R_out_N", "calliper_R_out_P", "calliper_R_out_N", "sframe_R_P", "sframe_R_N", "bolster_R", "sec_R_1_P", "sec_R_1_N", "sec_R_2_P", "sec_R_2_N", "shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2", "buf_F_P_casing", "buf_F_P_ram", "buf_F_P_head", "buf_F_N_casing", "buf_F_N_ram", "buf_F_N_head", "coupler_F", "buf_R_P_casing", "buf_R_P_ram", "buf_R_P_head", "buf_R_N_casing", "buf_R_N_ram", "buf_R_N_head", "coupler_R", "deck_F", "deck_R", "boiler_P", "boiler_N", "relief_R_P", "relief_R_N", "relief_F_P", "relief_F_N", "flue_P", "flue_N", "fan_P", "fan_N", "tank_P", "tank_N"];
 
 GROUP_COLORS  = [["chassis", [0.35, 0.35, 0.4]], ["buffers", [0.75, 0.75, 0.78]], ["bogie", [0.15, 0.15, 0.17]], ["driveline", [0.6, 0.45, 0.15]], ["equip", [0.8, 0.35, 0.1]], ["skirt", [0.55, 0.6, 0.65]], ["shell", [0.85, 0.87, 0.9]], ["ref", [0.45, 0.45, 0.45]]];
-EQUIP_COLORS  = [["boiler", [0.85, 0.25, 0.1]], ["tank", [0.2, 0.45, 0.85]], ["ballast", [0.3, 0.3, 0.34]], ["turbine", [0.9, 0.7, 0.15]], ["gearbox", [0.55, 0.55, 0.2]], ["clutch", [0.55, 0.55, 0.2]], ["lpg", [0.25, 0.65, 0.25]], ["cab", [0.6, 0.8, 0.9]], ["crew", [0.95, 0.8, 0.65]], ["crush", [0.95, 0.75, 0.05]], ["bulkhead", [0.55, 0.12, 0.1]], ["firesys", [0.85, 0.1, 0.1]], ["chute", [0.95, 0.45, 0.05]], ["vent", [0.45, 0.45, 0.48]], ["fan", [0.1, 0.55, 0.6]], ["airduct", [0.55, 0.75, 0.85]], ["flue", [0.4, 0.32, 0.3]], ["vaporiser", [0.45, 0.75, 0.3]], ["relief", [0.95, 0.5, 0.05]], ["gasvalves", [0.95, 0.85, 0.1]], ["gasline", [0.95, 0.85, 0.1]], ["gasstub", [0.95, 0.85, 0.1]]];
+EQUIP_COLORS  = [["boiler", [0.85, 0.25, 0.1]], ["tank", [0.2, 0.45, 0.85]], ["ballast", [0.3, 0.3, 0.34]], ["turbine", [0.9, 0.7, 0.15]], ["gearbox", [0.55, 0.55, 0.2]], ["clutch", [0.55, 0.55, 0.2]], ["lpg", [0.25, 0.65, 0.25]], ["cab", [0.6, 0.8, 0.9]], ["crew", [0.95, 0.8, 0.65]], ["crush", [0.95, 0.75, 0.05]], ["bulkhead", [0.55, 0.12, 0.1]], ["firesys", [0.85, 0.1, 0.1]], ["chute", [0.95, 0.45, 0.05]], ["vent", [0.45, 0.45, 0.48]], ["fan", [0.1, 0.55, 0.6]], ["airduct", [0.55, 0.75, 0.85]], ["flue", [0.4, 0.32, 0.3]], ["vaporiser", [0.45, 0.75, 0.3]], ["relief", [0.95, 0.5, 0.05]], ["gasvalves", [0.95, 0.85, 0.1]], ["gasline", [0.95, 0.85, 0.1]], ["gasstub", [0.95, 0.85, 0.1]], ["duct", [0.7, 0.72, 0.76]], ["oilcooler", [0.62, 0.3, 0.7]], ["oilpump", [0.45, 0.2, 0.55]], ["plantfan", [0.3, 0.8, 0.75]], ["cabfan", [0.3, 0.8, 0.75]], ["battfan", [0.3, 0.8, 0.75]]];
 DETAIL_COLORS = [["tank", [0.2, 0.45, 0.85]], ["wheel", [0.3, 0.3, 0.32]], ["axle", [0.55, 0.55, 0.58]], ["axlebox", [0.22, 0.22, 0.25]], ["spring", [0.85, 0.3, 0.08]], ["damper", [0.85, 0.7, 0.1]], ["fd", [0.45, 0.45, 0.2]], ["disc", [0.6, 0.6, 0.62]], ["calliper", [0.75, 0.12, 0.12]], ["frame", [0.15, 0.15, 0.17]], ["buf", [0.75, 0.75, 0.78]], ["coupler", [0.3, 0.3, 0.33]], ["shaft", [0.6, 0.45, 0.15]], ["deck", [0.35, 0.35, 0.4]], ["casing", [0.62, 0.42, 0.34]], ["burner", [0.15, 0.4, 0.95]], ["coilsh", [0.85, 0.12, 0.08]], ["coilev", [0.95, 0.45, 0.08]], ["coileco", [0.95, 0.78, 0.15]], ["fan", [0.1, 0.55, 0.6]], ["divider", [0.45, 0.08, 0.08]], ["flue", [0.4, 0.32, 0.3]], ["relpanel", [0.95, 0.5, 0.05]], ["relhatch", [0.95, 0.5, 0.05]]];
 
 SELF_EXEMPT  = ["chassis", "buffers", "bogie", "driveline", "shell", "ref"];
 RELIEF_TAGS  = [["tank", "flange"]];
 GROUP_EXEMPT = [["chassis", "buffers"], ["chassis", "skirt"], ["shell", "*"], ["ref", "*"]];
-BONDED_TAGS  = [["sec", "deck"], ["shaft", "fd"], ["shaft", "gearbox"], ["headstock", "buf"], ["headstock", "coupler"], ["crew", "cab"], ["crew", "crew"], ["instr", "cab"], ["boiler", "flue"], ["boiler", "relief"], ["airduct", "fan"], ["gasline", "gasstub"]];
+BONDED_TAGS  = [["sec", "deck"], ["shaft", "fd"], ["shaft", "gearbox"], ["headstock", "buf"], ["headstock", "coupler"], ["crew", "cab"], ["crew", "crew"], ["instr", "cab"], ["boiler", "flue"], ["boiler", "relief"], ["airduct", "fan"], ["gasline", "gasstub"], ["cabfan", "cab"]];
 NOT_BODY_MOUNTED = ["bogie", "driveline", "ref"];
 
 // ---- helpers ---------------------------------------------------------------

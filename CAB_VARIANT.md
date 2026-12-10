@@ -58,9 +58,9 @@ At 170 mph the vehicle carries about 58 MJ. No structure 0.6 m long absorbs that
 
 | Rail | Original | Variant with parachute | Variant if the parachute fails |
 |---|---|---|---|
-| Dry | 3.61 km | 2.99 km | 3.58 km |
-| Damp | 4.90 km | 3.82 km | 4.84 km |
-| Wet | 6.00 km | 4.48 km | 5.91 km |
+| Dry | 3.61 km | 3.01 km | 3.60 km |
+| Damp | 4.90 km | 3.85 km | 4.86 km |
+| Wet | 6.00 km | 4.53 km | 5.95 km |
 
 These stops credit no more than Cd 0.30 of body drag, because less drag means a longer stop. The parachute (drag area 2.5 m², assumed) is worth most on wet rail. The course still has to be long enough for the case where it fails. Magnetic track brakes were considered and left out: at a judged 300 kg or more they would cost water.
 
@@ -68,7 +68,7 @@ These stops credit no more than Cd 0.30 of body drag, because less drag means a 
 
 - Escape: the hatch is a drawn panel. No opening mechanism, no escape test, and no second way out if the vehicle ends up on its roof.
 - Escape under the wires: the overhead wire is nominally 4.7 m above the rail and the hatch is 2.1 m up, so climbing out through the roof is only safe with the power isolated. A side exit may be needed instead; none is modelled.
-- Heat: no insulation or cooling design between a 450 °C plant and the cab.
+- Heat: between a 450 °C plant and the cab there are only weight allowances for lagging on the bulkhead and fans for fresh air ([COOLING.md](COOLING.md#plant-space-gas-and-the-cab)); neither is designed.
 - Parachute, roof vent, flues and relief hatches: Stoke Bank today has overhead power lines. All would need assessing near them, and so would the parachute in a crosswind.
 - Burners: the two in each casing are now walled apart, each with its own flue and relief panel, but the panels are not sized and the gas controls are not designed ([engineering_challenges.md](engineering_challenges.md) 7.10).
 - Strength: no crash, fire or structural analysis of any of it.
@@ -80,15 +80,15 @@ The canopy adds 0.35 m² of frontal area. The drag coefficient is the project's 
 
 | From a standing start | Original | Cockpit variant |
 |---|---|---|
-| 126 mph, down the bank | 83.4 s, 2.62 km | 84.9 s, 2.69 km |
-| 170 mph, down the bank | 168.1 s, 8.42 km | 188.7 s, 9.85 km |
-| 170 mph, flat track | 196.7 s, 10.43 km | 250.6 s, 14.33 km |
+| 126 mph, down the bank | 83.4 s, 2.62 km | 87.1 s, 2.76 km |
+| 170 mph, down the bank | 168.1 s, 8.42 km | 195.0 s, 10.22 km |
+| 170 mph, flat track | 196.7 s, 10.43 km | 267.4 s, 15.47 km |
 | Peak down the 13 mile model bank | 182 mph | 177 mph |
-| Spare thrust at 170 mph on the level | 14 % | 4 % |
+| Spare thrust at 170 mph on the level | 14 % | 3 % |
 
-**At this drag the variant has little to spare at 170 mph.** On level track it needs 14.3 km to get there. 126 mph is still comfortable.
+**At this drag the variant has little to spare at 170 mph.** On level track it needs 15.5 km to get there. 126 mph is still comfortable.
 
-The two columns are not quite like for like: the variant's include the drag of the air the burners take aboard, and the original's, as first published, leave it out. Without that drag the variant has 6 % to spare and needs 12.9 km on the level ([BOILER_REDRAW.md](BOILER_REDRAW.md)).
+The two columns are not quite like for like: the variant's are the current design, at 20.5 t with the drag of the air taken aboard, and the original's, as first published, are for 20 t and leave that drag out. Without that drag the variant has 6 % to spare and needs 13.4 km on the level ([BOILER_REDRAW.md](BOILER_REDRAW.md)).
 
 ## Where everything is
 
@@ -108,4 +108,4 @@ python catapult_study.py
 blender -b --factory-startup --python steam170_blender.py -- --glb Steam170_PWR_assembly.glb --out renders/boiler_redraw
 ```
 
-The second simulator run is the original body. Flat-track times are in the summary at the end of the simulator's output. For the question of launching it, see [CATAPULT.md](CATAPULT.md).
+The second simulator run is the original body, but at today's 20.5 t, so a little slower than its column above. Flat-track times are in the summary at the end of the simulator's output. For the question of launching it, see [CATAPULT.md](CATAPULT.md).
