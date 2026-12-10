@@ -43,13 +43,13 @@ The vehicle stays at 20 t, both bogies still carry 10 t, and no part overlaps or
 
 ## Intake drag
 
-Taking 2.5 kg/s of air aboard at 170 mph costs about 190 N, or about 0.012 on the drag coefficient. The simulator now includes it:
+Taking 2.5 kg/s of air aboard at 170 mph costs about 190 N, or about 0.012 on the drag coefficient. The simulator now includes it (both columns also count the cooling and cab air added later, [COOLING.md](COOLING.md)):
 
 | To 170 mph from a standing start | Without it | With it |
 |---|---|---|
-| Down the bank | 186.9 s, 9.65 km | 193.1 s, 10.09 km |
-| Flat track | 238.8 s, 13.38 km | 259.7 s, 14.90 km |
-| Spare thrust at 170 mph on the level | 6 % | 4 % |
+| Down the bank | 188.6 s, 9.77 km | 195.0 s, 10.22 km |
+| Flat track | 243.9 s, 13.74 km | 267.4 s, 15.47 km |
+| Spare thrust at 170 mph on the level | 5 % | 3 % |
 
 ## Does a burner fit now?
 

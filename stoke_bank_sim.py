@@ -312,12 +312,16 @@ class Params:
     cd: float = 0.52                  # design target, not measured (rev E assumed 0.30)
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.8625             # m, from mass_budget.md (0.8625)
+    h_cog: float = 0.8649             # m, from mass_budget.md
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15
     # combustion air taken aboard, kg per kg of fuel (stoichiometric 15.6 with 15 % excess; 0 = leave the drag out)
     air_per_fuel: float = 15.6 * 1.15
+    # other outside air taken aboard whenever moving, kg/s: plant space 0.5 and cab 0.2 (COOLING.md)
+    air_extra_kg_s: float = 0.7
+    # wind along the track against the vehicle, m/s (negative = a following wind); the design case is still air
+    headwind: float = 0.0
     # drive
     eta_tr: float = 0.88
     n_opt_rpm: float = 24000.0        # turbine speed for peak efficiency / rated power
@@ -427,13 +431,14 @@ def resist_aero(v: float, p: Params) -> float:
     cda = p.cd * p.area
     if p.m_train > 0.0:
         cda += 2.4                                           # coaches (assumed, unverified)
-    return 0.5 * p.rho * cda * v * v
+    air = v + p.headwind
+    return 0.5 * p.rho * cda * air * abs(air)
 
 
 def intake_drag(v: float, p: Params, phi: float = 1.0) -> float:
-    """Momentum of the combustion air taken aboard, N, at throttle fraction phi."""
+    """Momentum of the air taken aboard, N: the burners' at throttle fraction phi, and the cooling and cab air."""
     fuel = phi * p.cycle.mdot_full * p.q_heat / (p.cycle.eta_boiler * p.cycle.lhv)
-    return fuel * p.air_per_fuel * v
+    return (fuel * p.air_per_fuel + p.air_extra_kg_s) * (v + p.headwind)
 
 
 def grade_at(x: float, p: Params) -> float:
@@ -782,9 +787,9 @@ def report_mission(p: Params) -> dict:
               f"{(f_av-rr)/rr*100:9.0f} %      {fa/1e3:6.2f} kN   {(fa/f_hold-1)*100:9.0f} %")
     print("    * adhesion margin = F_adh / F_to_hold_speed - 1 (headroom for wet/contaminated rail "
           "at that speed).")
-    if p.air_per_fuel > 0.0:
-        print(f"    F_resist includes the drag of taking the combustion air aboard at full firing "
-              f"({intake_drag(170 * MPH, p):.0f} N at 170 mph).")
+    if p.air_per_fuel > 0.0 or p.air_extra_kg_s > 0.0:
+        print(f"    F_resist includes the drag of taking air aboard at full firing: for the burners, the plant space "
+              f"and the cab ({intake_drag(170 * MPH, p):.0f} N at 170 mph).")
     if r["adh_limited_until"] is not None:
         print(f"    Adhesion-limited (F_adh < power-limited force) up to {sp(r['adh_limited_until'])}; "
               f"usable adhesion at launch = {f_adh(0.0,p)/1e3:.2f} kN "
@@ -856,7 +861,7 @@ def report_sensitivity(base: Params, bm: BrakeModel = BrakeModel()) -> list:
 
 def report_plausibility(base: Params) -> None:
     # the bands were written for rev E's own body, drag figure and 20 t, so check the model there
-    base = replace(base, cd=0.30, area=4.1, h_cog=0.794, air_per_fuel=0.0, m=20000.0)
+    base = replace(base, cd=0.30, area=4.1, h_cog=0.794, air_per_fuel=0.0, air_extra_kg_s=0.0, m=20000.0)
     hdr(f"6. PLAUSIBILITY BANDS (crude rev E review; NOT targets), for rev E's body at its Cd {base.cd:.2f} and 20 t")
     r = run_accel(base, record=False)
     e125, e170 = r["ev"].get("125"), r["ev"].get("170")
@@ -945,7 +950,9 @@ def main(argv=None) -> int:
     ap.add_argument("--h-cog", type=float, default=Params.h_cog, help="centre-of-gravity height, m")
     ap.add_argument("--chute-cda", type=float, default=BrakeModel.chute_cda,
                     help="drag parachute Cd x area for the emergency stop, m2 (0 = none)")
-    ap.add_argument("--no-intake-drag", action="store_true", help="leave out the drag of the combustion air")
+    ap.add_argument("--no-intake-drag", action="store_true",
+                    help="leave out the drag of the air taken aboard (burners, plant space and cab)")
+    ap.add_argument("--headwind", type=float, default=0.0, help="wind against the vehicle along the track, m/s")
     args = ap.parse_args(argv)
     bm = BrakeModel(chute_cda=args.chute_cda)
 
@@ -954,7 +961,11 @@ def main(argv=None) -> int:
     print("Numbers below are model outputs for the stated assumptions, not measurements.")
     base = finalise(Params(cd=args.cd, resist=args.rset, v_design_mph=args.v_design,
                            lock_frac=args.lock_frac, area=args.area, h_cog=args.h_cog,
-                           air_per_fuel=0.0 if args.no_intake_drag else Params.air_per_fuel))
+                           air_per_fuel=0.0 if args.no_intake_drag else Params.air_per_fuel,
+                           air_extra_kg_s=0.0 if args.no_intake_drag else Params.air_extra_kg_s,
+                           headwind=args.headwind))
+    if args.headwind:
+        print(f"Wind along the track: {args.headwind:+.1f} m/s against the vehicle (the design case is still air)")
     if ((args.area, args.h_cog, args.chute_cda) != (Params.area, Params.h_cog, BrakeModel.chute_cda)
             or args.no_intake_drag):
         print(f"Vehicle overrides: frontal area {args.area:.2f} m2 (default {Params.area}), CoG height "

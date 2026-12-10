@@ -12,7 +12,7 @@ The earlier body left the bogies, the underframe and the buffers in the airstrea
 - **Nearly all of the saving comes from shutting in the underside.** Bogies and underframe account for 1.6 to 1.7 m² of the earlier body's 2.5 to 2.9 m² of drag; under the casing they come to about 0.25 m². The body above is barely changed.
 - **Covers beat leaving the buffers showing by about 15 %, but only when the caps are long enough.** A first pair of caps stopping 0.4 m past the buffers gained nothing (1.47 m² against 1.46, and worse on the second mesh): their blunt ends cost as much as the buffers they hid. Caps reaching 1.0 m past at the front and 1.2 m at the back did the job.
 - **The rules do not appear to forbid covers.** More below, and it needs a real approver's view.
-- **The weight is not free.** The extra skin is about 290 to 720 kg (503 kg is carried). The water is sized for Cd 0.52, so the full 1,200 kg stays and the casing's lower drag is upside, not counted. The weight is paid for by raising the weight ceiling from 20 t to 20.5 t, which keeps the growth allowance at 9.7 % of the calculated mass with a 39 kg ballast plug (holding 20 t would have cut it to 7 %). The pumps moved 0.91 m forward to rebalance the tail's extra weight, and the parachute canister went into the rear cap. See [Weight and water](#weight-and-water).
+- **The weight is not free.** The extra skin is about 290 to 720 kg (503 kg is carried). The water is sized for Cd 0.52, so the full 1,200 kg stays and the casing's lower drag is upside, not counted. The weight is paid for by raising the weight ceiling from 20 t to 20.5 t, which kept the growth allowance at 9.7 % of the calculated mass (holding 20 t would have cut it to 7 %); the [cooling kit](COOLING.md) added since has taken it to 8.2 %, with a 45 kg ballast plug. The pumps moved 0.91 m forward to rebalance the tail's extra weight (and later 0.34 m back, for the cooling kit), and the parachute canister went into the rear cap. See [Weight and water](#weight-and-water).
 
 ## The three shapes
 
@@ -25,7 +25,7 @@ The earlier body left the bogies, the underframe and the buffers in the airstrea
 | Weight added (8 to 20 kg/m², a judgement) | none | 210 to 520 kg | 290 to 720 kg |
 | Rail first seen ahead of the nose | 6.7 m | 6.1 m | 5.1 m (from the cap's tip) |
 
-The casing runs the full width (2.28 m), closes the underside beyond the bogies, and has a skirt down each side and a belly pan between the bogies. The cockpit canopy is blended into the roof as a smooth fairing; its roof openings are the same as before, apart from the turbine exhaust, which has to leave through the canopy ramp and is not drawn.
+The casing runs the full width (2.28 m), closes the underside beyond the bogies, and has a skirt down each side and a belly pan between the bogies. The cockpit canopy is blended into the roof as a smooth fairing; its roof openings are the same as before, and the turbine exhaust comes out through the canopy ramp. Small vents on the sides take air to and from the plant space, cab and battery ([COOLING.md](COOLING.md#what-goes-in-and-out)).
 
 ![Side view of the earlier body, with the bogies, wheels and underframe in the open](renders/casing/Steam170_PWR_current_side.png)
 
@@ -88,7 +88,7 @@ A matching slice through the wheels is in `renders/casing/Steam170_PWR_casing_fl
 
 The biggest single patch of drag left is the sloping front of the roof and the windscreen, ahead of the buffer beam, and the air separates behind the canopy's front edge (the dark patch above the roof in the slice). A rounder brow might gain more, but it would change the view out and the cockpit, so it is noted as a future improvement.
 
-The model also reports lift as a by-product, with the same caveats: about 190 to 220 kgf upward on the covered casing at 170 mph (about 1 % of its weight), against about 730 to 740 kgf on the earlier body. Zero crosswind only.
+The model also reports lift as a by-product, with the same caveats: about 190 to 220 kgf upward on the covered casing at 170 mph (about 1 % of its weight), against about 730 to 740 kgf on the earlier body. That is in still air: with a 46 mph [side wind](WIND_AND_OPENINGS.md#crosswind) it rose to about 2.2 t, 11 % of the weight.
 
 ## What it does to the speed figures
 
@@ -96,13 +96,13 @@ The drag areas above go into the simulator unchanged. The published column is th
 
 | From a standing start | Published (Cd 0.52, 20.5 t) | Earlier body as measured (Cd 0.64) | Casing, buffers covered (Cd 0.28, 20.5 t) | Casing, buffers covered (Cd 0.28, 20.7 t) |
 |---|---|---|---|---|
-| 126 mph, down the bank | 86.9 s, 2.75 km | 90.3 s, 2.91 km | 81.5 s, 2.51 km | 82.3 s, 2.53 km |
-| 170 mph, down the bank | 193.1 s, 10.09 km | not reached (peaks at 167 mph) | 137.9 s, 6.31 km | 139.3 s, 6.37 km |
-| 170 mph, flat track | 259.7 s, 14.90 km | not reached (peaks at 162 mph) | 147.8 s, 6.97 km | 149.5 s, 7.06 km |
-| Spare thrust at 170 mph on the level | 4 % | none (short by 13 %) | 70 % | 69 % |
+| 126 mph, down the bank | 87.1 s, 2.76 km | 90.4 s, 2.92 km | 81.6 s, 2.51 km | 82.5 s, 2.54 km |
+| 170 mph, down the bank | 195.0 s, 10.22 km | not reached (peaks at 167 mph) | 138.4 s, 6.34 km | 139.8 s, 6.40 km |
+| 170 mph, flat track | 267.4 s, 15.47 km | not reached (peaks at 162 mph) | 148.4 s, 7.02 km | 150.1 s, 7.10 km |
+| Spare thrust at 170 mph on the level | 3 % | none (short by 14 %) | 68 % | 68 % |
 | Stop from 175 mph, dry rail, with parachute | 3.01 km | 3.01 km | 3.03 km | 3.03 km |
 
-Two cautions on the middle column. On the second mesh the earlier body measured 0.56 and just reached 170 mph down the bank (222 s, 12.2 km) but not on the flat, so call it borderline. And both figures are worse than the 0.52 the published numbers assume.
+Two cautions on the middle column. On the second mesh the earlier body measured 0.56 and just reached 170 mph down the bank (226 s, 12.4 km) but not on the flat, so call it borderline. And both figures are worse than the 0.52 the published numbers assume.
 
 ## Weight and water
 
@@ -116,22 +116,22 @@ Feedwater used from a standing start (20.5 t, 175 mph governor). The timed secti
 
 | Drag | Track | To 170 mph | Plus the 402 m timed section | Whole 13 mile run, steam never shut off |
 |---|---|---:|---:|---:|
-| Casing as measured (Cd 0.28) | down the bank | 234 kg | 243 kg | 430 kg |
-| | flat | 251 kg | 260 kg | 474 kg |
-| 30 % worse (Cd 0.36) | down the bank | 254 kg | 263 kg | 489 kg |
-| | flat | 279 kg | 288 kg | 532 kg |
-| Old target (Cd 0.52) | down the bank | 328 kg | 337 kg | 590 kg |
-| | flat | 441 kg | 451 kg | 620 kg |
+| Casing as measured (Cd 0.28) | down the bank | 235 kg | 244 kg | 432 kg |
+| | flat | 252 kg | 261 kg | 476 kg |
+| 30 % worse (Cd 0.36) | down the bank | 255 kg | 265 kg | 491 kg |
+| | flat | 281 kg | 290 kg | 534 kg |
+| Old target (Cd 0.52) | down the bank | 332 kg | 341 kg | 592 kg |
+| | flat | 455 kg | 464 kg | 620 kg |
 
-The run that has to be covered is 170 mph plus the timed section on flat track, the harder case. At the old target it uses 451 kg, so **1,200 kg is a margin of 2.7 times.** As measured it uses 260 kg, 42 % less, which is why the casing could carry less. [casing_water.py](casing_water.py) reproduces the published 328, 441 and 590 kg at Cd 0.52 and 20.5 t.
+The run that has to be covered is 170 mph plus the timed section on flat track, the harder case. At the old target it uses 464 kg, so **1,200 kg is a margin of 2.6 times.** As measured it uses 261 kg, 44 % less, which is why the casing could carry less. [casing_water.py](casing_water.py) reproduces the published 332, 455 and 592 kg at Cd 0.52 and 20.5 t.
 
 For reference, what less water would give. Margin is the water carried divided by what that run would use on flat track:
 
 | Water carried | Weight freed | Margin, casing as measured | Margin, 30 % worse | Margin, old target (Cd 0.52) |
 |---:|---:|---:|---:|---:|
-| **1,200 kg (kept)** | none | 4.6 times | 4.2 times | **2.7 times** |
-| 900 kg | 300 kg | 3.5 times | 3.1 times | 2.0 times |
-| 700 kg | 500 kg | 2.7 times | 2.4 times | 1.6 times |
+| **1,200 kg (kept)** | none | 4.6 times | 4.1 times | **2.6 times** |
+| 900 kg | 300 kg | 3.4 times | 3.1 times | 1.9 times |
+| 700 kg | 500 kg | 2.7 times | 2.4 times | 1.5 times |
 | 500 kg | 700 kg | 1.9 times | 1.7 times | 1.1 times |
 
 The margin is for the record run, not the whole bank. After the timed section the driver would shut off steam and brake, and the stop uses the discs and the parachute, not steam. A run that kept steam on to the end of the 13 mile bank would use 590 to 620 kg at the old target, which 1,200 kg covers 1.9 to 2.0 times.
@@ -144,18 +144,18 @@ The margin is for the record run, not the whole bank. After the timed section th
 | **14 kg/m² (carried)** | **503 kg** | 1,348 kg (7.2 %) | **1,848 kg (9.9 %)** | **20,517 kg** |
 | 20 kg/m² | 718 kg | 1,133 kg (6.0 %) | 1,633 kg (8.7 %) | 20,754 kg |
 
-Taken here: **the ceiling is raised to 20.5 t.** That keeps the growth allowance at 9.7 % (1,809 kg, with a 39 kg ballast plug) and the room under the ceiling at 1,848 kg, close to the 1,851 kg it was before the casing. Holding 20 t instead would have cut the allowance to 7 % (1,306 kg, with 42 kg of ballast), so that about 1,350 kg of further growth would break the ceiling where 1,850 kg would have before. The price of the extra 500 kg is speed, at Cd 0.52: 170 mph on flat track in 259.7 s instead of 250.6 s, and 193.1 s instead of 188.7 s down the bank, with the same 4 % spare thrust and 441 kg of water where it was 426. Every speed and water figure in this repository is for 20.5 t, with the simulator's rolling resistance scaled up with the weight.
+Taken here: **the ceiling is raised to 20.5 t.** That kept the growth allowance at 9.7 % (1,809 kg, with a 39 kg ballast plug) and the room under the ceiling at 1,848 kg, close to the 1,851 kg it was before the casing. The cooling kit and end cap fixings added since ([COOLING.md](COOLING.md)) have taken 253 kg of that room, leaving 1,595 kg (8.4 %): an 8.2 % allowance and a 45 kg plug. Holding 20 t instead would have cut the allowance to 7 % (1,306 kg, with 42 kg of ballast), so that about 1,350 kg of further growth would break the ceiling where 1,850 kg would have before. The price of the extra 500 kg is speed, at Cd 0.52: 170 mph on flat track in 267.4 s instead of 257.7 s, and 195.0 s instead of 190.5 s down the bank, with 3 % spare thrust where it would be 4 %, and 455 kg of water where it would be 438. Every speed and water figure in this repository is for 20.5 t, with the simulator's rolling resistance scaled up with the weight.
 
-**How the mass budget absorbs it.** [mass_budget.md](mass_budget.md) now carries the casing as one item of 1,403 kg (the earlier shell's 900 kg plus 14 kg/m² on the 35.9 m² added) at the skin's own centroid, x -0.112 m and z 1.101 m, which assumes an even weight per m². The earlier shell was carried at x +0.100 m, z 1.300 m, a judgement. With the skin's centre 212 mm further aft and the parachute canister (20 kg) moved into the rear cap, the longitudinal centre of gravity was about 14.8 mm aft of zero, against a limit of 1.5 mm. Moving the boilers forward would have fixed it, but their casings would touch the clutch box, so the pumps (300 kg, one allowance with no pipework drawn) moved 0.91 m forward instead. The centre of gravity is now -0.24 mm and both bogies carry about 10,250 kg. A heavy canopy, nose or end-cap structure would move it again.
+**How the mass budget absorbs it.** [mass_budget.md](mass_budget.md) now carries the casing as one item of 1,403 kg (the earlier shell's 900 kg plus 14 kg/m² on the 35.9 m² added) at the skin's own centroid, x -0.112 m and z 1.101 m, which assumes an even weight per m². The earlier shell was carried at x +0.100 m, z 1.300 m, a judgement. With the skin's centre 212 mm further aft and the parachute canister (20 kg) moved into the rear cap, the longitudinal centre of gravity was about 14.8 mm aft of zero, against a limit of 1.5 mm. Moving the boilers forward would have fixed it, but their casings would touch the clutch box, so the pumps (300 kg, one allowance with no pipework drawn) moved 0.91 m forward instead. That put the centre of gravity at -0.24 mm. The cooling kit was later balanced by moving the pumps 0.34 m back, and it is now +0.04 mm, with about 10,250 kg on each bogie. A heavy canopy, nose or end-cap structure would move it again.
 
-What would give more room: a lighter skin (each 1 kg/m² is 36 kg), or less fuel (130 kg of Bio-LPG is 3.5 times what the run uses at Cd 0.52; 90 kg would still be 2.4 times and frees 40 kg).
+What would give more room: a lighter skin (each 1 kg/m² is 36 kg), or less fuel (130 kg of Bio-LPG is 3.4 times what the run uses at Cd 0.52; 90 kg would still be 2.4 times and frees 40 kg).
 
 Not covered by these figures:
 
 - The simulator's steam flow (1.70 kg/s at full power, 895 kW at the turbine shaft) is a specification figure. No turbine test or independent steam calculation backs it.
 - Warm-up venting, unusable water left in the tank and water lost through the relief valves are not modelled.
 - A flash boiler can overheat if its feed stops with the burners lit, so the boiler trips in the safety allowances ([CAB_VARIANT.md](CAB_VARIANT.md)) would need a low-feedwater trip that shuts the gas.
-- The skin weight is a judgement. At the heavy end (20 kg/m²) the room under 20.5 t falls to 8.7 %.
+- The skin weight is a judgement. At the heavy end (20 kg/m²) the room under 20.5 t falls from 8.4 % to 7.2 %.
 - Nothing here has been checked by a rail or boiler engineer.
 
 ## Buffers and covers: what the rules say
@@ -180,27 +180,27 @@ Geometric only, on the covered casing. All pass, and `python steam170_cad.py` ru
 | Drag parachute canister | inside the rear cap (x -6.55 to -6.31 m, z 0.67 to 0.93 m; the cap's tail face is only 0.45 m high), with its door drawn |
 | Bogie swing against the skirts | 22.7 mm to spare on an 80 m curve (4 cm of side play assumed) |
 | Bogie to the closed ends | 65 mm |
-| Roof openings under the canopy fairing | only the turbine exhaust |
+| Roof openings under the canopy fairing | none covered; the turbine exhaust comes out through it, its mouth within 29 mm of the skin |
 | Mass item against the geometry | 1,403 kg = 900 kg + 14 kg/m² on 35.9 m²; its centre of gravity within 5 mm of the skin's centroid |
 
 ## Open items
 
-- **End caps:** no fixings, hinges or release have been designed. A cap that comes loose at 170 mph is a hazard, so the fixings need large margins. The caps are light fairings, not crash structure, and must not ride up or block the anti-climbers and crush zone behind them.
+- **End caps:** latches and locating pins are only a weight allowance (24 kg), with a first estimate of the load on them ([wind and openings](WIND_AND_OPENINGS.md#end-cap-fixings)); no latch, hinge or release has been designed. A cap that comes loose at 170 mph is a hazard, so the fixings need large margins. The caps are light fairings, not crash structure, and must not ride up or block the anti-climbers and crush zone behind them.
 - **Parachute:** the canister (20 kg) sits low in the rear cap, behind a flush door on the tail face, so taking that cap off takes the parachute with it. Its strop has to be anchored to the frame, not the cap, and the canister may need to be its own pod. The release, the strop's path out of the cap and the door are not designed.
 - **Coupling kit:** air pipes, lamps and buffer handrails are not drawn on any version. The 395 mm hook space is respected only with the cap off.
-- **Bogies and discs:** boxed in by the skirts, with no cooling or heat check on the brake discs.
+- **Bogies and discs:** boxed in by the skirts. The heat of one stop and rough cool-down times are in [COOLING.md](COOLING.md#brakes), but there is no thermal model of the discs and no study of the air behind the skirts.
 - **Access:** no inspection doors for the skirts, belly pan or bogies.
-- **Gas:** LPG can pool on the belly pan, so it needs drains and a gas-tightness view.
-- **Exhaust:** the turbine exhaust has to leave through the canopy ramp, which is not drawn.
+- **Gas:** LPG can pool on the belly pan, so it needs drains and a gas-tightness view. A steady flow of air through the plant space is drawn as fans and vents ([COOLING.md](COOLING.md#plant-space-gas-and-the-cab)); the drains are not drawn.
+- **Exhaust:** the turbine exhaust is drawn leaving through the canopy ramp, as a bare 0.3 m square duct. Where its steam and the flue gas go is in [wind and openings](WIND_AND_OPENINGS.md#the-roof-outlets-and-intakes).
 - **Gauge and strength:** no gauge, end-throw or structural checks. The caps lengthen the vehicle by 2.2 m.
 - **Weight:** the skin weight is a judgement (14 kg/m² carried, 8 to 20 possible). It is in the mass budget, at the skin's centroid on an even-weight assumption. The ceiling was raised from 20 t to 20.5 t to carry it, as worked out in [Weight and water](#weight-and-water); a heavier skin shrinks the room under it.
-- **Balance:** the pumps moved 0.91 m forward to cancel the tail-heavy skin. That is a balance choice, with no pipework drawn. If the real pump and pipe layout cannot go there, something else has to move.
+- **Balance:** the pumps moved 0.91 m forward to cancel the tail-heavy skin, and later 0.34 m back to balance the cooling kit. That is a balance choice, with no pipework drawn. If the real pump and pipe layout cannot go there, something else has to move.
 - **Standards:** only part of the main-line rules has been read.
-- **Airflow:** zero crosswind, one speed, closed openings, coarse mesh, and no measurement of this shape. The set-up has been tried on [one test shape](#checked-against-a-standard-test-shape) only.
+- **Airflow:** the figures on this page are for zero crosswind and closed openings, at one speed, on a coarse mesh, with no measurement of this shape. The openings and one crosswind angle were run later ([wind and openings](WIND_AND_OPENINGS.md)). The set-up has been tried on [one test shape](#checked-against-a-standard-test-shape) only.
 
 ## How far to trust the airflow figures
 
-**Executed:** the geometry build and its fit checks; the airflow runs of all three shapes on two meshes (plus both meshes for the short covers); four runs of a standard test shape through the same set-up; the charts and pictures; the speed and water figures through [stoke_bank_sim.py](stoke_bank_sim.py), run by [casing_water.py](casing_water.py). **Not done:** any wind-tunnel or track test of this vehicle, a finer mesh, a crosswind, or a check by a rail or aerodynamics engineer. The surfaces the airflow runs used are byte-identical to what `casing_geometry.py` writes now, after the casing became the body of the design (checked by comparing the files), so the figures are for the shape in the CAD.
+**Executed:** the geometry build and its fit checks; the airflow runs of all three shapes on two meshes (plus both meshes for the short covers); four runs of a standard test shape through the same set-up; the charts and pictures; the speed and water figures through [stoke_bank_sim.py](stoke_bank_sim.py), run by [casing_water.py](casing_water.py). **Not done:** any wind-tunnel or track test of this vehicle, a finer mesh, or a check by a rail or aerodynamics engineer. The open outlets and one crosswind angle are a separate, later set of runs ([wind and openings](WIND_AND_OPENINGS.md)). The surfaces the airflow runs used are byte-identical to what `casing_geometry.py` writes now, after the casing became the body of the design (checked by comparing the files), so the figures are for the shape in the CAD.
 
 The model is OpenFOAM: half the vehicle against a symmetry plane, 76 m/s in still air, moving ground with moving rails, turning wheelsets, a steady k-omega SST solution with wall functions, about 0.4 to 0.7 million cells. The main mesh adds five thin cell layers on the body, skirts and pans; the second has none. A model like this is better at ranking very different shapes than at giving exact values, and it has two weak spots of its own:
 
@@ -234,19 +234,19 @@ Sources: the experiment is Ahmed, Ramm and Faltin, SAE paper 840300 (1984), whic
 
 ### How wrong could the drag be?
 
-Nothing about this shape has been measured, so which way the figure is wrong is not known. The test shape above read high, which would put the real figure below 0.28. The casing is a different kind of shape, though, and several things point the other way: it is modelled clean, with none of the gaps, seams, cap joints, cooling openings, exhaust or crosswind of a real vehicle, which mostly add drag; the earlier body moved 13 % between the two meshes; and a wrong inflow setting once flattered every shape. The model is also coarse (about half a million cells, where published car and train studies commonly use tens of millions).
+Nothing about this shape has been measured, so which way the figure is wrong is not known. The test shape above read high, which would put the real figure below 0.28. The casing is a different kind of shape, though, and several things point the other way: it is modelled clean, with none of the gaps, seams, cap joints, cooling openings, exhaust or crosswind of a real vehicle, which mostly add drag ([wind and openings](WIND_AND_OPENINGS.md) looks at most of these); the earlier body moved 13 % between the two meshes; and a wrong inflow setting once flattered every shape. The model is also coarse (about half a million cells, where published car and train studies commonly use tens of millions).
 
 How far off could it be before the claims fail? The simulator (20.5 t, 1,200 kg of water, [casing_water.py](casing_water.py) section 5) says:
 
 | Claim | Largest Cd that still works | Times the airflow figure |
 |---|---:|---:|
 | Beat 126 mph, down the bank | 1.53 | 5.5 |
-| Beat 126 mph, flat track | 1.42 | 5.1 |
-| Reach 170 mph, down the bank | 0.61 | 2.2 |
+| Beat 126 mph, flat track | 1.41 | 5.1 |
+| Reach 170 mph, down the bank | 0.60 | 2.2 |
 | Reach 170 mph, flat track | 0.54 | 1.9 |
 | Hold 170 mph on level track | 0.54 | 1.9 |
 
-So on paper, beating the 1938 record survives a drag five times worse than the airflow figure, but the 170 mph claim fails if the real drag is about twice it. The old target of 0.52 sits just under that limit (4 % spare thrust). That is why the design is sized for 0.52 and treats the casing's lower drag as upside. Everything else in the simulator (turbine power, rolling resistance, grip) is just as unchecked.
+So on paper, beating the 1938 record survives a drag five times worse than the airflow figure, but the 170 mph claim fails if the real drag is about twice it. The old target of 0.52 sits just under that limit (3 % spare thrust). That is why the design is sized for 0.52 and treats the casing's lower drag as upside. Everything else in the simulator (turbine power, rolling resistance, grip) is just as unchecked.
 
 What would shrink the uncertainty further: a finer mesh of the casing, and a scale model in a wind tunnel, which is the only thing that settles it. Neither has been done.
 

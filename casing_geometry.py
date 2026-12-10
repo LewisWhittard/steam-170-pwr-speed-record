@@ -23,6 +23,9 @@ casing it also writes a GLB for pictures and a STEP of the skin.
 The checks are geometric only: the casing is not designed, strength-checked or gauge-checked.
 
     python casing_geometry.py --out OUTPUT_FOLDER
+
+With --full the airflow surfaces cover both sides of the vehicle, for the crosswind runs.  The summary of each
+shape also says where its openings are (vents, flues, exhaust, air intakes) and what passes through them.
 """
 from __future__ import annotations
 
@@ -96,7 +99,6 @@ SIDE_PLAY = 0.04          # m, bogie sideways movement under the body (assumptio
 SKIN_KG_M2 = (8.0, 20.0)  # weight of added panel, low and high (judgement; the current shell works out near 20)
 SKIN_KG_M2_CARRIED = 14.0  # carried in the mass budget: the middle of that range
 SHELL_KG_BEFORE = 900.0    # the earlier shell's mass in the budget, over skin_area("current")
-KNOWN_COVERED = ("duct",)  # the canopy fairing covers the turbine exhaust; it has to leave through the canopy ramp (not drawn)
 
 AXLES = (("F", "in"), ("F", "out"), ("R", "in"), ("R", "out"))
 
@@ -208,13 +210,16 @@ def wheel_x(t, k):
     return x if t == "F" else -x
 
 
-def running_gear(part):
+def running_gear(part, full=False):
     """{group: [shapes]} for everything below the body, common to the three shapes.  `part(name)` returns a
-    detail shape from the main CAD assembly.  Coil springs and callipers are replaced by their envelopes."""
+    detail shape from the main CAD assembly.  Coil springs and callipers are replaced by their envelopes.
+    The half model needs the wheel and disc on one side only; full=True adds the other side's."""
     groups = {}
     for t, k in AXLES:
         n = f"{t}_{k}"
         groups[f"wheelset_{n}"] = [part(f"wheel_{n}_P"), part(f"axle_{n}"), part(f"disc_{n}_P")]
+        if full:
+            groups[f"wheelset_{n}"] += [part(f"wheel_{n}_N"), part(f"disc_{n}_N")]
     frames = []
     for t in ("F", "R"):
         frames += [part(f"bolster_{t}")]
@@ -243,12 +248,43 @@ def buffer_shapes(part):
     return out
 
 
-def rail_shapes(x0, x1):
-    return [box(x0, x1, cad.GAUGE / 2, cad.GAUGE / 2 + cad.RAIL_HEAD_W, -0.18, 0.005)]
+def rail_shapes(x0, x1, full=False):
+    rails = [box(x0, x1, cad.GAUGE / 2, cad.GAUGE / 2 + cad.RAIL_HEAD_W, -0.18, 0.005)]
+    if full:
+        rails.append(box(x0, x1, -cad.GAUGE / 2 - cad.RAIL_HEAD_W, -cad.GAUGE / 2, -0.18, 0.005))
+    return rails
 
 
-def cfd_groups(variant, part):
-    groups = running_gear(part)
+def opening_boxes():
+    """Where the casing is open, as boxes (x0, y0, z0, x1, y1, z1) in m that pick out faces of the airflow model's
+    skin: the two flue slots of each boiler casing, the turbine exhaust and the two combustion air grilles."""
+    y_in = cad.CLR / 2 + (cad.BOIL_W / 2 - cad.CLR / 2 - cad.FACE_W) / 2
+    y_out = y_in + cad.FACE_W
+    slots = ((cad.BOIL_CX - cad.OUTLET_L / 2, cad.BOIL_CX - cad.DIV_T / 2),
+             (cad.BOIL_CX + cad.DIV_T / 2, cad.BOIL_CX + cad.OUTLET_L / 2))
+    roof = (cad.ROOF_FULL_Z - 0.05, cad.ROOF_FULL_Z + 0.05)
+    flue = [(x0, ya, roof[0], x1, yb, roof[1]) for ya, yb in ((y_in, y_out), (-y_out, -y_in)) for x0, x1 in slots]
+    grille = {name: (cad.GRILLE_X0, ya, cad.GRILLE_Z0, cad.GRILLE_X1, yb, cad.GRILLE_Z1)
+              for name, ya, yb in (("intakeP", cad.HW_FULL - 0.06, cad.HW_FULL + 0.06),
+                                   ("intakeN", -cad.HW_FULL - 0.06, -cad.HW_FULL + 0.06))}
+    return dict(flue=flue, exhaust=[(cad.DUCT_X0, -cad.DUCT_HW, 1.90, cad.DUCT_X1, cad.DUCT_HW, 2.10)],
+                intakeP=[grille["intakeP"]], intakeN=[grille["intakeN"]])
+
+
+def opening_flows():
+    """What passes through them at full power, from cooling_study.py (needs numpy and scipy)."""
+    import cooling_study as cooling
+    import stoke_bank_sim as sim
+    p = sim.finalise(sim.Params(grade=0.0))
+    o = cooling.openings(p)
+    flue, steam = o["f"], o["ex"]
+    return dict(flue_kg_s=flue["gas"], flue_m3_s=flue["flue_m3"], flue_m2=flue["slot_m2"], flue_c=o["t_stack"],
+                exhaust_kg_s=p.cycle.mdot_full, exhaust_m3_s=steam["m3_s"], exhaust_m2=o["drawn_m2"],
+                exhaust_c=steam["t_c"], intake_m3_s=flue["air_m3"])
+
+
+def cfd_groups(variant, part, full=False):
+    groups = running_gear(part, full)
     if variant not in COVERED:
         groups["buffers"] = buffer_shapes(part)          # buffers and draw hooks (hidden inside the end caps)
     if variant == "current":
@@ -261,7 +297,7 @@ def cfd_groups(variant, part):
         groups["skirts"] = [p["skirt_P"], p["skirt_N"]]
         groups["pans"] = [v for k, v in p.items() if k.startswith("pan_")]
         x0, x1 = STATIONS[variant][0][0], STATIONS[variant][-1][0]
-    groups["rails"] = rail_shapes(x0 - 3.0, x1 + 3.0)
+    groups["rails"] = rail_shapes(x0 - 3.0, x1 + 3.0, full)
     return groups, (x0, x1)
 
 
@@ -402,10 +438,15 @@ def check_bogie_room(variant):
                 gap_to_closed_end_mm=round((SKIRT_END - reach_end) * 1000, 1))
 
 
+def exhaust_mouth_gap():
+    """The turbine exhaust leaves through the canopy fairing: how far its mouth is from that skin at worst, m."""
+    return max(abs(at(CANOPY, x)[2] - cad.DUCT_Z1) for x in linspace(cad.DUCT_X0, cad.DUCT_X1, 9))
+
+
 def check_roof_openings(variant):
     """The canopy fairing must not cover relief hatches, flues or the safety vent."""
     openings = [(d.name, d.aabb) for d in cad.DETAILS if d.tag == "relhatch"]
-    openings += [(s.name, s.aabb) for s in cad.SOLIDS if s.name.startswith("flue_") or s.name in ("vent", "duct")]
+    openings += [(s.name, s.aabb) for s in cad.SOLIDS if s.name.startswith("flue_") or s.name == "vent"]
     covered = []
     for name, (x0, x1, y0, y1, _, _) in openings:
         ymin = 0.0 if y0 < 0 < y1 else min(abs(y0), abs(y1))
@@ -502,9 +543,12 @@ def body_checks(variant="casing_covered"):
     if room["min_gap_mm"] < cad.CLR * 1000.0:
         fails.append(f"CASING: {room['part']} swings to {room['min_gap_mm']:.1f} mm from the skirts on a "
                      f"{MIN_RADIUS:.0f} m curve (< {cad.CLR * 1000:.0f} mm)")
-    covered = [n for n in check_roof_openings(variant) if n not in KNOWN_COVERED]
+    covered = check_roof_openings(variant)
     if covered:
         fails.append("CASING: the canopy fairing covers " + ", ".join(covered))
+    mouth = exhaust_mouth_gap()
+    if mouth > 0.04:
+        fails.append(f"CASING: the turbine exhaust stops {mouth * 1000:.0f} mm from the canopy skin")
     # the mass budget's casing item must agree with this geometry
     item = next(i for i in cad.ITEMS if i.name.startswith("Streamlined carbon casing"))
     area, area_before = skin_area(variant), skin_area("current")
@@ -518,7 +562,7 @@ def body_checks(variant="casing_covered"):
                      f"centroid ({cx:+.3f}, {cz:.3f})")
     info = dict(variant=variant, skin_m2=area, added_m2=round(area - area_before, 1), skin_kg=kg,
                 centroid=(round(cx, 3), round(cz, 3)), tightest_inside_mm=round(tight * 1000, 1), parachute=chute,
-                bogie_room=room, covered_by_canopy=check_roof_openings(variant))
+                bogie_room=room, covered_by_canopy=covered, exhaust_mouth_mm=mouth * 1000.0)
     return fails, info
 
 
@@ -584,6 +628,19 @@ def body_model(variant, assy_main, parts, lin=None, ang=None):
             x0, x1, y0, y1, _, _ = s.aabb
             put(box(x0, x1, y0, y1, cad.ROOF_FULL_Z - 0.004, cad.ROOF_FULL_Z + e), name=f"vent_top_{s.name}",
                 color=cq.Color(0.25, 0.22, 0.22))
+    mouth = [(x, at(CANOPY, x)[2]) for x in (cad.DUCT_X0, cad.DUCT_X1)]     # turbine exhaust, in the canopy fairing
+    put(prism_xz([(mouth[0][0], mouth[0][1] + e), (mouth[1][0], mouth[1][1] + e),
+                  (mouth[1][0], mouth[1][1] - 0.004), (mouth[0][0], mouth[0][1] - 0.004)], cad.DUCT_HW),
+        name="vent_top_exhaust", color=cq.Color(0.25, 0.22, 0.22))
+    for side, s in (("P", 1.0), ("N", -1.0)):             # cooling and ventilation vents, flush in the sides
+        for nm, x0, x1, z0, z1 in (
+                ("vent_plant_in", cad.PFAN_X0 + 0.03, cad.PFAN_X1 - 0.03, cad.PFAN_Z0 + 0.06, cad.PFAN_Z1 - 0.04),
+                ("vent_plant_out", cad.POUT_X0, cad.POUT_X1, cad.POUT_Z0, cad.POUT_Z1),
+                ("vent_cab", cad.CFAN_X0 + 0.03, cad.CFAN_X1 - 0.03, cad.CFAN_Z0 + 0.03, cad.CFAN_Z1 - 0.03),
+                ("vent_batt", cad.BFAN_X0, cad.BFAN_X1, cad.BFAN_Z0, cad.BFAN_Z1)):
+            w = at(st, (x0 + x1) / 2)[1]
+            ya, yb = sorted((s * (w - 0.004), s * (w + e)))
+            put(box(x0, x1, ya, yb, z0, z1), name=f"{nm}_{side}", color=cq.Color(0.12, 0.12, 0.13))
     if variant in COVERED:                                # the canister's door, flush in the rear cap's tail face
         put(box(st[0][0] - 0.012, st[0][0] + 0.002, -cad.CHUTE_HW, cad.CHUTE_HW, cad.CHUTE_Z0, cad.CHUTE_Z1),
             name="chute_door", color=cq.Color(0.95, 0.45, 0.05))
@@ -596,6 +653,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="output folder (STL, GLB, STEP, summary)")
     ap.add_argument("--variants", default="current,casing,casing_covered")
     ap.add_argument("--no-pictures", action="store_true", help="skip the GLB and STEP files")
+    ap.add_argument("--full", action="store_true", help="airflow surfaces for both sides (crosswind runs)")
     args = ap.parse_args(argv)
     if cq is None or np is None:
         raise SystemExit("casing_geometry.py needs CadQuery and numpy to build shapes")
@@ -608,7 +666,7 @@ def main(argv=None):
 
     summary = {}
     for variant in args.variants.split(","):
-        groups, (x0, x1) = cfd_groups(variant, part)
+        groups, (x0, x1) = cfd_groups(variant, part, args.full)
         stl_dir = os.path.join(args.out, "stl", variant)
         os.makedirs(stl_dir, exist_ok=True)
         vehicle = []
@@ -626,12 +684,15 @@ def main(argv=None):
                     wheel_radius=cad.WHEEL_R,
                     wheelsets={f"wheelset_{t}_{k}": [wheel_x(t, k), 0.0, cad.WHEEL_R] for t, k in AXLES},
                     groups=counts, skin_area_m2=skin_area(variant), rail_visible_ahead_m=sight_line(variant))
+        if variant in COVERED:
+            info.update(full_width=args.full, cap_x=CAP_X, openings=opening_boxes(), flows=opening_flows())
         if variant != "current":
             fails, tight = check_equipment(variant)
             added = info["skin_area_m2"] - skin_area("current")
             info.update(
                 equipment_outside=fails, parachute=chute_position(variant), bogie_room=check_bogie_room(variant),
                 roof_openings_under_canopy=check_roof_openings(variant), added_skin_m2=round(added, 1),
+                exhaust_mouth_mm=round(exhaust_mouth_gap() * 1000.0, 1),
                 weight_change_kg=[round(added * SKIN_KG_M2[0]), round(added * SKIN_KG_M2[1])])
             if variant in COVERED:
                 info["buffers_outside_caps_litres"] = check_caps(casing_parts(variant), part)

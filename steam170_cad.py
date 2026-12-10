@@ -335,8 +335,44 @@ LANE_Z0 = 1.02
 LANE_Z1 = 1.20
 BATT_X0 = -2.20
 BATT_X1 = -1.60
-PUMP_X0 = -0.06          # moved forward 0.91 m (was -0.97 to -0.61) to balance the casing's weight at the tail
-PUMP_X1 = 0.30
+PUMP_X0 = -0.40          # -0.06 to 0.30 before the cooling kit: moved back 0.34 m to balance it, most of it forward
+PUMP_X1 = -0.04
+# Cooling and ventilation (COOLING.md): space allowances, not designs.  Oil cooler and oil pump beside the reduction
+# gearbox; fans for the plant space (in at the front, out low at the back), the cab and the battery
+OILC_X0 = 0.08
+OILC_X1 = 0.52
+OILC_Y0 = 0.45
+OILC_Y1 = 0.75
+OILC_Z0 = 0.55
+OILC_Z1 = 0.85
+OILP_X0 = 0.35
+OILP_X1 = 0.65
+OILP_Y0 = -0.72
+OILP_Y1 = -0.48
+OILP_Z0 = 0.45
+OILP_Z1 = 0.70
+PFAN_X0 = 1.95           # plant-space air fans, above the air brake equipment, each behind a side vent
+PFAN_X1 = 2.27
+PFAN_Y0 = 0.70
+PFAN_Y1 = 1.05
+PFAN_Z0 = 1.49
+PFAN_Z1 = 1.77
+CFAN_X0 = 3.40           # cab fresh air fans, outboard of the crew's legs
+CFAN_X1 = 3.70
+CFAN_Y0 = 0.70
+CFAN_Y1 = 0.90
+CFAN_Z0 = 1.05
+CFAN_Z1 = 1.25
+BFAN_X0 = -1.58          # outside air for the battery, which sits at the warm end of the plant space
+BFAN_X1 = -1.46
+BFAN_Y0 = 0.97
+BFAN_Y1 = 1.08
+BFAN_Z0 = 1.04
+BFAN_Z1 = 1.18
+POUT_X0 = -4.05          # side louvres where the plant-space air leaves, behind the LPG tanks
+POUT_X1 = -3.90
+POUT_Z0 = 1.04
+POUT_Z1 = 1.20
 # Shell (original wedge nose, tapered tail), exhaust duct, skirts, glazing
 SHELL_T = 0.030          # wall, measured along y and z (about 21 mm normal to the 46 degree nose chamfer)
 ROOF_FULL_Z = 1.88
@@ -355,10 +391,11 @@ DECK_EDGE = 0.010        # deck outline inset from the shell skin
 SKIRT_Y0 = 1.10
 SKIRT_Y1 = 1.14
 SKIRT_Z0 = 0.20
-DUCT_X0 = 1.35
-DUCT_X1 = 1.55
-DUCT_HW = 0.10
+DUCT_X0 = 1.30           # turbine exhaust, 0.3 x 0.3 m (was 0.2 x 0.2), up through the canopy fairing
+DUCT_X1 = 1.60
+DUCT_HW = 0.15
 DUCT_Z0 = 1.57
+DUCT_Z1 = 1.98           # its mouth, at the canopy skin
 GLASS_T = 0.008
 WS_X0 = 3.34             # windscreen on the sloping front of the cockpit canopy
 WS_X1 = 4.00
@@ -413,7 +450,8 @@ VENT_Z0 = 1.68
 # Mass-model constants
 G0 = 9.81
 OPERATING_MASS = 20500.0   # kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it)
-CONTINGENCY = 0.097        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg); ballast takes the rest
+CONTINGENCY = 0.082        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
+                           # cooling kit and end cap fixings came out of it); ballast takes the rest
 ADHESION_MU = 0.15
 # --- PARAM BLOCK END ---
 # ============================================================================
@@ -675,7 +713,12 @@ for _part, _x0, _x1, _z1 in (("body", "CREW_B_X0", "CREW_B_X1", "CREW_B_Z1"),
 box("shield", "equip", "SHLD_X0", "SHLD_X1", "-SHLD_HW", "SHLD_HW", "SHLD_Z0", "SHLD_Z1", inside=True)
 box_y("batt", "equip", "BATT_X0", "BATT_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "LANE_Z1", inside=True)
 box_y("pump", "equip", "PUMP_X0", "PUMP_X1", "LANE_Y0", "LANE_Y1", "LANE_Z0", "LANE_Z1", inside=True)
-box("duct", "equip", "DUCT_X0", "DUCT_X1", "-DUCT_HW", "DUCT_HW", "DUCT_Z0", "ROOF_FULL_Z")   # pierces roof
+box("oilcooler", "equip", "OILC_X0", "OILC_X1", "OILC_Y0", "OILC_Y1", "OILC_Z0", "OILC_Z1", inside=True)
+box("oilpump", "equip", "OILP_X0", "OILP_X1", "OILP_Y0", "OILP_Y1", "OILP_Z0", "OILP_Z1", inside=True)
+box_y("plantfan", "equip", "PFAN_X0", "PFAN_X1", "PFAN_Y0", "PFAN_Y1", "PFAN_Z0", "PFAN_Z1", inside=True)
+box_y("cabfan", "equip", "CFAN_X0", "CFAN_X1", "CFAN_Y0", "CFAN_Y1", "CFAN_Z0", "CFAN_Z1", inside=True)
+box_y("battfan", "equip", "BFAN_X0", "BFAN_X1", "BFAN_Y0", "BFAN_Y1", "BFAN_Z0", "BFAN_Z1", inside=True)
+box("duct", "equip", "DUCT_X0", "DUCT_X1", "-DUCT_HW", "DUCT_HW", "DUCT_Z0", "DUCT_Z1")   # pierces roof and canopy
 
 # ---- safety systems (cab variant): space and mass allowances, not designs ---
 box_y("crush_F", "equip", "CRUSH_X0", "HALF_L-HS_T-CLR", "CRUSH_Y0", "CRUSH_Y1", "CRUSH_Z0", "CRUSH_Z1",
@@ -698,7 +741,7 @@ SELF_EXEMPT = ("chassis", "buffers", "bogie", "driveline", "shell", "ref")
 GROUP_EXEMPT = (("chassis", "buffers"), ("chassis", "skirt"), ("shell", "*"), ("ref", "*"))
 BONDED_TAGS = (("sec", "deck"), ("shaft", "fd"), ("shaft", "gearbox"), ("headstock", "buf"),
                ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"),
-               ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"))
+               ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"), ("cabfan", "cab"))
 NOT_BODY_MOUNTED = ("bogie", "driveline", "ref")      # exempt from the bogie keep-out
 # The spec keep-out (1.557 m) uses the TREAD radius.  The flange tip is FLANGE_H further out and
 # reaches x = +/-1.215 m, which the spec's tank face (x = -1.22 m) would touch.  For these tag pairs the
@@ -1398,7 +1441,8 @@ def run_checks(verbose: bool = True) -> dict:
                   f"earlier shell), carried at {body_info['skin_kg']:,} kg; all equipment inside, tightest side gap to the wall {body_info['tightest_inside_mm']} mm; "
                   f"bogies clear its skirts by {room['min_gap_mm']} mm on an 80 m curve; parachute canister "
                   f"{'in' if body_info['parachute']['fits'] else 'NOT in'} the rear cap; roof openings under the canopy fairing: "
-                  f"{', '.join(body_info['covered_by_canopy']) or 'none'} (the turbine exhaust is a known open item)")
+                  f"{', '.join(body_info['covered_by_canopy']) or 'none'}; turbine exhaust mouth within "
+                  f"{body_info['exhaust_mouth_mm']:.0f} mm of the canopy skin it leaves through")
     if fails:
         msg = "\n".join(f"  - {f}" for f in fails)
         raise CadCheckError(f"{len(fails)} placement check(s) FAILED:\n{msg}")
@@ -1450,7 +1494,7 @@ ITEMS = [
          "body, shielding and cab", ("shellenv", "skirt_*", "duct")),
     Item("Thermal shielding", 170, -1.80, 1.20, "body, shielding and cab", ("shield",)),
     Item("Feedwater tank (150) plus water (1,200)", 1350, -0.62, 0.65, "fluids", ("tank_*",), mode="box"),
-    Item("Pumps, piping, ducting", 300, 0.12, 1.10, "steam plant", ("pump_*",)),
+    Item("Pumps, piping, ducting", 300, -0.22, 1.10, "steam plant", ("pump_*",)),
     Item("LPG tanks (190) plus fuel (130)", 320, -3.40, 1.20, "fluids", ("lpg",), mode="box"),
     Item("Air brake equipment", 300, 2.10, 1.25, "brakes and systems", ("airbrake",), mode="box"),
     Item("Instrumentation and train protection", 220, 2.87, 1.22, "brakes and systems", ("instr_*",), mode="box"),
@@ -1473,9 +1517,28 @@ ITEMS = [
     Item("Gas shut-off valves, flame and gas detectors", 32, -2.08, 1.525, "safety systems", ("gasvalves",),
          mode="box"),
     Item("Sleeved gas pipes to the four burners", 10, -0.68, 1.25, "safety systems", ("gasline_*", "gasstub_*")),
+    # cooling and ventilation (COOLING.md): judgement allowances; nothing is designed
+    Item("Oil-to-water cooler", 25, 0.30, 0.70, "cooling and ventilation", ("oilcooler",), mode="box"),
+    Item("Oil pump and motor", 20, 0.50, 0.575, "cooling and ventilation", ("oilpump",), mode="box"),
+    Item("Extra oil for the clutch and gearbox", 40, 0.37, 0.50, "cooling and ventilation", ("gearbox",)),
+    Item("Cooling pipes, valves and thermostat", 20, 0.30, 0.80, "cooling and ventilation",
+         ("oilcooler", "oilpump", "gearbox")),
+    Item("Warm water pipes to the LPG vaporiser", 8, -1.00, 1.10, "cooling and ventilation", ("pump_*", "vaporiser")),
+    Item("Turbine exhaust duct through the canopy", 25, 1.45, 1.775, "cooling and ventilation", ("duct",), mode="box"),
+    Item("Plant-space air fans and inlets", 14, 2.11, 1.63, "cooling and ventilation", ("plantfan_*",), mode="box"),
+    Item("Cab fresh air fans and ducts", 10, 3.55, 1.15, "cooling and ventilation", ("cabfan_*",), mode="box"),
+    Item("Battery cooling fans", 4, -1.52, 1.11, "cooling and ventilation", ("battfan_*",), mode="box"),
+    Item("Plant-space air outlets", 2, -3.975, 1.12, "cooling and ventilation", ("shellenv",)),
+    # heat protection and the end caps' fixings: judgement allowances
+    Item("Heat shields under the floor over the bogies", 30, 0.0, 0.98, "body, shielding and cab", ("deck_*",)),
+    Item("Metal liners round the flue outlets", 6, -0.51, 1.86, "body, shielding and cab", ("flue_*",)),
+    Item("Heat barrier on the roof behind the outlets", 15, -2.50, 1.87, "body, shielding and cab", ("shellenv",)),
+    Item("Lagging on the cab bulkhead", 10, 2.33, 1.45, "body, shielding and cab", ("bulkhead*",)),
+    Item("End cap latches and locating pins", 24, 0.0, 1.00, "body, shielding and cab", ("shellenv",)),
 ]
 GROUP_ORDER = ["structure and couplings", "bogies, wheelsets and axleboxes", "drive", "steam plant",
-               "body, shielding and cab", "fluids", "brakes and systems", "safety systems", "crew"]
+               "body, shielding and cab", "fluids", "brakes and systems", "safety systems", "cooling and ventilation",
+               "crew"]
 BALLAST_HOSTS = ("ballast",)
 
 
@@ -1581,15 +1644,15 @@ def mass_report(verbose: bool = True) -> dict:
     ok_x = abs(r["x_cg"]) <= 0.0015
     half = OPERATING_MASS / 2
     ok_bog = abs(r["front"] - half) <= 25 and abs(r["rear"] - half) <= 25
-    ok_sum = (abs(r["sub_kg"] - 18652) < 1e-6 and abs(r["cont"] - 1809.244) < 1e-6
-              and abs(r["ballast"] - 38.756) < 1e-6)
+    ok_sum = (abs(r["sub_kg"] - 18905) < 1e-6 and abs(r["cont"] - 1550.21) < 1e-6
+              and abs(r["ballast"] - 44.79) < 1e-6)
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
         fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of {half:,.0f} kg")
     if not ok_sum:
         fails.append("MASS: subtotal / contingency / ballast differ from the current-design figures "
-                     "(18,652 / 1,809.2 / 38.8 kg)")
+                     "(18,905 / 1,550.2 / 44.8 kg)")
     if not (0.76 <= r["z_cg"] <= 0.87):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast
         fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.87 m")
     b = ballast_check(r["ballast"])
@@ -1632,7 +1695,9 @@ EQUIP_COLORS = {"boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "balla
                 "chute": (0.95, 0.45, 0.05), "vent": (0.45, 0.45, 0.48), "fan": (0.10, 0.55, 0.60),
                 "airduct": (0.55, 0.75, 0.85), "flue": (0.40, 0.32, 0.30), "vaporiser": (0.45, 0.75, 0.30),
                 "relief": (0.95, 0.50, 0.05), "gasvalves": (0.95, 0.85, 0.10), "gasline": (0.95, 0.85, 0.10),
-                "gasstub": (0.95, 0.85, 0.10)}
+                "gasstub": (0.95, 0.85, 0.10), "duct": (0.70, 0.72, 0.76), "oilcooler": (0.62, 0.30, 0.70),
+                "oilpump": (0.45, 0.20, 0.55), "plantfan": (0.30, 0.80, 0.75), "cabfan": (0.30, 0.80, 0.75),
+                "battfan": (0.30, 0.80, 0.75)}
 
 
 DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle": (0.55, 0.55, 0.58), "axlebox": (0.22, 0.22, 0.25),
