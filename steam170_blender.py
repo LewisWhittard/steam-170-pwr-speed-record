@@ -6,7 +6,7 @@ or endorsement by, any railway operator, manufacturer or heritage body.  The bod
 original streamlined casing (CASING.md) with a neutral paint; it carries no livery, logo or real name.
 
 Builds a presentation scene from Steam170_PWR_assembly.glb (written by steam170_cad.py) and
-renders six views.  It does NOT re-model anything: the geometry is the CadQuery
+renders six views of the vehicle, with a close-up of one bogie on request.  It does NOT re-model anything: the geometry is the CadQuery
 assembly, one Blender object per CAD solid, so every part keeps its CAD name
 (burner_R_end_N, tank_P, wheel_R_in_P, ...).
 
@@ -26,7 +26,8 @@ Options after the "--":
     --samples N       Cycles samples per pixel (default 48)
     --scale F         resolution scale, 1.0 = 1600 px wide (default 1.0)
     --exposure F      colour-management exposure in stops (default -4.0; the Nishita sun is very bright)
-    --views LIST      comma list of: hero,xray_side,plan,cab,cab_section,boiler_section (default all)
+    --views LIST      comma list of: hero,xray_side,plan,cab,cab_section,boiler_section (the default, all six) and
+                      bogie (the front bogie from the side without the body or skirts, for renders/bogie)
     --no-render       build and save the scene only
 
 In a background run the scene is reset first.  In a live Blender session (not
@@ -116,6 +117,7 @@ PALETTE = {
     "hoop": (0.82, 0.18, 0.18), "headrest": (0.82, 0.18, 0.18), "breathair": (0.85, 0.10, 0.10),
     "guide": (0.82, 0.18, 0.18), "sensor": (0.20, 0.65, 0.35), "autostop": (0.20, 0.65, 0.35),
     "protect": (0.40, 0.50, 0.65), "recorder": (0.95, 0.45, 0.05), "burst": (0.55, 0.12, 0.10),
+    "yawdamp": (0.60, 0.20, 0.75),
 }
 # metallic factor per class (everything else is non-metallic)
 METALLIC = {"buffers": 0.9, "bogie": 0.9, "chassis": 0.9, "driveline": 0.9, "gearbox": 0.9, "clutch": 0.9,
@@ -136,6 +138,12 @@ def classify(name: str) -> str:
         return "spring"
     if n.startswith(("pdamp", "damper")):
         return "damper"
+    if n.startswith(("yawdamp", "yawrod", "yaweye")):
+        return "yawdamp"
+    if n.startswith("yawbrk"):
+        return "chassis"
+    if n.startswith("yawlug"):
+        return "bogie"
     if n.startswith("calliper"):
         return "calliper"
     if n.startswith("coupler"):
@@ -357,6 +365,7 @@ def main():
         "cab":         make_camera("cam_cab", (9.6, -5.8, 2.6), (3.7, 0.0, 1.2), lens=50),
         "cab_section": make_camera("cam_cab_section", (3.0, -20.0, 1.45), (3.0, 0.0, 1.45), ortho=3.8),
         "boiler_section": make_camera("cam_boiler_section", (-0.35, -20.0, 1.30), (-0.35, 0.0, 1.30), ortho=4.4),
+        "bogie":       make_camera("cam_bogie", (2.8, -20.0, 0.52), (2.8, 0.0, 0.52), ortho=3.8),
     }
 
     if o["blend"]:
@@ -386,7 +395,13 @@ def main():
                              or (view == "xray_side" and p.name.startswith(
                                  ("casing_side_out_N", "burner_R_out_N", "burner_F_out_N", "airduct_N")))
                              # from above, the blow-out panels and their hatches would cover the burners
-                             or (view == "plan" and p.name.startswith(("relpanel", "relhatch"))))
+                             or (view == "plan" and p.name.startswith(("relpanel", "relhatch")))
+                             # the bogie close-up has no body, no skirts, nothing above the floor and nothing that stops
+                             # short of this bogie's wheels (they start at x = 1.24 m)
+                             or (view == "bogie" and (p in skin or p["steam170_kind"] in ("skirt", "cab")
+                                                      or world_bounds([p])[1].x < 1.24
+                                                      or (world_bounds([p])[0].z > 0.97
+                                                          and not p.name.startswith("deck")))))
         for p in skin + cab_box:                      # shell, glazing, escape hatch, grilles and cab envelope
             kind = p["steam170_kind"]
             p.data.materials.clear()
@@ -400,6 +415,8 @@ def main():
         scn.render.resolution_y = int((720 if view in ("xray_side", "plan") else 900) * o["scale"])
         if view == "plan":
             scn.render.resolution_y = int(520 * o["scale"])
+        if view == "bogie":
+            scn.render.resolution_y = int(720 * o["scale"])
         path = os.path.join(o["out"], f"Steam170_PWR_{view}.png")
         scn.render.filepath = path
         bpy.ops.render.render(write_still=True)

@@ -458,6 +458,88 @@ def check_bogie_room(variant):
                 gap_to_closed_end_mm=round((SKIRT_END - reach_end) * 1000, 1))
 
 
+def _plan_gap(p, q):
+    """Distance in plan between two rectangles, each a list of four (x, y) corners in order; 0 if they overlap."""
+    def apart(a, b):
+        for i in range(4):
+            nx, ny = a[i][1] - a[(i + 1) % 4][1], a[(i + 1) % 4][0] - a[i][0]
+            on_a, on_b = [nx * x + ny * y for x, y in a], [nx * x + ny * y for x, y in b]
+            if min(on_a) > max(on_b) or min(on_b) > max(on_a):
+                return True
+        return False
+
+    def to_side(point, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(point[0] - a[0] - t * dx, point[1] - a[1] - t * dy)
+
+    if not (apart(p, q) or apart(q, p)):
+        return 0.0
+    return min(to_side(c, b[i], b[(i + 1) % 4]) for a, b in ((p, q), (q, p)) for c in a for i in range(4))
+
+
+def check_yaw_dampers(variant="casing_covered"):
+    """The yaw dampers and their brackets with each bogie turned for the tightest curve, swayed, and the body raised or
+    lowered by as much as the floor can drop before it meets a wheel flange.  The least gaps from a bracket to the bogie,
+    from a damper to anything but its own two ends, and from either to the skirts, with the damper's travel.  Boxes stand
+    in for the bogie's parts, wheels included, which can only make a gap look smaller."""
+    st = STATIONS[variant]
+    turn = math.asin(cad.BOGIE_X / MIN_RADIUS)
+    travel = cad.KEEP_Z - cad.WHEEL_R - cad.FLANGE_R
+    least = dict(bracket=(1e9, ""), damper=(1e9, ""), skirt=(1e9, ""))
+    stretch = []
+
+    def keep(what, gap, name):
+        if gap < least[what][0]:
+            least[what] = (gap, name)
+
+    for end, sign in (("F", 1), ("R", -1)):
+        xb = sign * cad.BOGIE_X
+        bogie = [s for s in cad.SOLIDS if s.grp == "bogie" and s.tag != "yawdamp" and sign * (s.aabb[0] + s.aabb[1]) > 0]
+        for side, ys in (("P", 1), ("N", -1)):
+            near = (xb, ys * cad.YDAMP_Y, cad.YDAMP_Z)                             # the eye on the body's bracket
+            far = (xb - sign * cad.YDAMP_EYE, ys * cad.YDAMP_Y, cad.YDAMP_Z)       # the eye on the bogie
+            leg, foot = (cad.BY_NAME[f"yawbrk_{end}_{part}_{side}"] for part in ("leg", "foot"))
+            for part in (leg, foot):
+                x0, x1, y0, y1, _, _ = part.aabb
+                inner = min(at(st, x)[1] for x in (x0, x1)) - SKIRT_T
+                keep("skirt", inner - max(abs(y0), abs(y1)), part.name)
+            for angle in (-turn, 0.0, turn):
+                c, s_ = math.cos(angle), math.sin(angle)
+                for sway in (-SIDE_PLAY, 0.0, SIDE_PLAY):
+                    for lift in (-travel, 0.0, travel):             # the bogie's movement, as the body sees it
+                        def moved(x, y):
+                            return (xb + (x - xb) * c - y * s_, (x - xb) * s_ + y * c + sway)
+
+                        for part in (leg, foot):
+                            x0, x1, y0, y1, z0, z1 = part.aabb
+                            own = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                            for other in bogie:
+                                a0, a1, b0, b1, h0, h1 = other.aabb
+                                plan = _plan_gap(own, [moved(a0, b0), moved(a1, b0), moved(a1, b1), moved(a0, b1)])
+                                rise = max(0.0, h0 + lift - z1, z0 - h1 - lift)
+                                keep("bracket", math.hypot(plan, rise), f"{part.name} / {other.name}")
+                        end_xy = moved(far[0], far[1])
+                        tip = (end_xy[0], end_xy[1], far[2] + lift)
+                        stretch.append(math.dist(near, tip) - cad.YDAMP_EYE)
+                        for i in range(61):                         # points along the damper's axis
+                            x, y, z = (near[k] + (tip[k] - near[k]) * i / 60.0 for k in range(3))
+                            keep("skirt", at(st, x)[1] - SKIRT_T - abs(y) - cad.YDAMP_R, f"yawdamp_{end}_{side}")
+                            xr, yr = x - xb, y - sway                # the same point as the bogie sees it
+                            seen = (xb + xr * c + yr * s_, -xr * s_ + yr * c, z - lift)
+                            for other in bogie + [leg]:
+                                if other.name == f"yawlug_{end}_{side}":
+                                    continue
+                                a = other.aabb
+                                p = (x, y, z) if other is leg else seen
+                                gap = math.hypot(*(max(a[2 * k] - p[k], 0.0, p[k] - a[2 * k + 1]) for k in range(3)))
+                                keep("damper", gap - cad.YDAMP_R, f"yawdamp_{end}_{side} / {other.name}")
+    out = {f"{k}_mm": round(v[0] * 1000, 1) for k, v in least.items()}
+    out.update({f"{k}_to": v[1] for k, v in least.items()})
+    out.update(travel_mm=round(max(abs(v) for v in stretch) * 1000, 1), body_move_mm=round(travel * 1000, 1))
+    return out
+
+
 def exhaust_mouth_gap():
     """The turbine exhaust leaves through the canopy fairing: how far its mouth is from that skin at worst, m."""
     return max(abs(at(CANOPY, x)[2] - cad.DUCT_Z1) for x in linspace(cad.DUCT_X0, cad.DUCT_X1, 9))
@@ -565,6 +647,12 @@ def body_checks(variant="casing_covered"):
     if room["min_gap_mm"] < cad.CLR * 1000.0:
         fails.append(f"CASING: {room['part']} swings to {room['min_gap_mm']:.1f} mm from the skirts on a "
                      f"{MIN_RADIUS:.0f} m curve (< {cad.CLR * 1000:.0f} mm)")
+    yaw = check_yaw_dampers(variant)
+    for key, what in (("bracket", "a yaw damper bracket and the moving bogie"), ("damper", "a yaw damper and the parts round it"),
+                      ("skirt", "a yaw damper or its bracket and the skirts")):
+        if yaw[f"{key}_mm"] < cad.CLR * 1000.0:
+            fails.append(f"CASING: only {yaw[f'{key}_mm']:.1f} mm between {what} ({yaw[f'{key}_to']}; "
+                         f"< {cad.CLR * 1000:.0f} mm)")
     covered = check_roof_openings(variant)
     if covered:
         fails.append("CASING: the canopy fairing covers " + ", ".join(covered))
@@ -584,7 +672,7 @@ def body_checks(variant="casing_covered"):
                      f"centroid ({cx:+.3f}, {cz:.3f})")
     info = dict(variant=variant, skin_m2=area, added_m2=round(area - area_before, 1), skin_kg=kg,
                 centroid=(round(cx, 3), round(cz, 3)), tightest_inside_mm=round(tight * 1000, 1), parachute=chute,
-                bogie_room=room, covered_by_canopy=covered, exhaust_mouth_mm=mouth * 1000.0)
+                bogie_room=room, yaw_dampers=yaw, covered_by_canopy=covered, exhaust_mouth_mm=mouth * 1000.0)
     return fails, info
 
 
