@@ -7,7 +7,7 @@ First estimates of what the drag runs on the [casing](CASING.md) left out: wind 
 - **Wind decides the day.** At the 0.52 drag target, a headwind of 3 mph takes all the thrust to spare on level track, and a side wind adds drag too. A record run needs calm air or a following wind, unless the casing proves as good as simulated.
 - **A side wind does not look like tipping it over.** With a 46 mph wind across the track, the upwind wheels of the worse bogie lose 36 % of their load, against a usual approval limit of 90 %.
 - **The open outlets cost no drag that the model can see,** and at speed the burner air intakes took in no flue gas or steam.
-- **The roof behind the outlets gets too hot for ordinary carbon fibre,** back to about 3 m behind the middle. It needs the heat barrier, and metal close behind the flues.
+- **The roof behind the outlets gets too hot for ordinary carbon fibre,** back to about 3 m behind the middle. [Heat-proof carbon and a small metal plate](COOLING.md#the-roof-behind-the-flues) would deal with it within the weight set aside.
 - **Each end cap needs fixings for about 52 kN:** six latches of about 10 kN each.
 
 ## Wind along the track
@@ -66,7 +66,7 @@ The airflow model was run again with the openings working at full power: the fou
 | Roof more than 3 m behind the middle | 122 °C | 111 °C |
 | Rear end cap (the parachute is low down inside it) | 88 °C | 69 °C |
 
-Common carbon-fibre resins soften somewhere around 120 to 180 °C. In still air the model has the air next to the skin above 120 °C as far back as 3.2 m behind the middle, and above 180 °C to about 0.9 m behind it. These are upper estimates. So **the heat barrier allowed for has to run from the exhaust back to about 3 m behind the middle, and the first half metre behind the flue outlets should be metal.** The 15 kg allowed for the barrier has not been checked against that area.
+Common carbon-fibre resins soften somewhere around 120 to 180 °C. In still air the model has the air next to the skin above 120 °C as far back as 3.2 m behind the middle, and above 180 °C to about 0.9 m behind it. These are upper estimates. So **the protection has to run from the exhaust back to about 3 m behind the middle, and the first half metre behind the flue outlets should be metal.** [The 15 kg set aside has been checked against that](COOLING.md#the-roof-behind-the-flues): a blanket over ordinary carbon would be about 21 kg, but heat-proof carbon with a small plate about 4 kg.
 
 ## Crosswind
 

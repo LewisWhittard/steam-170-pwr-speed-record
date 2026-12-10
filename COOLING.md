@@ -7,6 +7,7 @@ A first paper estimate of the heat on one run and the air the [casing](CASING.md
 - **No radiators and no large cooling openings.** The run is under six minutes, so the waste heat can go into the water on its way to the boilers, or sit in the metal until the vehicle has stopped.
 - **What has been added:** an oil cooler for the starting clutch and gearbox, cooled by that water; warm water to heat the LPG vaporiser; a steady stream of fresh air through the plant space and the cab; the turbine exhaust, out through the canopy; and heat shields, liners and lagging.
 - **On paper the brake discs soak up one stop** by themselves, then need about half an hour to cool.
+- **The roof behind the flues** gets too hot for ordinary carbon fibre. Heat-proof carbon and a small metal plate would fit well within the 15 kg set aside for protecting it ([the sums](#the-roof-behind-the-flues)).
 - **It costs 253 kg**, end cap fixings included, taken from the room left for growth (9.7 % down to 8.2 %), **and about 8 seconds**: 170 mph on flat track after 267 s instead of 260 s. Both are in the published figures.
 
 ## Where the heat goes
@@ -72,8 +73,26 @@ Boilers, turbine and steam pipes give off about 31 kW (assumed lagging, with the
 - **In at the front and out low at the back**, past the gas equipment, so that leaked gas is carried away from the boilers and the cab. A fan behind a vent on each side blows it in, above the air brake equipment, and it leaves through louvres low down behind the LPG tanks. The fans must be safe to run near leaked gas, and drain holes in the belly pan (not drawn) would help.
 - **Drawing the burners' air through the space** would cost no extra drag, but would carry leaked gas into their fans, so it is not proposed.
 - **The batteries** sit at the back of the space, where the air is at its warmest on the way out, so a small fan on each side brings them outside air.
-- **The carbon casing** must be kept off hot things. Common carbon-fibre resins soften somewhere around 120 to 180 °C (general knowledge; no material is chosen) and the flue gas is at 306 °C, so the flue outlets have metal liners and the roof behind them a heat barrier. The airflow model shows [how far back the heat reaches](WIND_AND_OPENINGS.md#the-roof-outlets-and-intakes): about 3 m behind the middle.
+- **The carbon casing** must be kept off hot things. Common carbon-fibre resins soften somewhere around 120 to 180 °C (general knowledge; no material is chosen) and the flue gas is at 306 °C, so the flue outlets have metal liners, and the roof behind them [needs protection](#the-roof-behind-the-flues). The airflow model shows [how far back the heat reaches](WIND_AND_OPENINGS.md#the-roof-outlets-and-intakes): about 3 m behind the middle.
 - **The cab** has a fire bulkhead behind it, now lagged, and its own fresh air from a fan on each side of the nose. Where that air leaves is not drawn.
+
+## The roof behind the flues
+
+Only part of the roof gets too hot for ordinary carbon fibre. With the [airflow model's temperatures](WIND_AND_OPENINGS.md#the-roof-outlets-and-intakes) mapped on to the skin, in still air and with the side wind from either side, the air next to it passes 120 °C over **about 3.7 m²**: two patches behind the flue slots, streaks running back to about 3.2 m behind the middle, and a spot behind the turbine exhaust. Only close behind the slots does it pass about 170 °C.
+
+![The roof seen from above, coloured by how hot the air next to it gets, with the metal plate marked behind the flue slots, and below it the added weight of the two ways of protecting it against the 15 kg set aside](renders/cooling/Steam170_PWR_roof.png)
+
+| Two ways to deal with it | Added weight (15 kg set aside) | Carbon behind the flues | Carbon elsewhere | Its limit |
+|---|---:|---:|---:|---:|
+| Blanket over ordinary carbon | 21 kg | 111 °C | 102 °C | 120 °C |
+| **Heat-proof carbon, small plate** | **4 kg** | 139 °C | 169 °C at most | 204 °C |
+
+- **Suggested: make that stretch of roof from heat-proof carbon,** with a bismaleimide resin that its maker rates for [long-term use to 204 °C](https://hexcel.com/wp-content/uploads/2025/12/HexPly_M65_us_DataSheet.pdf). It weighs about the same as ordinary carbon, but is harder to make, as it has to be cured hotter.
+- **Close behind the flue slots, add a titanium plate on a 5 mm [aerogel](https://www.aerogel.com/wp-content/uploads/2021/06/Pyrogel-XTE-Datasheet-English-v4.2.pdf) pad,** about 1.1 m² running half a metre back from the slots.
+- **A blanket over ordinary carbon also works on paper, but is too heavy.** It needs 10 mm behind the flues and 5 mm elsewhere, under a thin titanium sheet, over about 5.8 m². It also has less in hand: with the burners at full power for twice as long it would pass its limit (129 °C), while the heat-proof roof would not (159 °C).
+- **If the temperature rises were a fifth bigger** than the model's, the heat-proof roof would reach about 198 °C, still within its rating.
+
+These are rough sums. The air temperatures are the airflow model's upper estimates, how readily heat passes into and out of the roof is assumed, and standing still with the burners lit is not covered. No plate, panel or joint is designed; titanium and carbon grow differently with heat, so the plate must be able to slide.
 
 ## What goes in and out
 
@@ -132,11 +151,15 @@ If the flues and the turbine exhaust pointed backwards instead of up, their jets
 - How hot the floor above each bogie gets from the brake discs after a stop is not worked out.
 - The cooler adds resistance on the feed pumps' inlet, and whether the pumps can take that is not checked.
 - Warm-up, waiting with the boilers lit, hot weather, a quick second run, and heat soaking into the casing after shutdown are not covered.
+- The roof sums rest on assumed figures for how heat passes in and out. No plate, panel or joint is designed.
 
 ## To reproduce
 
 ```
 python cooling_study.py --chart renders/cooling/Steam170_PWR_heat.png --drum-picture renders/cooling/Steam170_PWR_brake_drum.png
+python roof_study.py --still RUN_still --yaw RUN_yaw --picture renders/cooling/Steam170_PWR_roof.png
 ```
+
+The roof figures need the two airflow runs made as in [wind and openings](WIND_AND_OPENINGS.md#to-reproduce).
 
 It needs Python 3.10 or later with numpy and scipy, and matplotlib for the pictures.

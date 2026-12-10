@@ -42,6 +42,7 @@ Running 170 mph also needs a test track or overseas site (UK main lines are limi
 | `casing_validation.py` (OpenFOAM v2606) | **Executed**: four runs of a standard test shape with a published wind-tunnel drag (the Ahmed body), scaled to the casing's size and run through `casing_cfd.py`. At the casing's settings the set-up read 22 to 28 % high; one repeat at the tunnel's Reynolds number did not settle. See [the comparison](CASING.md#checked-against-a-standard-test-shape). |
 | `casing_water.py` | **Executed**, about a minute. It runs `stoke_bank_sim.py` unchanged and prints the water a run needs, how wrong the drag could be before the claims fail, and where the casing's weight goes. |
 | `cooling_study.py` | **Executed**, about 5 s, with numpy and scipy only. Arithmetic on figures from the simulator, the boiler sizing and the 3D model, plus round assumed ones; **not validated** against any test or thermal analysis. See [COOLING.md](COOLING.md). |
+| `roof_study.py` | **Executed**, with numpy and scipy, on the two airflow runs with the roof outlets working. A one-dimensional heat estimate with assumed figures; **nothing measured**. See [COOLING.md](COOLING.md#the-roof-behind-the-flues). |
 | `wind_study.py` | **Executed**, with numpy and scipy, on three `casing_cfd.py` runs: openings shut, openings working, and the whole vehicle with a 46 mph side wind (800 iterations each; each mesh failed one minor check). One wind angle, steady flow, **nothing measured**; the joint, latch and knock figures are assumptions. See [WIND_AND_OPENINGS.md](WIND_AND_OPENINGS.md). |
 | Any independent review, wind-tunnel, multibody or thermal-disc analysis | **None done.** The only CFD is the coarse airflow study of the casing and the check of its set-up on a test shape, above. |
 
@@ -117,6 +118,7 @@ Supporting scripts (added to make the numbers reproducible):
 | `boiler_sizing.py` | First-order heat-transfer sizing of one boiler: coil length and mass, metal temperature, pressure drop, the room for a burner, what its air intake costs and a sensitivity table. The 1,514 kg boiler mass in `steam170_cad.py` comes from it. |
 | `casing_geometry.py`, `casing_cfd.py`, `casing_validation.py`, `casing_charts.py`, `casing_renders.py`, `casing_water.py` | The casing: its shape (which `steam170_cad.py` builds and checks), the OpenFOAM runs and the check of their set-up, the charts and pictures, and the water and speed figures. See [CASING.md](CASING.md). |
 | `cooling_study.py` | A first estimate of the heat on one run, what takes it, and the air in and out of the casing, with the heat chart and the brake drum picture. See [COOLING.md](COOLING.md). |
+| `roof_study.py` | Where the roof gets too hot for ordinary carbon fibre and what two ways of protecting it weigh, with its picture. See [COOLING.md](COOLING.md#the-roof-behind-the-flues). |
 | `wind_study.py` | Wind, joints, end cap loads and the roof outlets, with its two pictures. See [WIND_AND_OPENINGS.md](WIND_AND_OPENINGS.md). |
 | `risk_numbers.py` | Reproduces the derived numbers in `engineering_challenges.md` (hunting wavelengths, lift, stored energy, buffer drag, gear comparison, light-build case, wet braking, trailing-load power sweep) and the level-track run-up quoted in `PHASED_PLAN.md`. Imports `stoke_bank_sim.py`, `boiler_sizing.py` and `steam170_cad.py`. |
 
@@ -154,6 +156,7 @@ python casing_water.py                         # water a run needs, how wrong th
 python boiler_sizing.py                        # boiler heat-transfer sizing and mass
 python cooling_study.py                        # heat on one run, and the air in and out (about 5 s)
 python wind_study.py                           # wind, joints and end caps; airflow runs: WIND_AND_OPENINGS.md
+python roof_study.py --still RUN_still --yaw RUN_yaw   # the hot roof, from two of those airflow runs
 ```
 
 `steam170_cad.py` exit codes: 0 success, 2 a placement or clearance check failed (nothing is built), 3 CadQuery not installed (checks still pass), 4 an export failed (the other export is still attempted).

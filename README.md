@@ -71,7 +71,7 @@ The simulation is OpenFOAM: half the vehicle at 76 m/s (170 mph), moving ground,
 Two more airflow runs had the roof outlets working, one of them in a side wind.
 
 - **Side wind:** it does not look like tipping the vehicle over, but it adds drag that the design has no thrust to spare for. So a record run needs a calm day.
-- **Roof outlets:** no extra drag showed, and at speed the burners' air intakes took in no exhaust. The roof behind the outlets does get too hot for ordinary carbon fibre, so it needs a heat barrier.
+- **Roof outlets:** no extra drag showed, and at speed the burners' air intakes took in no exhaust. The roof behind the outlets does get too hot for ordinary carbon fibre, so it needs [heat protection](COOLING.md#the-roof-behind-the-flues).
 
 ![Where the hot gas goes: close over the roof in still air, and off to one side in a side wind](renders/wind/Steam170_PWR_hot_air.png)
 
@@ -107,8 +107,14 @@ The run lasts under six minutes, so there are no radiators. The heat goes into t
 - **Starting clutch:** an oil cooler, cooled by the boilers' water, which also heats the fuel vaporiser. If the cooler failed, the oil would pass 200 °C, a fire risk.
 - **Brakes:** on paper the discs soak up one stop, reaching about 270 °C, then need about half an hour to cool.
 - **Plant space and cab:** fresh air through small vents on the sides, all the time, against heat and leaked gas.
-- **Exhaust:** the turbine's steam leaves through the canopy just behind the cab, and the flue gas through slots in the roof. The roof behind them [needs a heat barrier](WIND_AND_OPENINGS.md#the-roof-outlets-and-intakes).
+- **Exhaust:** the turbine's steam leaves through the canopy just behind the cab, and the flue gas through slots in the roof. The roof behind them needs [heat protection](COOLING.md#the-roof-behind-the-flues), covered below.
 - **What it costs:** 253 kg for this equipment, heat protection and the end cap fixings, from the room left for growth, and about 8 s to 170 mph on flat track. Both are in the weights and speeds above, as allowances with nothing yet designed.
+
+- **The hot roof:** only about 4 m² of it gets too hot for ordinary carbon fibre. Heat-proof carbon there, with a small metal plate behind the flues, would add about 4 kg of the 15 kg already set aside. A heat blanket over ordinary carbon would be about 21 kg. [The sums](COOLING.md#the-roof-behind-the-flues).
+
+![The roof seen from above, coloured by how hot the air next to it gets, with the metal plate marked behind the flue slots, and below it the added weight of the two ways of protecting it against the 15 kg set aside](renders/cooling/Steam170_PWR_roof.png)
+
+*A paper suggestion, not designed or tested. Above: how hot the air next to the roof gets. Below: what each way of dealing with it weighs.*
 
 - **An option: brake drums like McLaren's 2025 Formula 1 car**, with the air split into separate streams. A single run does not need them, and they would lower the disc temperature only a little, but they could steer brake heat away from the crew and fuel above. [How it works out](COOLING.md#brake-drums-after-mclarens-2025-formula-1-car).
 
