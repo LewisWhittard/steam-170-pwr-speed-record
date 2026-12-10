@@ -312,7 +312,7 @@ class Params:
     cd: float = 0.52                  # design target, not measured (rev E assumed 0.30)
     resist: str = "heavy"
     r_w: float = 0.457
-    h_cog: float = 0.8828             # m, from mass_budget.md
+    h_cog: float = 0.8805             # m, from mass_budget.md
     wb_l: float = 5.6                 # bogie spacing, m
     # adhesion
     mu0: float = 0.15

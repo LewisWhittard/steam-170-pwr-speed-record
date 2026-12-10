@@ -16,7 +16,7 @@ The question: can a mix of the two make this vehicle actually safe?
 
 ## Not having the crash (from aircraft)
 
-The first risk on the register is [the bogies hunting and derailing the vehicle](engineering_challenges.md#1-high-speed-bogie-hunting-at-54-t-axle-load-and-22-m-wheelbase). No cockpit fixes that. Two of the practices below are [already planned](engineering_challenges.md#1-high-speed-bogie-hunting-at-54-t-axle-load-and-22-m-wheelbase): working up in steps, and sensors on the bogies with an agreed point to give up. The change is to make the stop happen by itself.
+The first risk on the register is [the bogies hunting and derailing the vehicle](engineering_challenges.md#1-high-speed-bogie-hunting-at-54-t-axle-load-and-22-m-wheelbase). No cockpit fixes that. A [first estimate](BOGIE_HUNTING.md) says springs and dampers could be chosen to keep it above the top speed, which is not proven. Two of the practices below are [already planned](engineering_challenges.md#1-high-speed-bogie-hunting-at-54-t-axle-load-and-22-m-wheelbase): working up in steps, and sensors on the bogies with an agreed point to give up. The change is to make the stop happen by itself.
 
 | Aircraft practice | For this vehicle |
 |---|---|
@@ -79,8 +79,8 @@ In the model: the [cell, hoops, halo and harness](F1_COCKPIT.md), with a hatch i
 | Cab sealing | 10 |
 | **Total** | **760** |
 
-- **Weight and speed.** The ceiling went from 20.5 t to 21.4 t, which keeps 8.6 % of the calculated weight as room for growth. At the 0.52 drag target, 170 mph on flat track now takes 286 s and 16.7 km (267 s and 15.5 km before), 126 mph 93 s (89 s before), and the thrust to spare at 170 mph is 3.0 % (3.4 %). The stop from 175 mph is hardly longer: 3.04 km against 3.01 km.
-- **Balance.** Much of the kit is at the front. To keep the bogies equal, the air brake equipment, pumps and train protection equipment moved towards the back, and the recorder went in the tail. Some of that is now near the fuel, so it must be of types that cannot spark. The centre of gravity rose from 0.865 to 0.883 m.
+- **Weight and speed.** The ceiling went from 20.5 t to 21.4 t, which kept 8.6 % of the calculated weight as room for growth (7.6 % since the [yaw dampers](BOGIE_HUNTING.md) were added). At the 0.52 drag target, 170 mph on flat track now takes 286 s and 16.7 km (267 s and 15.5 km before), 126 mph 93 s (89 s before), and the thrust to spare at 170 mph is 3.0 % (3.4 %). The stop from 175 mph is hardly longer: 3.04 km against 3.01 km.
+- **Balance.** Much of the kit is at the front. To keep the bogies equal, the air brake equipment, pumps and train protection equipment moved towards the back, and the recorder went in the tail. Some of that is now near the fuel, so it must be of types that cannot spark. The centre of gravity rose from 0.865 to 0.883 m (0.880 m since the yaw dampers).
 - **Shape.** The casing is unchanged apart from the flush frames of the side hatches, so the airflow runs were not made again.
 
 ## Next steps

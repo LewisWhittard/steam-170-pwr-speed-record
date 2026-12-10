@@ -9,7 +9,7 @@ A first paper estimate of the heat on one run and the air the [casing](CASING.md
 - **On paper the brake discs soak up one stop** by themselves, then need about half an hour to cool.
 - **The floor above the discs** would reach about 60 to 80 °C with nothing added. Suggested: a thin aerogel blanket on it and fans once stopped ([options compared](#keeping-the-heat-off-the-floor)).
 - **The roof behind the flues** gets too hot for ordinary carbon fibre. Heat-proof carbon and a small metal plate would fit well within the 15 kg set aside for protecting it ([the sums](#the-roof-behind-the-flues)).
-- **It costs 253 kg**, end cap fixings included, which came out of the room left for growth (9.7 % down to 8.2 %; the [safety kit](SAFETY.md) and the 21.4 t ceiling since leave 8.6 %), **and about 9 seconds**: 170 mph on flat track after 286 s instead of 277 s. Both are in the published figures.
+- **It costs 253 kg**, end cap fixings included, which came out of the room left for growth (9.7 % down to 8.2 %; after the [safety kit](SAFETY.md), the 21.4 t ceiling and the [yaw dampers](BOGIE_HUNTING.md) since, 7.6 % is left), **and about 9 seconds**: 170 mph on flat track after 286 s instead of 277 s. Both are in the published figures.
 
 ## Where the heat goes
 

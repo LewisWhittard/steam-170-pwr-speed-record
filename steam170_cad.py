@@ -35,6 +35,7 @@ Checks that fail loudly (exit code 2, nothing is built):
   * placed equipment inside the shell envelope (the earlier shell, which the casing contains);
   * placed equipment inside the casing, the bogies clear of its skirts on an 80 m curve, the parachute canister
     inside the rear cap, and no roof opening under the canopy fairing (casing_geometry.py);
+  * the yaw dampers and their brackets clear of the bogie turned, swayed and moved up and down (casing_geometry.py);
   * both crew boxes clear of the floor, canopy, side walls and fire bulkhead, with a 1.88 m seated
     figure inside them and helmet headroom;
   * nothing but structure, crash absorbers and the parachute canister inside the end crush zones;
@@ -156,6 +157,22 @@ CAL_Y1 = 0.370
 CAL_Z0 = 0.620
 CAL_Z1 = 0.790
 CAL_SLOT = 0.005         # calliper slot clearance each side of the disc
+# Yaw dampers (BOGIE_HUNTING.md): one under each side frame, between the wheels, from a bracket under the floor at the
+# bogie centre to a lug on the side frame.  Only the diameter comes from a maker's list; nothing is sized or designed.
+YDAMP_Y = 0.940          # damper axis, either side of the centre line
+YDAMP_Z = 0.575          # damper axis height
+YDAMP_R = 0.060          # dust cover radius: 120 mm across, the largest yaw damper one maker lists
+YDAMP_ROD_R = 0.030      # rod radius
+YDAMP_EYE = 0.750        # mounting eye to mounting eye
+YDAMP_EYE_R = 0.045      # eye radius
+YDAMP_EYE_HW = 0.035     # eye half width
+YDAMP_COVER_L = 0.470    # dust cover reaches this far from the bracket's eye
+YDAMP_END = 0.050        # envelope past each eye
+YBRK_HL = 0.075          # bracket half length along the vehicle
+YBRK_Y0 = 1.030          # bracket leg inner face: outside the side frame with the bogie swayed
+YBRK_Y1 = 1.085          # bracket leg outer face: inside the skirts
+YLUG_HL = 0.050          # lug half length
+YLUG_Y0 = 0.900          # lug inner face (its outer face is the side frame's)
 # Chassis (steel ladder, stepped deck)
 HS_T = 0.080             # headstock thickness
 HS_HW = 0.950
@@ -502,8 +519,9 @@ SENSOR_HL = 0.06         # shake sensors on top of each bogie side frame
 G0 = 9.81
 OPERATING_MASS = 21400.0   # kg, ceiling (20,000 kg until the casing's skin took 503 kg of the room under it,
                            # 20,500 kg until the safety kit added 760 kg)
-CONTINGENCY = 0.086        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
-                           # cooling kit and end cap fixings came out of it); ballast takes the rest
+CONTINGENCY = 0.076        # growth allowance as a fraction of the calculated mass (0.10 at 20,000 kg, 0.097 before the
+                           # cooling kit and end cap fixings came out of it, 0.086 before the yaw dampers did); ballast
+                           # takes the rest
 ADHESION_MU = 0.15
 # --- PARAM BLOCK END ---
 # ============================================================================
@@ -718,6 +736,17 @@ for _t, _s in (("F", 1), ("R", -1)):
                                      ("BOGIE_X-SSPR_DX-SSPR_HL", "BOGIE_X-SSPR_DX+SSPR_HL"))):
         _q0, _q1 = XR(xa_, xb_)
         box_y(f"sec_{_t}_{_i + 1}", "bogie", _q0, _q1, "SSPR_Y0", "SSPR_Y1", "SSPR_Z0", "SSPR_Z1")
+    # yaw damper each side, the lug that takes its far end under the side frame, and the bracket that hangs from the
+    # deck at the bogie centre to take its near end (the damper runs towards the middle of the vehicle)
+    _w0, _w1 = XR("BOGIE_X-YDAMP_EYE-YDAMP_END", "BOGIE_X+YDAMP_END")
+    box_y(f"yawdamp_{_t}", "bogie", _w0, _w1, "YDAMP_Y-YDAMP_R", "YDAMP_Y+YDAMP_R", "YDAMP_Z-YDAMP_R",
+          "YDAMP_Z+YDAMP_R")
+    _w0, _w1 = XR("BOGIE_X-YDAMP_EYE-YLUG_HL", "BOGIE_X-YDAMP_EYE+YLUG_HL")
+    box_y(f"yawlug_{_t}", "bogie", _w0, _w1, "YLUG_Y0", "SFRAME_Y1", "YDAMP_Z", "SFRAME_Z0")
+    _w0, _w1 = XR("BOGIE_X-YBRK_HL", "BOGIE_X+YBRK_HL")
+    box_y(f"yawbrk_{_t}_leg", "chassis", _w0, _w1, "YBRK_Y0", "YBRK_Y1", "YDAMP_Z-YDAMP_R", "KEEP_Z", inside=True)
+    box_y(f"yawbrk_{_t}_foot", "chassis", _w0, _w1, "YDAMP_Y-YDAMP_R", "YBRK_Y0", "YDAMP_Z-YDAMP_R",
+          "YDAMP_Z+YDAMP_R", inside=True)
 
 # ---- drive-line (cardan shafts; the rear shaft runs through the tank tunnel) ---
 _SH_Z0, _SH_Z1 = "WHEEL_R-SHAFT_R", "WHEEL_R+SHAFT_R"       # shaft axis at axle height
@@ -827,8 +856,12 @@ GROUP_EXEMPT = (("chassis", "buffers"), ("chassis", "skirt"), ("shell", "*"), ("
 BONDED_TAGS = (("sec", "deck"), ("shaft", "fd"), ("shaft", "gearbox"), ("headstock", "buf"),
                ("headstock", "coupler"), ("crew", "cab"), ("crew", "crew"), ("instr", "cab"),
                ("boiler", "flue"), ("boiler", "relief"), ("airduct", "fan"), ("gasline", "gasstub"), ("cabfan", "cab"),
-               ("hoop", "hoop"), ("hoop", "cab"), ("headrest", "cab"), ("breathair", "cab"), ("crush", "crush"))
+               ("hoop", "hoop"), ("hoop", "cab"), ("headrest", "cab"), ("breathair", "cab"), ("crush", "crush"),
+               ("yawbrk", "yawdamp"))
 NOT_BODY_MOUNTED = ("bogie", "driveline", "ref")      # exempt from the bogie keep-out
+# Body parts that have to reach into the bogie space: the brackets that hold the yaw dampers.  Instead of the keep-out
+# box, casing_geometry.check_yaw_dampers() tests them against the bogie turned, swayed and moved up and down.
+KEEPOUT_BY_DESIGN = ("yawbrk",)
 # The spec keep-out (1.557 m) uses the TREAD radius.  The flange tip is FLANGE_H further out and
 # reaches x = +/-1.215 m, which the spec's tank face (x = -1.22 m) would touch.  For these tag pairs the
 # 20 mm test uses the tread radius and the flange intrusion is reported as a REQUIRED relief pocket.
@@ -1096,6 +1129,17 @@ for _t, _s in (("F", 1), ("R", -1)):
         det_y(f"sec_{_t}_{_i}", "bogie", "spring", "coil",
               _dx("coil", (f"BOGIE_X{_off}", "(SSPR_Y0+SSPR_Y1)/2", "(SSPR_Y1-SSPR_Y0)/2-SSPR_RW", "SSPR_RW",
                            "SSPR_Z0", "SSPR_Z1", "SSPR_TURNS")), [f"sec_{_t}_{_i}_{{y}}"])
+    # yaw dampers: dust cover from the bracket end, thinner rod to the bogie end, an eye at each end
+    det_y(f"yawdamp_{_t}", "bogie", "yawdamp", "ecx",
+          _dx("ecx", ("BOGIE_X-YDAMP_COVER_L", "BOGIE_X-YDAMP_EYE_R", "YDAMP_Y", "YDAMP_Z", "YDAMP_R", "YDAMP_R")),
+          [f"yawdamp_{_t}_{{y}}"])
+    det_y(f"yawrod_{_t}", "bogie", "yawdamp", "ecx",
+          _dx("ecx", ("BOGIE_X-YDAMP_EYE+YDAMP_EYE_R", "BOGIE_X-YDAMP_COVER_L", "YDAMP_Y", "YDAMP_Z", "YDAMP_ROD_R",
+                      "YDAMP_ROD_R")), [f"yawdamp_{_t}_{{y}}"])
+    for _i, _xe in (("near", "BOGIE_X"), ("far", "BOGIE_X-YDAMP_EYE")):
+        det_y(f"yaweye_{_t}_{_i}", "bogie", "yawdamp", "cyl",
+              _dx("cyl", (_xe, "YDAMP_Z", "YDAMP_EYE_R", "YDAMP_Y-YDAMP_EYE_HW", "YDAMP_Y+YDAMP_EYE_HW")),
+              [f"yawdamp_{_t}_{{y}}"])
 
 # ---- cardan shafts: round bars between the final drives and the gearbox
 for _nm in ("shaft_F1", "shaft_R1", "shaft_F2", "shaft_R2"):
@@ -1431,7 +1475,7 @@ def run_checks(verbose: bool = True) -> dict:
     fails: list[str] = []
     # 1. bogie keep-out
     for s in SOLIDS:
-        if s.grp in NOT_BODY_MOUNTED:
+        if s.grp in NOT_BODY_MOUNTED or s.tag in KEEPOUT_BY_DESIGN:
             continue
         x0, x1, _, _, z0, _ = s.aabb
         for xb in (BOGIE_X, -BOGIE_X):
@@ -1544,6 +1588,11 @@ def run_checks(verbose: bool = True) -> dict:
                   f"{'in' if body_info['parachute']['fits'] else 'NOT in'} the rear cap; roof openings under the canopy fairing: "
                   f"{', '.join(body_info['covered_by_canopy']) or 'none'}; turbine exhaust mouth within "
                   f"{body_info['exhaust_mouth_mm']:.0f} mm of the canopy skin it leaves through")
+            yaw = body_info["yaw_dampers"]
+            print(f"  Yaw dampers (4): bogies turned for an 80 m curve, swayed 40 mm either way and the body "
+                  f"{yaw['body_move_mm']:.0f} mm up or down: brackets clear the bogie by {yaw['bracket_mm']} mm, dampers "
+                  f"clear what is round them by {yaw['damper_mm']} mm, both are {yaw['skirt_mm']} mm or more inside the "
+                  f"skirts; damper travel +/-{yaw['travel_mm']} mm")
     if fails:
         msg = "\n".join(f"  - {f}" for f in fails)
         raise CadCheckError(f"{len(fails)} placement check(s) FAILED:\n{msg}")
@@ -1575,6 +1624,15 @@ ITEMS = [
          ("sframe_F_*", "bolster_F", "pspring_F_*", "sec_F_*", "disc_F_*"), load="F"),
     Item("Bogie frames, brakes, suspension, rear", 1750, -2.8, 0.52, "bogies, wheelsets and axleboxes",
          ("sframe_R_*", "bolster_R", "pspring_R_*", "sec_R_*", "disc_R_*"), load="R"),
+    # yaw dampers: judgement allowances (30 kg for a damper and its lug, 15 kg for a bracket); nothing is designed
+    Item("Yaw dampers and their lugs, front bogie", 60, 2.425, 0.59, "bogies, wheelsets and axleboxes",
+         ("yawdamp_F_*", "yawlug_F_*"), load="F"),
+    Item("Yaw dampers and their lugs, rear bogie", 60, -2.425, 0.59, "bogies, wheelsets and axleboxes",
+         ("yawdamp_R_*", "yawlug_R_*"), load="R"),
+    Item("Yaw damper brackets under the floor, front", 30, 2.8, 0.75, "bogies, wheelsets and axleboxes",
+         ("yawbrk_F_*",)),
+    Item("Yaw damper brackets under the floor, rear", 30, -2.8, 0.75, "bogies, wheelsets and axleboxes",
+         ("yawbrk_R_*",)),
     Item("Wheelsets", 2000, 0.0, 0.457, "bogies, wheelsets and axleboxes", ("wheel_*", "axle_*"), load="split"),
     Item("Axleboxes and final drives", 640, 0.0, 0.457, "bogies, wheelsets and axleboxes",
          ("axlebox_*", "fd_*"), load="split"),
@@ -1759,15 +1817,15 @@ def mass_report(verbose: bool = True) -> dict:
     ok_x = abs(r["x_cg"]) <= 0.0015
     half = OPERATING_MASS / 2
     ok_bog = abs(r["front"] - half) <= 25 and abs(r["rear"] - half) <= 25
-    ok_sum = (abs(r["sub_kg"] - 19665) < 1e-6 and abs(r["cont"] - 1691.19) < 1e-6
-              and abs(r["ballast"] - 43.81) < 1e-6)
+    ok_sum = (abs(r["sub_kg"] - 19845) < 1e-6 and abs(r["cont"] - 1508.22) < 1e-6
+              and abs(r["ballast"] - 46.78) < 1e-6)
     if not ok_x:
         fails.append(f"MASS: longitudinal CoG {r['x_cg']*1000:+.2f} mm exceeds the 1.5 mm limit")
     if not ok_bog:
         fails.append(f"MASS: bogie loads {r['front']:.0f}/{r['rear']:.0f} kg are not within 25 kg of {half:,.0f} kg")
     if not ok_sum:
         fails.append("MASS: subtotal / contingency / ballast differ from the current-design figures "
-                     "(19,665 / 1,691.2 / 43.8 kg)")
+                     "(19,845 / 1,508.2 / 46.8 kg)")
     if not (0.76 <= r["z_cg"] <= 0.89):       # rev E: about 0.78 m; the safety kit sits higher than lead ballast, and
         fails.append(f"MASS: vertical CoG {r['z_cg']:.3f} m is outside 0.76..0.89 m")   # the roll hoops higher still
     b = ballast_check(r["ballast"])
@@ -1819,6 +1877,7 @@ EQUIP_COLORS = {"boiler": (0.85, 0.25, 0.10), "tank": (0.20, 0.45, 0.85), "balla
 
 DETAIL_COLORS = {"tank": (0.20, 0.45, 0.85), "wheel": (0.30, 0.30, 0.32), "axle": (0.55, 0.55, 0.58), "axlebox": (0.22, 0.22, 0.25),
                  "spring": (0.85, 0.30, 0.08), "damper": (0.85, 0.70, 0.10), "fd": (0.45, 0.45, 0.20),
+                 "yawdamp": (0.60, 0.20, 0.75),
                  "disc": (0.60, 0.60, 0.62), "calliper": (0.75, 0.12, 0.12), "frame": (0.15, 0.15, 0.17),
                  "buf": (0.75, 0.75, 0.78), "coupler": (0.30, 0.30, 0.33), "shaft": (0.60, 0.45, 0.15),
                  "deck": (0.35, 0.35, 0.40), "casing": (0.62, 0.42, 0.34), "burner": (0.15, 0.40, 0.95),
@@ -2149,6 +2208,7 @@ RELIEF_TAGS  = @@RELIEF@@;
 GROUP_EXEMPT = @@GROUP_EXEMPT@@;
 BONDED_TAGS  = @@BONDED@@;
 NOT_BODY_MOUNTED = @@NBM@@;
+KEEPOUT_BY_DESIGN = @@KBD@@;
 
 // ---- helpers ---------------------------------------------------------------
 function has(list, v) = len([for (e = list) if (e == v) 1]) > 0;
@@ -2183,7 +2243,7 @@ bad_pairs = [for (i = [0:N-2]) for (j = [i+1:N-1]) if (!exempt(SOLIDS[i], SOLIDS
              let (g = gap(SOLIDS[i], SOLIDS[j])) if (g < CLR - EPS) [SOLIDS[i][0], SOLIDS[j][0], g]];
 assert(len(bad_pairs) == 0, str("INTERFERENCE / CLEARANCE < ", CLR*1000, " mm: ", bad_pairs));
 
-bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]))
+bad_keep = [for (s = SOLIDS) if (!has(NOT_BODY_MOUNTED, s[1]) && !has(KEEPOUT_BY_DESIGN, s[2]))
             let (b = aabb(s))
             for (xb = [BOGIE_X, -BOGIE_X])
             if (b[0] < xb + KEEP_HALF - EPS && b[1] > xb - KEEP_HALF + EPS && b[4] < KEEP_Z - EPS) s[0]];
@@ -2393,7 +2453,7 @@ def _scad_statements() -> dict:
         "EQUIP_COLORS": _scad_colors(EQUIP_COLORS), "DETAIL_COLORS": _scad_colors(DETAIL_COLORS),
         "SELF_EXEMPT": _scad_names(SELF_EXEMPT), "RELIEF_TAGS": _scad_pairs(RELIEF_TAGS),
         "GROUP_EXEMPT": _scad_pairs(GROUP_EXEMPT), "BONDED_TAGS": _scad_pairs(BONDED_TAGS),
-        "NOT_BODY_MOUNTED": _scad_names(NOT_BODY_MOUNTED),
+        "NOT_BODY_MOUNTED": _scad_names(NOT_BODY_MOUNTED), "KEEPOUT_BY_DESIGN": _scad_names(KEEPOUT_BY_DESIGN),
     }
 
 
@@ -2409,7 +2469,7 @@ def emit_scad(path: str) -> None:
             .replace("@@DETAILCOLORS@@", st["DETAIL_COLORS"])
             .replace("@@SELF_EXEMPT@@", st["SELF_EXEMPT"]).replace("@@GROUP_EXEMPT@@", st["GROUP_EXEMPT"])
             .replace("@@BONDED@@", st["BONDED_TAGS"]).replace("@@RELIEF@@", st["RELIEF_TAGS"])
-            .replace("@@NBM@@", st["NOT_BODY_MOUNTED"]))
+            .replace("@@NBM@@", st["NOT_BODY_MOUNTED"]).replace("@@KBD@@", st["KEEPOUT_BY_DESIGN"]))
     assert "@@" not in text, "unreplaced template token"
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)

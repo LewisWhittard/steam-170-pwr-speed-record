@@ -71,6 +71,16 @@ The 3D model and the weights carry all of this as 760 kg of allowances. With som
 
 More: [the whole list](SAFETY.md), [the Formula 1 cockpit](F1_COCKPIT.md) and [why the crew stayed at the front](REAR_CAB.md).
 
+### Will the wheels weave?
+
+Past a certain speed a bogie can start weaving from side to side until it leaves the rails. A first model says that speed turns on the springs. With stiff axle springs and no yaw dampers it is 135 to 150 mph, inside the speed range; with soft axle springs and yaw dampers there is none below 215 mph on dry rail. The dampers are now in the 3D model, one under each side frame, and fit on paper. The springs and dampers are assumed, nothing is tested, and a model this simple tends to be hopeful. [The estimate](BOGIE_HUNTING.md).
+
+![Speed at which weaving starts against wheel wear: soft axle springs with yaw dampers stay above the 175 mph top speed, stiff springs without dampers weave below it](renders/bogie/Steam170_PWR_hunting.png)
+
+![One bogie from the side, without the body or skirts: the yaw damper, in purple, lies under the side frame between the wheels](renders/bogie/Steam170_PWR_bogie.png)
+
+*One bogie with the body and skirts taken away. The yaw damper is the purple rod under the frame.*
+
 ## Aerodynamics
 
 At speed, air drag is most of what the vehicle is fighting, so the body is a casing drawn to cut it. It runs the full width, hides the bogies and underframe behind side skirts and a belly pan, blends the cockpit into the roof, and covers the buffers with removable rounded caps that reach 1.0 m past them at the front and 1.2 m at the back.
@@ -166,7 +176,7 @@ This is a first paper estimate with assumed round numbers, not a design. [The co
 
 ![Side view with the body see-through, showing the equipment layout](renders/streamlined_casing/Steam170_PWR_xray_side.png)
 
-*Side view with the body see-through, cab end on the right: the drag parachute canister (orange square) in the rear end cap, fuel (green) towards the back, a boiler casing cut open in the middle (blue burners, red to yellow coils, a dark red wall splitting it in two, and the yellow gas pipe running past), then the turbine (yellow), with its exhaust duct (orange) rising through the roof, and the crew under the cockpit inside the red hoops of their safety cell. The gold blocks past the front buffer are the crush nose, and the red blocks at the foot of each wheel are the derailment guides. The water tanks and ballast sit between the bogies, hidden behind the dark side girder. The body's skirts, faint in this view, hide the bogies and most of each wheel.*
+*Side view with the body see-through, cab end on the right: the drag parachute canister (orange square) in the rear end cap, fuel (green) towards the back, a boiler casing cut open in the middle (blue burners, red to yellow coils, a dark red wall splitting it in two, and the yellow gas pipe running past), then the turbine (yellow), with its exhaust duct (orange) rising through the roof, and the crew under the cockpit inside the red hoops of their safety cell. The gold blocks past the front buffer are the crush nose, and the red blocks at the foot of each wheel are the derailment guides. The purple rods under the bogie frames are the yaw dampers. The water tanks and ballast sit between the bogies, hidden behind the dark side girder. The body's skirts, faint in this view, hide the bogies and most of each wheel.*
 
 ![Plan view with the body removed](renders/streamlined_casing/Steam170_PWR_plan.png)
 
@@ -191,7 +201,7 @@ The big questions still open:
 1. **Eligibility:** would the record body accept a 21.4 t flash-steam turbine vehicle with no train?
 2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed.
 3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
-4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) is not studied, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md).
+4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) has only a [first estimate](BOGIE_HUNTING.md), which turns on springs and dampers not yet designed, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md).
 5. **Safety:** space and weight are set aside for the [safety kit](#safety), crash absorbers, fire suppression and a drag parachute, but none of it is designed or tested; the heat protection is only a weight allowance, and no way out has been tried. No structure this small would protect the crew in a head-on crash at 170 mph, so safety still depends on not having one.
 6. **The casing itself:** its weight is a judgement (about 500 kg of skin). If the skin proves heavier, the room left for growth shrinks from about 9 % to under 8 % at the heavy end of the estimate. No panel, hinge, access door or cooling duct is designed, and the bogies and brake discs sit boxed in, with only a [first estimate](COOLING.md) of their heat.
 
