@@ -84,7 +84,7 @@ The record is taken in three steps. Each is run empty first, driven from the gro
 **Stop rules,** to be written and agreed before the first run [Proposal; no limit is set yet]:
 
 - No run on wet rail, or without the line walked and clear that day.
-- A side-wind limit for each step. At step 3 an almost still day is needed in any case, to reach the speed at all.
+- A side-wind limit for each step. For step 3 the [wheel-load estimate](LIFT.md) suggests gusts of no more than 10 mph and only gentle bends on the fast stretch. An almost still day is needed in any case, to reach the speed at all.
 - The bogie sensors shut off the steam and brake by themselves. The level they act at comes from the roller rig and the empty runs.
 - A fault in the clutch cooling, the gas or flame detectors, the recorder or, on an empty run, the radio link ends the run.
 - One named person on the ground watches the live data and can call the run off, and nobody overrules a call to stop.

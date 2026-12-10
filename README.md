@@ -81,6 +81,12 @@ Past a certain speed a bogie can start weaving from side to side until it leaves
 
 *One bogie with the body and skirts taken away. The yaw damper is the purple rod under the frame.*
 
+### Will a wheel lift?
+
+Air flowing over the body pulls it upwards. With other things on top, that could take enough weight off a wheel for it to leave the rail. In the model the air lift on its own is small: about 200 kg at 170 mph in still air, 1 % of the weight. On good, straight track the lightest wheel keeps 42 % of its weight even in a 46 mph side wind. With everything against it at once (more lift than modelled, a bend and rough track) it keeps 24 % in a 10 mph gust, and one would leave the rail in a side wind of about 40 mph. Bends are the thing to watch. The suggestion is gusts of no more than 10 mph, only gentle bends on the fast stretch and track in good order, with no spoilers or changes of shape. [The estimate](LIFT.md).
+
+![Weight left on the most lightly loaded wheel at 170 mph against side wind: on good straight track it stays well above the approval limit; with everything against it at once it reaches nothing at about 40 mph](renders/lift/Steam170_PWR_wheel_load.png)
+
 ## Aerodynamics
 
 At speed, air drag is most of what the vehicle is fighting, so the body is a casing drawn to cut it. It runs the full width, hides the bogies and underframe behind side skirts and a belly pan, blends the cockpit into the roof, and covers the buffers with removable rounded caps that reach 1.0 m past them at the front and 1.2 m at the back.
@@ -101,7 +107,7 @@ At speed, air drag is most of what the vehicle is fighting, so the body is a cas
 | **Drag at 170 mph, at Cd 0.52** | 8.2 kN, 85 % of the road resistance, plus 0.24 kN from the air taken aboard (burners, plant space and cab) |
 | **What drag costs** | each extra 0.01 of Cd needs another 12 kW at 170 mph |
 | **Most drag that still reaches 170 mph** | Cd 0.53 on flat track, 0.60 down the bank |
-| **Lift at 170 mph** | about 200 kg upward in the simulation in still air, 1 % of the weight; about 2,200 kg with a 46 mph side wind. The [risk register](engineering_challenges.md#2-aerodynamic-ground-effect-lift-on-a-light-low-vehicle) allows for 340 to 1,560 kg in still air until it is tested |
+| **Lift at 170 mph** | about 200 kg upward in the simulation in still air, 1 % of the weight; about 2,200 kg with a 46 mph side wind. The [risk register](engineering_challenges.md#2-aerodynamic-ground-effect-lift-on-a-light-low-vehicle) allows for 340 to 1,560 kg in still air until it is tested. [What lift does to the wheels](LIFT.md) |
 | **Braking** | a drag parachute with a drag area of 2.5 m² (assumed). Stopping distances count no more than Cd 0.30 from the body |
 | **Side wind of 46 mph** | the front bogie's upwind wheels lose 34 % of their load (usual approval limit 90 %), and drag along the track rises by 1.6 kN |
 | **Joints, end caps, roof outlets** | [first estimates](WIND_AND_OPENINGS.md) only |
@@ -201,7 +207,7 @@ The big questions still open:
 1. **Eligibility:** would the record body accept a 21.4 t flash-steam turbine vehicle with no train?
 2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed.
 3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
-4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) has only a [first estimate](BOGIE_HUNTING.md), which turns on springs and dampers not yet designed, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md).
+4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) has only a [first estimate](BOGIE_HUNTING.md), which turns on springs and dampers not yet designed, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md). So do the [loads on the wheels](LIFT.md), which say the bends on a course would need checking.
 5. **Safety:** space and weight are set aside for the [safety kit](#safety), crash absorbers, fire suppression and a drag parachute, but none of it is designed or tested; the heat protection is only a weight allowance, and no way out has been tried. No structure this small would protect the crew in a head-on crash at 170 mph, so safety still depends on not having one.
 6. **The casing itself:** its weight is a judgement (about 500 kg of skin). If the skin proves heavier, the room left for growth shrinks from about 9 % to under 8 % at the heavy end of the estimate. No panel, hinge, access door or cooling duct is designed, and the bogies and brake discs sit boxed in, with only a [first estimate](COOLING.md) of their heat.
 
