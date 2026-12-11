@@ -1181,8 +1181,9 @@ det("deck_R", "chassis", "deck", "polyz", ("KEEP_Z", "DECK_Z1",
 
 # ---- boilers: each casing drawn as its walls and a gas-tight dividing wall, so that each end is a sealed boiler with a
 #      burner (end face, floor and both sides of the flame space), an explosion relief panel over the flame space, a tube
-#      bank in three zones (superheater, evaporator, economiser, in the order the gas meets them) and its own gas outlet
-#      and flue.  Shapes, not designs: no tubes, headers, seals, panel fixings or controls.
+#      bank (one row of boiling-water tube, then superheater, evaporator and economiser, in the order the gas meets them;
+#      depths from boiler_sizing.py) and its own gas outlet and flue.  Shapes, not designs: no tubes, headers, seals,
+#      panel fixings or controls.
 _BX0, _BX1 = "BOIL_CX-BOIL_L/2", "BOIL_CX+BOIL_L/2"
 _BY0, _BY1 = "CLR/2", "BOIL_W/2"
 _BZ0, _BZ1 = "BOIL_CZ-BOIL_H/2", "BOIL_CZ+BOIL_H/2"
@@ -1225,9 +1226,10 @@ for _end, _sign, _x in (("R", "+", _BX0), ("F", "-", _BX1)):
         det_y(f"casing_roof_{_end}_{_piece}", "equip", "casing", "box",
               (_r0, _r1, _BY0, _BY1, _BZ1 + "-BOIL_INS", _BZ1), ["boiler_{y}"])
     _start = "BOIL_INS+BURN_D+FLAME_L"
-    for _zone, _depth in (("coilsh", "0.07"), ("coilev", "0.29"), ("coileco", "BANK_L-0.36")):
+    for _name, _zone, _depth in (("coilev_front", "coilev", "0.032"), ("coilsh", "coilsh", "0.08"),
+                                 ("coilev", "coilev", "0.25"), ("coileco", "coileco", "BANK_L-0.362")):
         _b0, _b1 = _along(_start, _start + "+" + _depth)
-        det_y(f"{_zone}_{_end}", "equip", _zone, "box",
+        det_y(f"{_name}_{_end}", "equip", _zone, "box",
               (_b0, _b1, _BFY0, _BFY1, "BOIL_CZ-FACE_H/2", "BOIL_CZ+FACE_H/2"), ["boiler_{y}"])
         _start = _start + "+" + _depth
 # ---- the gas-tight dividing wall, carried up between the two flue passages to the roof

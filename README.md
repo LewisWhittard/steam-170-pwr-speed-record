@@ -178,6 +178,24 @@ The burners are lit for only about five minutes, so there are no radiators. The 
 
 This is a first paper estimate with assumed round numbers, not a design. [The cooling study](COOLING.md).
 
+## Will the boilers cope?
+
+The hard spot is the row of tube facing the flame. The superheater used to be there, with its metal at or near its limit: the sizing put it right on it, and a simulation of one boiler in a free power-station library 30 °C under at full power and just over at a quarter. So the design now has one row of water-filled tube in front of it, which leaves about 65 to 80 °C to spare at full power, for the same weight.
+
+![Chart of the hottest tube wall for three layouts: superheater facing the flame with steam leaving there 601 °C, turned round 548 °C, a water row in front 501 °C, against a limit of about 580 °C](renders/boiler_sim/Steam170_PWR_boiler_walls.png)
+
+*How hot the tube wall gets at full power with three layouts. The third is the design. The flame is assumed and nothing is measured. [The boiler simulation](BOILER_SIM.md).*
+
+![Cut through one boiler casing: a thin row of water tube on the flame side of each of the two tube banks](renders/streamlined_casing/Steam170_PWR_boiler_section.png)
+
+*One boiler casing cut open, cab end to the right. Blue: the two flame spaces, lined with burner. In each tube bank, from the flame side: the water row (the thin orange strip), the superheater (red), the rest of the evaporator (orange) and the economiser (yellow). The dark red line in the middle is the wall between the two boilers.*
+
+If the feed water stops while the burners are lit, the metal passes its limit within seconds: after about 3 seconds at the water row in the worst case, and after about 9 at the superheater. So the burners would have to be out within about 3 seconds.
+
+![Chart of the hottest tube metal in the seconds after the feed water stops with the burner left on. For one boiler losing its water, the water row's worst case passes about 580 °C after 3.4 seconds and the superheater after 9.0](renders/boiler_sim/Steam170_PWR_water_stops.png)
+
+*The seconds after the feed water stops, burner left on, full power. Left: one boiler of four loses its water. Right: all of it stops. The dots are when each line passes about 580 °C. The flame and the drying of the wall are assumed and nothing is measured. [The boiler simulation](BOILER_SIM.md#what-if-the-feed-water-stops).*
+
 ## A closer look
 
 ![Side view with the body see-through, showing the equipment layout](renders/streamlined_casing/Steam170_PWR_xray_side.png)
@@ -205,7 +223,7 @@ The author is not a rail engineer. The study was worked up with AI help, and **n
 The big questions still open:
 
 1. **Eligibility:** would the record body accept a 21.4 t flash-steam turbine vehicle with no train?
-2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed.
+2. **Boilers:** the sizing is first-order and unvalidated, and no burner is designed. The [layout](BOILER_REDRAW.md) leaves room for one, but nothing shows it will burn cleanly. The two burners in each casing are now walled apart, each with its own flue and blow-out panel, but the panels are not sized and the gas controls are not designed. On paper a row of water tube facing the flame keeps the metal within its [temperature limit](BOILER_SIM.md), as long as that row stays wet inside. If the water stops with the burners lit, they [would have to be out within about 3 seconds](BOILER_SIM.md#what-if-the-feed-water-stops).
 3. **Coil wall:** the stress figures behind it are second-hand and need checking against the design code.
 4. **Behaviour at speed:** the casing's drag comes from a coarse airflow model, with no measurement of this shape behind it, and the 170 mph claim fails if the real drag is about twice its figure. Bogie hunting (sideways instability) has only a [first estimate](BOGIE_HUNTING.md), which turns on springs and dampers not yet designed, and side wind and the fixings that hold the end caps on have only [first estimates](WIND_AND_OPENINGS.md). So do the [loads on the wheels](LIFT.md), which say the bends on a course would need checking.
 5. **Safety:** space and weight are set aside for the [safety kit](#safety), crash absorbers, fire suppression and a drag parachute, but none of it is designed or tested; the heat protection is only a weight allowance, and no way out has been tried. No structure this small would protect the crew in a head-on crash at 170 mph, so safety still depends on not having one.
