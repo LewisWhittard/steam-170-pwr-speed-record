@@ -25,6 +25,8 @@ Where each number comes from (all run from this folder, Python 3.10+, numpy and 
 | Mass table, load transfer, deviations | `python mass_budget_calc.py` (writes `mass_budget.md`) |
 | Hunting wavelengths, lift, stored energy, buffer drag, gear comparison, light-build case, wet braking, trailing-load power sweep | `python risk_numbers.py` |
 | Boiler heat transfer, coil mass, metal temperature, furnace and burner space | `python boiler_sizing.py` |
+| One boiler in a published simulation library: the row facing the flame, wall temperatures, part power | `python boiler_sim.py` (needs OpenModelica and ThermoPower, see [BOILER_SIM.md](BOILER_SIM.md)) |
+| The same boiler with its feed water stopping and the burner left on: how fast the metal overheats | `python boiler_sim.py --water-stops` (needs OpenModelica, ThermoPower and the `fluids` and `iapws` packages, see [BOILER_SIM.md](BOILER_SIM.md)) |
 
 Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 0.44704 m/s.
 
@@ -147,12 +149,12 @@ Additional items (section 7): buffer-aperture drag, crew layout, brake energy at
   | Steam, 68.9 bar, 450 °C | 228.6 MJ | 7.64 m³ |
 
   A flooded coil is the only case that fits in a boiler of this size, so about **60 MJ** is the figure to use. For comparison, the vehicle's kinetic energy at 175 mph is 70.7 MJ.
-- **Dry-out.** Each boiler is fired at about 1.36 MW (5.44 MW into steam in total [Verified: sim section 1]). *Illustrative only:* on the sizing in section 7.8 each coil is about 129 m (423 ft) long and 212 kg, and with no feed and no steam cooling it would heat at about 12.8 K/s (23 °F/s) on average, faster where the flux is highest. The conclusion that matters is that feed-loss protection must act within seconds. [Unverified]
+- **Dry-out.** Each boiler is fired at about 1.36 MW (5.44 MW into steam in total [Verified: sim section 1]). *Illustrative only:* on the sizing in section 7.8 each coil is about 129 m (423 ft) long and 212 kg, and with no feed and no steam cooling it would heat at about 12.8 K/s (23 °F/s) on average, faster where the flux is highest. The conclusion that matters is that feed-loss protection must act within seconds. Simulated in ThermoPower with the feed stopped and the burner left on ([BOILER_SIM.md](BOILER_SIM.md#what-if-the-feed-water-stops)), the metal facing the flame passes its 580 °C limit after about 3.4 s in the worst case for that row, and the superheater after about 9 s, so the burners have to be out within about 3 seconds. [Verified: `boiler_sim.py --water-stops`; the flame and the drying of the wall are [Unverified]]
 - **Coil wall.** Tube 25.4 × 2.6 mm in the evaporator and superheater (economiser 19.05 × 2.0 mm, finned), design pressure 7.58 MPa (1.1 × working) at the outlet. With 12.5 % mill tolerance, 12 % bend thinning and 0.3 mm wastage, the 2.6 mm wall needs an allowable stress of at least 51 MPa at the design metal temperature. By the second-hand figures in section 7.4 that holds to about 580 °C. Steam velocity at the outlet is 60 m/s. [Verified: arithmetic; the stresses [Unverified]]
 
 **Mitigation.**
 1. Engage a conformity-assessment body and the regulator at concept stage, and agree the design code and the approach to a short-life, low-duty design basis before detailed design.
-2. Feed-loss, over-temperature and over-pressure protection with independent trips (burner cut-off on low feed flow and on coil-metal temperature), plus safety valves sized for the full 1.7 kg/s.
+2. Feed-loss, over-temperature and over-pressure protection with independent trips (burner cut-off on low feed flow and on coil-metal temperature, with the flame out within about 3 seconds of the water stopping), plus safety valves sized for the full 1.7 kg/s.
 3. Burner-management system for the LPG firing, and the gas safety measures of section 7.10. The LPG tanks sit in the rear overhang at x = -3.40 m.
 4. Water quality control (demineralised feedwater) for the austenitic coils; see section 7.4.
 5. Hydrostatic and burst testing of a coil sample.
@@ -290,7 +292,7 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
   | 550 °C | 64 MPa | 2.16 mm |
   | 600 °C | 42 MPa | 3.08 mm |
 
-- **Design choice: 2.6 mm wall on the 25.4 mm tube.** 450 °C is the *steam* outlet temperature; the tube metal in the fired section runs hotter, 538 °C at the superheater's hot end on the estimate in section 7.8. A 2.6 mm wall needs 51 MPa, which by the table holds to about 580 °C. It would not hold at 600 °C. [Verified: arithmetic, `stoke_bank_sim.py` section 1; the metal temperature [Unverified]]
+- **Design choice: 2.6 mm wall on the 25.4 mm tube.** 450 °C is the *steam* outlet temperature; the tube metal in the fired section runs hotter. A 2.6 mm wall needs 51 MPa, which by the table holds to about 580 °C. It would not hold at 600 °C. The temperature to hold against that is the one at the middle of the wall's thickness (assumed to be the boiler code's basis, as it is in ASME's pressure vessel rules, read second-hand; the boiler rules were not read). With the superheater facing the flame, as it first did, the estimate in section 7.8 put its hottest spot at about 578 °C there: **on the limit**. One row of water-filled tube now stands in front of it, and the hottest spot is about **516 °C**. [Verified: arithmetic, `stoke_bank_sim.py` section 1 and `boiler_sizing.py`; the metal temperature [Unverified]]
 - Stabilised grades (321H and 347H) are preferred over 316H where sensitisation, intergranular corrosion and chloride stress-corrosion cracking are concerns. [Unverified: general metallurgy]
 - A run fires the boilers for roughly 3 to 6 minutes in the model (203 s to 170 mph, 362 s to the end of the bank) and 11.8 minutes at the very most, and the vehicle is a single-run, low-duty machine, so the creep life needed is hours, not the 100,000 h of the usual allowable-stress basis. Thermal-cycle fatigue (20 °C to 450 °C every run) is the more likely life limiter. A short-life design basis might allow a thinner wall, but only if the approval body accepts it. [Unverified]
 
@@ -337,15 +339,16 @@ Each +0.01 of Cd costs 12 kW at 170 mph. In time to 170 mph it costs about 1 s b
 
 **Cause.** The spec allows 1,160 kg for the four boilers and gives no coil length. A first heat-transfer sizing says that is not enough.
 
-**Method.** `boiler_sizing.py` sizes one boiler as a single tube path with three sections (finned economiser, evaporator, superheater), the gas passing superheater, evaporator, then economiser. It uses textbook correlations typed from memory and not checked against a source, with no combustion, flow-stability or transient model. [Unverified]
+**Method.** `boiler_sizing.py` sizes one boiler as a single tube path: finned economiser, water row, evaporator, superheater. The water row is one row of evaporator tube facing the flame; behind it the gas passes the superheater, the rest of the evaporator, then the economiser. The steam enters the superheater on the flame side and leaves from behind. (Earlier versions had the superheater facing the flame, which ran hotter.) It uses textbook correlations typed from memory, with no combustion, flow-stability or transient model. The heat-transfer formulas have since been compared with the `ht` library and the layout re-run in ThermoPower ([BOILER_SIM.md](BOILER_SIM.md)). [Unverified]
 
 **Result,** one boiler of four:
 
-| Section | Tube | Length | Mass | Metal temperature |
-|---|---|---|---|---|
-| Economiser | 19.05 × 2.0 mm, finned | 55 m | 94 kg | 331 °C (fin tips 447 °C) |
-| Evaporator | 25.4 × 2.6 mm | 60 m | 95 kg | 379 °C |
-| Superheater | 25.4 × 2.6 mm | 14 m | 23 kg | 538 °C |
+| Section | Tube | Length | Mass | Metal: outside, averaged round the tube | Metal: hot side, middle of the wall |
+|---|---|---|---|---|---|
+| Economiser | 19.05 × 2.0 mm, finned | 55 m | 94 kg | 331 °C (fin tips 447 °C) | not worked out |
+| Water row, facing the flame | 25.4 × 2.6 mm | 6.5 m | 10 kg | 387 °C | 398 °C |
+| Evaporator | 25.4 × 2.6 mm | 51 m | 81 kg | 333 °C | 331 °C |
+| Superheater | 25.4 × 2.6 mm | 17 m | 26 kg | 513 °C | **516 °C** |
 
 With 166 kg of casing, insulation, supports and fittings (judgement), one boiler is about 380 kg and four are about **1,510 kg** (1,514 in the budget). Changing the assumptions one at a time gives about 1.4 to 1.75 t. The lightest layout in a small search of tube sizes and gas-passage heights was 1.33 t, and plain 25.4 mm bare tube throughout would be about 2.0 t.
 
@@ -354,7 +357,7 @@ With 166 kg of casing, insulation, supports and fittings (judgement), one boiler
 **Still open.**
 - **Furnace room.** The casings have been redrawn to give a burner room, which added 64 kg (included above). No burner is designed: see 7.9 and 7.10.
 - **Feed pressure.** The coil drops about 12 bar, so its feed end runs near 81 bar. The economiser wall and the feed pump have to be sized for that.
-- **Superheater metal** at 538 °C is only about 40 K below what the 2.6 mm wall covers on the second-hand stresses. Poor feed control or uneven firing could exceed it. The evaporator figure assumes wetted walls; where the water film dries out it would run hotter, which is not modelled.
+- **The row facing the flame.** The superheater used to be there, on the wall's limit (578 °C at the middle of the wall, 615 °C at its outside surface, against about 580). One row of water-filled tube now stands in front of it, which brings the hottest spot in the boiler to about 516 °C (531 °C outside) with the same length of tube and the same weight; [BOILER_SIM.md](BOILER_SIM.md) compares the layouts. This holds only while that row stays wet inside: with its water film lost, its wall could run anywhere from about 550 to over 800 °C, so the burner cut-off on low feed flow (section 4) matters all the more. If the water stops with the burner lit, the simulation puts the worst case for that row past 580 °C after about 3.4 s and the superheater past it after about 9 s, so the flame has to be out within about 3 s ([BOILER_SIM.md](BOILER_SIM.md#what-if-the-feed-water-stops)). The evaporator figure assumes wetted walls too; where its film dries out it would run hotter, which is not modelled.
 - The running coil holds only about 10 kg of water a boiler, against 42.5 kg in the spec. The spec's inventory, and the 60 MJ stored-energy figure, are kept as the cautious values.
 
 **Residual: medium to high** until one boiler has been built and measured on a stand.

@@ -10,6 +10,8 @@ The body over these boilers has since been replaced by a [streamlined casing](CA
 
 *Cut through one casing, with the cab to the right. Blue: the flame spaces, lined with burner. Red, orange and yellow: the tube banks (superheater, evaporator, economiser), in the order the hot gas meets them. Dark red, in the middle: the wall that keeps the two boilers apart, carried up between their two flues. Orange above each flame space: the blow-out panel in the casing roof, and its hatch in the body roof. At the left, the vaporiser (green) with the gas valve unit above it.*
 
+Since these pictures were drawn, the design has gained one row of water-filled tube in front of the superheater (the bank nearest the flame here), to keep its metal within its temperature limit. These pictures do not have that row; [BOILER_SIM.md](BOILER_SIM.md) shows the casing with it.
+
 ## What changed
 
 - **Two long casings instead of four boxes.** Each casing holds two boilers, fired from its two ends toward the middle.
