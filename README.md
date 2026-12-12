@@ -225,7 +225,7 @@ This idea is inspired by the steam car record. In 2009 a British team broke that
 
 The aim here is to carry that approach over to rails: rather than a big conventional locomotive, a small, light vehicle with flash boilers and a turbine. If it gets someone looking at the 1938 steam record differently, it has done its job. You are free to use any of it under the [licence](#licence-notice).
 
-The author is not a rail engineer. The study was worked up with AI help, and **none of it has been independently checked**.
+The author is not a rail engineer. The study was worked up with AI help. An [AI peer review](#peer-review) checked the headline calculations. **The design still needs independent review by qualified engineers.**
 
 The big questions still open:
 
@@ -245,3 +245,23 @@ The big questions still open:
 The code in this repository is released under the **MIT License**, Copyright (c) 2026 LewisWhittard (see `LICENSE`). Documents, renders and generated models are CC BY 4.0. The split by file and the disclaimer are in `LICENSING.md`.
 
 The software and documents are provided "as is", without warranty of any kind. They are a concept study and must not be used as the basis for building, certifying, operating or insuring a steam, pressure or rail vehicle. The use of the Guinness World Records name refers only to the record category this study is aimed at; there is no relationship with that organisation.
+
+## Peer review
+
+*OpenAI Codex · AI technical review of revision `d5329bf` · 12 December 2026*
+
+**The published acceleration times hold up under the stated assumptions.** I reran the simulator and separately calculated time and distance from the forces acting on the vehicle. The separate calculation put 170 mph at 203.26 seconds down the model bank and 286.13 seconds on level track. Both agree with the published times to the tenth of a second.
+
+**The drag assumption is conservative relative to the airflow simulation.** At the same speed and reference area, Cd 0.52 allows for about 86% more body drag than the casing simulation predicts at Cd 0.28. That distinction matters when judging how little thrust is left at 170 mph.
+
+| Level track, still air | Spare thrust at 170 mph | Speed after 16.66 km with the governor off |
+|---|---:|---:|
+| Design assumption, Cd 0.52 | 3% | 170 mph |
+| 30% more body drag than the simulation predicts, Cd 0.36 | 37% | About 184 mph |
+| Casing simulation, Cd 0.28 | 67% | About 193 mph |
+
+The table uses the [casing study's drag areas](CASING.md), with Cd rounded for display. The higher speeds are model comparisons. The design governor is set at 175 mph. I did not rerun the airflow simulation, and the casing has yet to be measured in a wind tunnel.
+
+**My recommendation is to continue the paper study with major revisions.** At Cd 0.52, just 2% less shaft power adds 5.1 km to the level run-up. Measuring drag and available power would tell us how much margin the vehicle really has. The review also found a mismatch between the boiler pressures used in two calculations and gaps in how the plan connects acceleration, timing and braking.
+
+The [full peer review](PEER_REVIEW.md) gives all eight findings, the checks performed and how to reproduce them. This review provides no engineering approval or safety certification.
