@@ -27,6 +27,7 @@ Where each number comes from (all run from this folder, Python 3.10+, numpy and 
 | Boiler heat transfer, coil mass, metal temperature, furnace and burner space | `python boiler_sizing.py` |
 | One boiler in a published simulation library: the row facing the flame, wall temperatures, part power | `python boiler_sim.py` (needs OpenModelica and ThermoPower, see [BOILER_SIM.md](BOILER_SIM.md)) |
 | The same boiler with its feed water stopping and the burner left on: how fast the metal overheats | `python boiler_sim.py --water-stops` (needs OpenModelica, ThermoPower and the `fluids` and `iapws` packages, see [BOILER_SIM.md](BOILER_SIM.md)) |
+| The same runs in a second tube model: do the times hold? | `python boiler_cross_check.py` (needs OpenModelica, ThermoPower and the `fluids` and `iapws` packages, see [BOILER_SIM.md](BOILER_SIM.md#checked-with-a-second-tube-model)) |
 
 Units are SI with imperial in brackets for the main figures. Speeds use 1 mph = 0.44704 m/s.
 

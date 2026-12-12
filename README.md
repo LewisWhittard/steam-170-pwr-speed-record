@@ -196,6 +196,12 @@ If the feed water stops while the burners are lit, the metal passes its limit wi
 
 *The seconds after the feed water stops, burner left on, full power. Left: one boiler of four loses its water. Right: all of it stops. The dots are when each line passes about 580 °C. The flame and the drying of the wall are assumed and nothing is measured. [The boiler simulation](BOILER_SIM.md#what-if-the-feed-water-stops).*
 
+The same runs in a second tube model, built from the free Modelica Standard Library's pipes with the first model's boiling rule written out again, give the same times to within about a second, except for one line: the water row's middle assumption when one boiler loses its water moves from 15 to 20.5 seconds. The first model loses track of some water as the last of it boils off, and the second does not. The worst case does not move: the water row passes its limit after 3.4 to 3.7 seconds in every run, so the burners still have to be out within about 3 seconds.
+
+![Chart of two tube models of one boiler after the feed water stops with the burner left on. Top: the hottest tube metal. The two models pass about 580 °C at nearly the same times, except for the water row when one boiler loses its water: 15.3 seconds in ThermoPower and 20.5 in the standard pipes. Bottom: the water each model cannot account for. ThermoPower ends 90 g short after one step when one boiler loses its water; the standard pipes stay within 0.3 g](renders/boiler_sim/Steam170_PWR_second_model.png)
+
+*Two tube models of one boiler, after the feed water stops with the burner left on, full power. Top: the hottest tube metal, with dots where each line passes about 580 °C. Bottom: the water each model cannot account for; the first model loses about 90 g in one step when one boiler loses its water. Both models use the same steam tables, the flame and the drying of the wall are assumed, and nothing is measured. [The second model](BOILER_SIM.md#checked-with-a-second-tube-model).*
+
 ## A closer look
 
 ![Side view with the body see-through, showing the equipment layout](renders/streamlined_casing/Steam170_PWR_xray_side.png)
