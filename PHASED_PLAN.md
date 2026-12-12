@@ -75,7 +75,9 @@ The record is taken in three steps. Each is run empty first, driven from the gro
 
 [Model: `run_plan.py`. Level track, still air, dry rail, Cd 0.52. The course is the run-up, the 0.4 km timed length and the stop with the parachute failed from 3 mph above the step's speed.] The car record figure is the one on the [front page](README.md#a-different-approach-to-the-record). The 140 mph claim is for a locomotive hauling a train and was never officially timed. This vehicle would run alone, so the two are not like for like.
 
-![Speed against distance from a standing start on level track, with the three steps marked: 127 mph after 3.1 km, 141 mph after 4.4 km and 170 mph after 16.7 km](renders/plan/Steam170_PWR_steps.png)
+![Speed against distance from a standing start on level track, with the three steps marked: 127 mph after 3.1 km, 141 mph after 4.4 km and 170 mph after 16.7 km. A dashed line shows what the airflow model's drag figure, 0.28, would give: about 193 mph over the same 16.7 km](renders/plan/Steam170_PWR_steps.png)
+
+The dashed line is not part of the plan. It is what the [casing](CASING.md#what-it-does-to-the-speed-figures) would do if the drag figure from the airflow model held, which is not counted.
 
 - **Step 3 is a different kind of run.** At 141 mph the model has 74 % thrust to spare and still gets there into a 55 mph headwind. At 170 mph it has 3 % and needs an almost still day.
 - **Venue.** Pueblo is rated above steps 1 and 2. Velim could take step 1 with special approval, but its 143 mph limit leaves almost no margin for step 2. Neither is rated for step 3 (section 4).

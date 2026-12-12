@@ -35,6 +35,7 @@ Time and distance from a standing start, with a drag coefficient of 0.52 plus th
 "Down the bank" means 2 km of flat track and then a steady 1 in 200 descent. The two barely differ up to 126 mph, because most of that distance is on the flat part anyway. `python stoke_bank_sim.py` prints these figures (it needs Python 3.10+ with numpy and scipy, nothing else).
 
 - At the 0.52 target there is **little to spare**: at 170 mph on flat track the thrust is only 3 % more than what is holding it back, so a headwind of just 3 mph would stop it getting there (13 mph down the bank). At the airflow model's 0.28 it would be about two thirds more, and the 170 mph claim fails if the real drag is about twice that figure (Cd 0.53 to 0.60). A [side wind](WIND_AND_OPENINGS.md#crosswind) adds drag too.
+- If the casing really is as slippery as the airflow model says (0.28), the level run-up that reaches 170 mph would reach about 193 mph (184 if that figure is 30 % too kind). That is upside, not a claim: the design is governed at 175 mph, and the turbine, brakes and bogies would all need looking at again to go faster.
 - The **1,200 kg of water** is sized for the 0.52 target: it is 2.4 times what the flat 170 mph run and the 402 m timed section use (496 kg). The casing's skin (about 500 kg) and the safety kit (760 kg) were paid for by raising the weight ceiling, from 20 t to 21.4 t, rather than by carrying less water. About 9 % of the calculated weight is left as room for growth.
 - An emergency stop from 175 mph on dry rail takes about 3.0 km with the drag parachute, or 3.6 km if it fails.
 - It **cannot haul a train** at record speed. With 240 t behind it the model peaks at 103 mph, so if the record rules require a train, this design is not a candidate.
@@ -49,7 +50,7 @@ The record would be taken in steps, each run empty before anyone rides. The vehi
 | 2 | 141 mph | passes an unofficial 140 mph steam claim, and the 139.8 mph of the steam car that inspired this | 4.4 km |
 | 3 | 170 mph | the design speed, tried only if decided after step 2 | 16.7 km |
 
-![Speed against distance from a standing start on level track, with the three steps marked: 127 mph after 3.1 km, 141 mph after 4.4 km and 170 mph after 16.7 km](renders/plan/Steam170_PWR_steps.png)
+![Speed against distance from a standing start on level track, with the three steps marked: 127 mph after 3.1 km, 141 mph after 4.4 km and 170 mph after 16.7 km. A dashed line shows what the airflow model's drag figure, 0.28, would give: about 193 mph over the same 16.7 km, which is not counted](renders/plan/Steam170_PWR_steps.png)
 
 The last step is much the hardest: it has about 3 % thrust to spare where step 2 has 74 %, and neither test track checked is rated for it. The 140 mph claim was never officially timed, and was for a locomotive hauling a train, which this vehicle cannot do. [More in the plan](PHASED_PLAN.md#stage-4-high-speed-campaign-and-record-attempt).
 

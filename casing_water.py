@@ -1,8 +1,8 @@
 """Water and weight for the streamlined casing (see CASING.md).
 
 How much feedwater a run needs at the casing's drag and at worse drags, what carrying less of it would free,
-how wrong the drag could be before the 126 mph and 170 mph claims fail, and where the casing's weight went
-when the water was kept (the ceiling grew from 20 t to 20.5 t,
+how wrong the drag could be before the 126 mph and 170 mph claims fail, how much faster it would be if the
+casing's airflow figure held, and where the casing's weight went when the water was kept (the ceiling grew from 20 t to 20.5 t,
 and later to 21.4 t for the safety kit).  It runs stoke_bank_sim.py unchanged (numpy and
 scipy only) and writes nothing.
 
@@ -98,6 +98,23 @@ def largest_cd(mph: float, flat: bool, water: float, lo: float = 0.2, hi: float 
         mid = 0.5 * (lo + hi)
         lo, hi = (mid, hi) if reaches(mid, mph, flat, water) else (lo, mid)
     return lo
+
+
+def balancing_mph(p) -> float:
+    """Speed on level track at which full-steam thrust only just meets everything holding the vehicle back (no governor)."""
+    lo, hi = 100.0, 290.0
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        v = mid * MPH
+        push = min(s.drive_full(v, p)[0], s.f_adh(v, p))
+        holds = s.resist_mech(v, p) + s.resist_aero(v, p) + s.intake_drag(v, p)
+        lo, hi = (mid, hi) if push > holds else (lo, mid)
+    return lo
+
+
+def speed_after(p, distance_m: float) -> float:
+    """Speed in mph after distance_m from a standing start, no governor.  p is a level-track case."""
+    return s.run_accel(replace(p, bank_m=distance_m - p.lead_m))["peak_v"] / MPH
 
 
 def main() -> int:
@@ -227,6 +244,22 @@ def main() -> int:
     for label, mass in (("before", CEILING_BEFORE), ("now", MASS)):
         print(f"   {mass / 1000:4.1f} t, {label:<6} CdA {OLD_FLOOR_CD * AREA:4.2f} (Cd {OLD_FLOOR_CD:.2f}) {mass:6.0f} kg | "
               f"{speed_line(OLD_FLOOR_CD * AREA, mass)}")
+
+    run_up = s.run_accel(params(OLD_FLOOR_CD, True))["ev"]["170"]["x"]     # what 170 mph takes on the published drag
+    print(f"\n7. IF THE AIRFLOW FIGURE HOLDS  (level track, still air, today's gearing, governor off; upside, not counted)\n"
+          f"   170 mph takes {run_up / 1000:.2f} km at Cd {OLD_FLOOR_CD:.2f}.  Below: the speed over that same run-up, and the "
+          f"speed with no limit on track.")
+    print("   drag                    Cd   water     after the run-up   no limit   turbine after run-up   "
+          "stop from that speed, with parachute")
+    for label, cd in DRAGS:
+        for water in (WATER_NOW, 500.0):
+            p = replace(params(cd, True, MASS - (WATER_NOW - water)), water_kg=water)
+            reached = speed_after(p, run_up)
+            print(f"   {label:<22} {cd:5.3f}  {water:4.0f} kg   {reached:6.1f} mph         {balancing_mph(p):6.1f} mph   "
+                  f"{p.n_opt_rpm * reached / p.v_design_mph:6.0f} rpm             "
+                  f"{s.run_brake(p, v0_mph=reached)['dist'] / 1000:4.2f} km")
+    print(f"   From the governed 175 mph the stop is {s.run_brake(params(OLD_FLOOR_CD, True), v0_mph=GOV_MPH)['dist'] / 1000:.2f} "
+          f"km.  Carrying 700 kg less water changes the speeds by under 1 mph: the drag decides them.")
     return 0
 
 

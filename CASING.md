@@ -104,6 +104,8 @@ The drag areas above go into the simulator unchanged. The published column is th
 
 Two cautions on the middle column. On the second mesh the earlier body measured 0.56 and just reached 170 mph down the bank (235 s, 13.0 km) but not on the flat, so call it borderline. And both figures are worse than the 0.52 the published numbers assume.
 
+**If the airflow figure holds, how fast?** If the casing really is as slippery as the airflow model says (0.28), the level run-up that reaches 170 mph would reach about 193 mph (184 if that figure is 30 % too kind). With no limit on track it would settle at about 199 mph (188). That is upside, not a claim: the design is governed at 175 mph, and the turbine, brakes and bogies would all need looking at again to go faster. At 193 mph the turbine would turn at about 31,000 rpm, where the planned stress check is at 28,000. The stop with the parachute would take 3.55 km, against 3.04 km from 175 mph. And the margin in the [weaving estimate](BOGIE_HUNTING.md), which kept clear of weaving up to 193 mph in 98 % of trials, would be used up. Carrying less water would change these speeds by under 1 mph between 1,200 kg and 500 kg: the drag decides them. From `casing_water.py` section 7.
+
 ## Weight and water
 
 **Decision:** the water is sized for the old target of Cd 0.52, as the published design's was, so the full 1,200 kg stays. Whatever the casing gains on 0.52 is upside and is not counted. The casing's weight is paid for by raising the weight ceiling from 20 t to 20.5 t instead (it is 21.4 t now, with the safety kit).
