@@ -7,7 +7,7 @@ Preliminary open-source concept study.  A rough, coarse-mesh run, made to replac
     python steam30_cfd.py --picture-only          redraw the picture from the saved slice, no OpenFOAM
 
 RUN_FOLDER must not exist yet and its path must have no spaces (OpenFOAM on Windows).  Needs OpenFOAM, found as
-casing_cfd.py finds it, and numpy and Pillow for the picture.
+steam30_openfoam.py finds it, and numpy and Pillow for the picture.
 
 Set-up: half the car against a symmetry plane, the sizing script's top speed (35 mph) in still air, ground 38 mm
 below the rail head and short rails moving with the air, turning wheels, steady RANS with the k-omega SST model and
@@ -34,7 +34,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import casing_cfd as F          # noqa: E402   finds OpenFOAM, writes case files, reads forces
+import steam30_openfoam as F    # noqa: E402   finds OpenFOAM, writes case files, reads forces
 import steam30_sizing as size   # noqa: E402
 
 U = size.RUN_MPH * size.MPH     # m/s

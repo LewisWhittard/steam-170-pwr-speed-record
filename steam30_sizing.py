@@ -1,8 +1,8 @@
 """
 steam30_sizing.py  --  Steam 30-PWR (Power-to-Weight Ratio): sizing the small wedge-bodied record car
 
-The smaller version of the Steam 170-PWR study, named the same way, for a speed in mph.  30 mph is the modest claim,
-just past the record; the car is sized for a top speed of 35 mph so that it clears it with room to spare.
+Named for a speed in mph.  30 mph is the modest claim, just past the record; the car is sized for a top speed of
+35 mph so that it clears it with room to spare.
 
 Preliminary open-source concept study.  NOT a certified design, and not drawings to build from.
 

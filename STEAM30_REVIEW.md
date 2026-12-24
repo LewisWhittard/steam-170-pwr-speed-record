@@ -1,6 +1,6 @@
 # Steam 30-PWR technical review
 
-24 December 2026 · [Study](STEAM30.md) · [Repeatable checks](steam30_cross_check.py)
+24 December 2026 · [Study](README.md) · [Repeatable checks](steam30_cross_check.py)
 
 **The 30 mph calculation holds up. The layout needs revision before anyone can claim the parts fit.**
 At the assumed 200 W at the wheels, the model reaches 30 mph in 120 m on level track in still air.
@@ -157,3 +157,5 @@ Reviewed working files, identified by the first 12 characters of SHA-256, were `
 
 The cross-check script needed small edits to run against the new figures: it takes the air density from the study,
 allows for a speed that is out of reach, and also checks the new low-pull run-ups.
+
+In this folder the study page, called `STEAM30.md` above, is [README.md](README.md).

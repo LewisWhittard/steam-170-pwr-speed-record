@@ -143,7 +143,7 @@ and rails moving, wheels turning, 536,436 cells, 800 iterations with the last 30
 
 | File | What it is |
 |---|---|
-| `STEAM30.md` | the design page |
+| `README.md` | the design page |
 | `STEAM30_REVIEW.md` | the review, and what was changed after it |
 | `steam30_sizing.py` | the sizes, weights and results above, apart from the coil length and the airflow (`python steam30_sizing.py`) |
 | `steam30_blender.py` | the 3D model and pictures; `blender --background --factory-startup --python steam30_blender.py -- --check` runs the fit check |
