@@ -7,6 +7,7 @@ Copyright (c) 2026 LewisWhittard
 | Source code: `*.py`, `*.mo`, `steam170.scad` | MIT, see the `LICENSE` file |
 | Documents and images: `*.md`, `renders/` | Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> |
 | Generated models: `Steam170_PWR_assembly.step`, `.stl`, `.glb`, `Steam170_PWR_scene.blend` | CC BY 4.0 |
+| Saved results of the airflow and boiler runs: `results/` | CC BY 4.0 |
 
 ## Disclaimer
 

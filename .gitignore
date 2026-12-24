@@ -4,3 +4,5 @@
 *.blend
 *.blend1
 __pycache__/
+# the small surface files kept with the airflow results (results/README.md) are not generated models
+!results/**/*.stl

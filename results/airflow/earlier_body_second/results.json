@@ -1,0 +1,60 @@
+{
+ "variant": "current",
+ "frontal_area_m2": 4.186,
+ "length_m": 10.7,
+ "total": {
+  "cda": 2.501,
+  "spread": 0.002,
+  "drift": -0.001,
+  "lift_area": 2.017
+ },
+ "body": {
+  "cda": 0.693,
+  "spread": 0.001,
+  "drift": 0.0,
+  "lift_area": 2.613
+ },
+ "skirts_pans": {
+  "cda": 0.026,
+  "spread": 0.0,
+  "drift": -0.0,
+  "lift_area": -0.074
+ },
+ "underframe": {
+  "cda": 0.641,
+  "spread": 0.001,
+  "drift": 0.0,
+  "lift_area": -0.619
+ },
+ "bogies": {
+  "cda": 0.985,
+  "spread": 0.002,
+  "drift": -0.001,
+  "lift_area": 0.095
+ },
+ "buffers": {
+  "cda": 0.157,
+  "spread": 0.001,
+  "drift": -0.0,
+  "lift_area": 0.002
+ },
+ "cd_on_simulator_area": 0.562,
+ "cd_on_own_frontal_area": 0.597,
+ "mesh": {
+  "cells": 430764,
+  "failed_checks": 0
+ },
+ "base_cell_m": 0.8,
+ "layers": 0,
+ "iterations": 800,
+ "averaged_over": 300,
+ "seconds": {
+  "features": 1,
+  "blockMesh": 0,
+  "decompose": 0,
+  "mesh": 110,
+  "check": 2,
+  "potential": 4,
+  "solve": 1139
+ }
+}

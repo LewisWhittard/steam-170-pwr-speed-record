@@ -1,0 +1,49 @@
+{
+ "variant": "steam30",
+ "speed_mph": 35.0,
+ "total": {
+  "cda": 0.02828,
+  "spread": 0.00032,
+  "drift": -0.00011,
+  "lift_area": -0.00958
+ },
+ "body": {
+  "cda": 0.02478,
+  "spread": 0.0002,
+  "drift": -0.0001,
+  "lift_area": -0.00918
+ },
+ "wheels_and_axles": {
+  "cda": 0.0023,
+  "spread": 0.0002,
+  "drift": -1e-05,
+  "lift_area": -0.00048
+ },
+ "frame": {
+  "cda": 0.00119,
+  "spread": 4e-05,
+  "drift": 0.0,
+  "lift_area": 8e-05
+ },
+ "body_frontal_m2": 0.04968,
+ "cd_on_body_frontal": 0.569,
+ "drag_n": 4.24,
+ "mesh": {
+  "cells": 536436,
+  "failed_checks": 1,
+  "max_skewness": 4.66,
+  "skew_faces": 4
+ },
+ "base_cell_m": 0.08,
+ "iterations": 800,
+ "averaged_over": 300,
+ "seconds": {
+  "features": 1,
+  "blockMesh": 1,
+  "decompose": 1,
+  "mesh": 129,
+  "check": 2,
+  "potential": 4,
+  "solve": 1935
+ }
+}

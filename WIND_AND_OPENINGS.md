@@ -108,3 +108,5 @@ python wind_study.py --closed RUN_closed --still RUN_still --yaw RUN_yaw --out r
 ```
 
 The first line needs no airflow software. The three `casing_cfd.py` runs need OpenFOAM and took about 30, 35 and 90 minutes on a four-core laptop.
+
+Their outputs are kept in [results/airflow](results/README.md), so the last command also works without OpenFOAM: use `results/airflow/buffers_covered_second` for `RUN_closed`, `results/airflow/openings_still` for `RUN_still` and `results/airflow/openings_side_wind` for `RUN_yaw`.

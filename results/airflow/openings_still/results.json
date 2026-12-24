@@ -1,0 +1,124 @@
+{
+ "variant": "casing_covered",
+ "frontal_area_m2": 4.265,
+ "length_m": 12.9,
+ "yaw_deg": 0.0,
+ "crosswind_m_s": 0.0,
+ "full": false,
+ "openings": true,
+ "loads": {
+  "total": {
+   "force_x": -4245.8,
+   "force_x_spread": 70.0,
+   "force_y": 0.0,
+   "force_y_spread": 0.0,
+   "force_z": 1949.8,
+   "force_z_spread": 136.4,
+   "moment_x": 0.0,
+   "moment_x_spread": 0.0,
+   "moment_y": 9571.8,
+   "moment_y_spread": 456.2,
+   "moment_z": 0.0,
+   "moment_z_spread": 0.0
+  },
+  "capFront": {
+   "force_x": -976.4,
+   "force_x_spread": 1.6,
+   "force_y": 0.0,
+   "force_y_spread": 0.0,
+   "force_z": -1401.2,
+   "force_z_spread": 14.2,
+   "moment_x": 0.0,
+   "moment_x_spread": 0.0,
+   "moment_y": 6780.4,
+   "moment_y_spread": 75.2,
+   "moment_z": 0.0,
+   "moment_z_spread": 0.0
+  },
+  "capRear": {
+   "force_x": -868.2,
+   "force_x_spread": 42.4,
+   "force_y": 0.0,
+   "force_y_spread": 0.0,
+   "force_z": 256.4,
+   "force_z_spread": 83.0,
+   "moment_x": 0.0,
+   "moment_x_spread": 0.0,
+   "moment_y": 566.2,
+   "moment_y_spread": 442.4,
+   "moment_z": 0.0,
+   "moment_z_spread": 0.0
+  }
+ },
+ "holes": {
+  "flue": {
+   "area_m2": 0.0653935873,
+   "out_of_body_m3_s": 1.524,
+   "flue_share": 1.0,
+   "exhaust_share": 0.0
+  },
+  "exhaust": {
+   "area_m2": 0.0458759807,
+   "out_of_body_m3_s": 1.053,
+   "flue_share": 0.0,
+   "exhaust_share": 1.0
+  },
+  "intakeP": {
+   "area_m2": 0.198782879,
+   "out_of_body_m3_s": -1.036,
+   "flue_share": 0.0,
+   "exhaust_share": 0.0
+  }
+ },
+ "total": {
+  "cda": 1.2,
+  "spread": 0.02,
+  "drift": -0.01,
+  "lift_area": 0.551
+ },
+ "body": {
+  "cda": 0.889,
+  "spread": 0.02,
+  "drift": -0.009,
+  "lift_area": 1.107
+ },
+ "skirts_pans": {
+  "cda": 0.059,
+  "spread": 0.002,
+  "drift": -0.0,
+  "lift_area": -0.443
+ },
+ "underframe": {
+  "cda": 0.087,
+  "spread": 0.014,
+  "drift": 0.002,
+  "lift_area": -0.096
+ },
+ "bogies": {
+  "cda": 0.165,
+  "spread": 0.016,
+  "drift": -0.003,
+  "lift_area": -0.017
+ },
+ "cd_on_simulator_area": 0.27,
+ "cd_on_own_frontal_area": 0.281,
+ "mesh": {
+  "cells": 514947,
+  "failed_checks": 1
+ },
+ "base_cell_m": 0.8,
+ "layers": 0,
+ "iterations": 800,
+ "averaged_over": 300,
+ "seconds": {
+  "features": 1,
+  "blockMesh": 1,
+  "decompose": 1,
+  "mesh": 133,
+  "select": 1,
+  "patches": 2,
+  "check": 2,
+  "potential": 4,
+  "solve": 1893
+ }
+}

@@ -12,6 +12,9 @@ flame, feed stop and steam outlet, and ThermoPower's boiling law written out aga
                                  [--full-boiling] [--work <folder to keep the files in>]
     python boiler_cross_check.py --work <the folder of an earlier run> --from-saved [--chart picture.png]
                                            # no solver: work it out and draw it again from that run's saved results
+    python boiler_cross_check.py --from-saved --work results/boiler
+                                           # the same from the outputs behind the published figures, kept here
+                                           # packed (results/README.md)
 
 It builds both models, finds the firing that gives 450 C in ThermoPower's (as boiler_sim.py --water-stops does), runs the cases
 in both models a few at a time and compares them.  Run it on mains power.  With --full-boiling it took 35 minutes on an
@@ -31,6 +34,7 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+import gzip
 import json
 import os
 import statistics
@@ -141,14 +145,15 @@ def run_all(case: BS.Boiler, second: BS.Boiler, work: Path, omc: Path, wgas: flo
 
 
 def load_saved(work: Path, case: BS.Boiler, cases: tuple) -> dict:
-    """The runs an earlier go left in its work folder."""
+    """The runs an earlier go left in its work folder, or packed copies of them (.csv.gz, as kept in results/boiler)."""
     runs = {}
     for model, folder in (("first", case.name), ("second", SECOND)):
         for held, uptake in cases:
             path = work / folder / f"{uptake}{held:.0f}.csv"
-            if not path.is_file():
+            packed = path.with_name(path.name + ".gz")
+            if not path.is_file() and not packed.is_file():
                 continue
-            with path.open(newline="") as f:
+            with (path.open(newline="") if path.is_file() else gzip.open(packed, "rt", newline="")) as f:
                 rows = [r for r in csv.reader(f) if r]
             rows = [r for r in rows if len(r) == len(rows[0])]          # a run that was cut short can leave half a line
             if len(rows) < 3:

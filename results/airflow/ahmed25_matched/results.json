@@ -1,0 +1,42 @@
+{
+ "variant": "ahmed25",
+ "frontal_area_m2": 4.265,
+ "length_m": 6.44152908207105,
+ "total": {
+  "cda": 1.496,
+  "spread": 0.026,
+  "drift": -0.033,
+  "lift_area": 1.61
+ },
+ "body": {
+  "cda": 1.319,
+  "spread": 0.026,
+  "drift": -0.033,
+  "lift_area": 1.614
+ },
+ "underframe": {
+  "cda": 0.177,
+  "spread": 0.001,
+  "drift": 0.0,
+  "lift_area": -0.004
+ },
+ "cd_on_simulator_area": 0.336,
+ "cd_on_own_frontal_area": 0.351,
+ "mesh": {
+  "cells": 221333,
+  "failed_checks": 0
+ },
+ "base_cell_m": 0.8,
+ "layers": 5,
+ "iterations": 800,
+ "averaged_over": 300,
+ "seconds": {
+  "features": 0,
+  "blockMesh": 0,
+  "decompose": 0,
+  "mesh": 70,
+  "check": 2,
+  "potential": 2,
+  "solve": 705
+ }
+}

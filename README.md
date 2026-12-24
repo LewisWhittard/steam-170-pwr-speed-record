@@ -145,6 +145,8 @@ It was tried on the Ahmed body, a standard test shape (a car-like block with a s
 
 So it read high, not low. That does **not** prove the casing is really below 0.28: it is a different sort of shape, and a real vehicle adds gaps and gets side winds. What matters is the room for error. No test run was out by more than about 1.5 times (the worst did not settle), while the 0.52 behind the speeds allows nearly 1.9 times the simulated figure. This casing has never been in a wind tunnel. [How the test was done, and its limits](CASING.md#checked-against-a-standard-test-shape).
 
+The outputs of the airflow runs, and of the boiler runs below, are kept in [results](results/README.md), so these figures can be checked without the simulation software.
+
 ## Cooling
 
 The burners are lit for only about five minutes, so there are no radiators. The heat goes into the water on its way to the boilers, is blown out with a little air, or waits in the metal until the vehicle has stopped.
@@ -242,7 +244,7 @@ The big questions still open:
 
 ## Licence notice
 
-The code in this repository is released under the **MIT License**, Copyright (c) 2026 LewisWhittard (see `LICENSE`). Documents, renders and generated models are CC BY 4.0. The split by file and the disclaimer are in `LICENSING.md`.
+The code in this repository is released under the **MIT License**, Copyright (c) 2026 LewisWhittard (see `LICENSE`). Documents, renders, generated models and saved results are CC BY 4.0. The split by file and the disclaimer are in `LICENSING.md`.
 
 The software and documents are provided "as is", without warranty of any kind. They are a concept study and must not be used as the basis for building, certifying, operating or insuring a steam, pressure or rail vehicle. The use of the Guinness World Records name refers only to the record category this study is aimed at; there is no relationship with that organisation.
 
