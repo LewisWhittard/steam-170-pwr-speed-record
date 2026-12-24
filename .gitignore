@@ -1,8 +1,6 @@
-# Large generated files: rebuild with python steam170_cad.py and steam170_blender.py (see DETAILS.md)
-*.stl
-*.glb
+# Large or generated files: rebuild them with the steam30_*.py scripts
 *.blend
 *.blend1
+*.stl
 __pycache__/
-# the small surface files kept with the airflow results (results/README.md) are not generated models
-!results/**/*.stl
+*.glb
